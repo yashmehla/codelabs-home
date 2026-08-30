@@ -2,50 +2,38 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getArticles } from '../services/api';
 
-const DEFAULT_ARTICLES = [
-  {
-    _id: "article_launch_2026",
-    customId: "article_launch_2026",
-    title: "CodeLABS Founded at JMIT Radaur: Empowering Future Engineers in AI, Development, and Algorithms",
-    content: "The Department of Computer Science & Engineering at Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur, is proud to announce the establishment of CodeLABS.",
-    date: "2026-08-20T10:00:00Z",
-    image: ""
-  },
-  {
-    _id: "article_fall_intakes_2026",
-    customId: "article_fall_intakes_2026",
-    title: "Fall 2026 Cohort Intakes: Application Timeline and Screening Details Announced",
-    content: "CodeLABS has officially released the registration roadmap and screening schedule for the upcoming Fall 2026 intake cycle across all engineering branches at JMIT Radaur.",
-    date: "2026-08-25T14:30:00Z",
-    image: ""
-  },
-  {
-    _id: "article_workshop_preview",
-    customId: "article_workshop_preview",
-    title: "Upcoming Technical Workshop Series: Fullstack Architecture with React, Spring Boot, and PyTorch",
-    content: "Ahead of the Fall 2026 cohort kickoff, the CodeLABS domain heads have finalized the curriculum outline for the upcoming hands-on workshop series.",
-    date: "2026-08-28T11:15:00Z",
-    image: ""
-  }
-];
-
 export default function NewsIndex() {
-  const [articles, setArticles] = useState(DEFAULT_ARTICLES);
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  useEffect(() => {
+  const fetchArticlesFromDB = () => {
+    setLoading(true);
+    setError(null);
     getArticles(page, search, 9)
       .then(res => {
-        if (res?.data && res.data.length > 0) {
+        if (res && res.data) {
           setArticles(res.data);
           setTotalPages(res.pagination?.pages || 1);
+        } else {
+          setArticles([]);
         }
       })
-      .catch(() => {
-        console.log('Using default dispatches feed');
+      .catch(err => {
+        console.error('MongoDB Atlas fetch error:', err);
+        setError('Could not connect to MongoDB database. Please ensure MONGODB_URI is configured in Vercel and your cluster IP is whitelisted (0.0.0.0/0).');
+        setArticles([]);
+      })
+      .finally(() => {
+        setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchArticlesFromDB();
   }, [page, search]);
 
   const formatDate = (dateStr) => {
@@ -62,7 +50,7 @@ export default function NewsIndex() {
             <div className="section-eyebrow">OFFICIAL DISPATCHES • JMIT RADAUR</div>
             <h1 className="section-title">CodeLABS Newsroom</h1>
             <p className="section-lead">
-              Official announcements, technical articles, and updates from CodeLABS at JMIT Radaur.
+              Official announcements, technical articles, and updates live from the MongoDB database.
             </p>
           </div>
         </div>
@@ -71,12 +59,12 @@ export default function NewsIndex() {
         <div className="filter-bar" style={{ marginBottom: '2rem' }}>
           <div className="search-box-brutal" style={{ flex: 1, maxWidth: '100%' }}>
             <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>
-              SEARCH DISPATCHES:
+              SEARCH DATABASE:
             </span>
             <input
               type="text"
               className="search-input-field"
-              placeholder="Search articles by headline or topic..."
+              placeholder="Search articles by headline or topic in MongoDB..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -86,14 +74,38 @@ export default function NewsIndex() {
           </div>
         </div>
 
-        {/* News Grid */}
-        {articles.length === 0 ? (
+        {/* Loading State */}
+        {loading && (
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-bold)', padding: '3rem 1.5rem', textAlign: 'center', boxShadow: 'var(--shadow-black)' }}>
-            <div className="mono text-accent" style={{ fontSize: '0.85rem', fontWeight: 800, marginBottom: '0.5rem' }}>STATUS &bull; NO MATCHES</div>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>No Dispatches Found</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Try adjusting your search keywords.</p>
+            <div className="mono text-accent" style={{ fontSize: '0.9rem', fontWeight: 800 }}>
+              CONNECTING TO MONGODB ATLAS &bull; FETCHING DISPATCHES...
+            </div>
           </div>
-        ) : (
+        )}
+
+        {/* Error State */}
+        {!loading && error && (
+          <div style={{ background: 'rgba(215, 56, 59, 0.12)', border: '1px solid var(--accent-red)', padding: '2.5rem 1.5rem', textAlign: 'center', boxShadow: 'var(--shadow-black)' }}>
+            <div className="mono text-accent" style={{ fontSize: '0.85rem', fontWeight: 900, marginBottom: '0.5rem' }}>DATABASE CONNECTION NOTICE</div>
+            <p style={{ color: '#ffffff', fontSize: '0.9rem', maxWidth: '650px', margin: '0 auto 1.25rem' }}>{error}</p>
+            <Link to="/news/admin" className="btn-brutal btn-sm">Open Admin Panel to Post to DB &rarr;</Link>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && !error && articles.length === 0 && (
+          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-bold)', padding: '3rem 1.5rem', textAlign: 'center', boxShadow: 'var(--shadow-black)' }}>
+            <div className="mono text-accent" style={{ fontSize: '0.85rem', fontWeight: 800, marginBottom: '0.5rem' }}>STATUS &bull; NO ARTICLES IN MONGODB</div>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Database Collection is Empty</h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+              No articles found matching your query in the MongoDB database. Publish your first article from the Admin Portal.
+            </p>
+            <Link to="/news/admin" className="btn-brutal btn-sm">Create First Article &rarr;</Link>
+          </div>
+        )}
+
+        {/* News Grid from MongoDB */}
+        {!loading && !error && articles.length > 0 && (
           <div className="news-grid">
             {articles.map(art => {
               const cleanSnippet = (art.content || '').replace(/<[^>]*>/g, ' ').trim();
@@ -130,7 +142,7 @@ export default function NewsIndex() {
         )}
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {!loading && totalPages > 1 && (
           <div className="pagination-bar">
             <button 
               className={`pg-btn ${page <= 1 ? 'disabled' : ''}`}
