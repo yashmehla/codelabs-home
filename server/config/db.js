@@ -21,40 +21,65 @@ const initialArticles = [
   {
     customId: "article_workshop_preview",
     title: "Upcoming Technical Workshop Series: Fullstack Architecture with React, Spring Boot, and PyTorch",
-    content: "<h1>Hands-On Engineering Bootcamp: Fall 2026 Workshop Roadmap</h1><p><br></p><p><strong>August 28, 2026</strong> &ndash; Ahead of the Fall 2026 cohort kickoff, the CodeLABS domain heads have finalized the curriculum outline for the upcoming hands-on workshop series.</p><p><br></p><h3>Workshop Highlights</h3><ul><li><strong>AI Track:</strong> Building and deploying deep learning image classification models with PyTorch and FastAPI.</li><li><strong>Development Track:</strong> Architecting secure REST microservices with Java Spring Boot 3, JWT Authentication, and React frontend integration.</li><li><strong>DSA Track:</strong> Mastering Dynamic Programming patterns and Graph Algorithms on LeetCode and Codeforces.</li></ul><p><br></p><p>All workshop sessions will include interactive live-coding modules, peer review channels on GitHub, and open-source project contributions.</p>",
+    content: "<h1>Hands-On Engineering Bootcamp: Fall 2026 Workshop Roadmap</h1><p><br></p><p><strong>August 28, 2026</strong> &ndash; Ahead of the Fall 2026 cohort kickoff, the CodeLABS domain heads have finalized the curriculum outline for the upcoming hands-on workshop series.</p><p><br></p><h3>Workshop Highlights</h3><ul><li><strong>AI Track:</strong> Building and deploying deep learning image classification models with PyTorch and FastAPI.</li><li><strong>Development Track:</strong> Architecting secure REST microservices with Java Spring Boot 3, JWT Authentication, and React frontend integration.</li><li><strong>DSA Track:</strong> Mastering Dynamic Programming patterns and Graph Algorithms on LeetCode and Codeforces.</li></ul><p><br></p>All workshop sessions will include interactive live-coding modules, peer review channels on GitHub, and open-source project contributions.</p>",
     date: new Date("2026-08-28T11:15:00Z"),
     image: "",
     tags: ["Workshops", "Bootcamp", "Fullstack"]
   }
 ];
 
+// Global cache for serverless environments (prevents cold start reconnects on every invocation)
+let cached = global.mongoose;
+if (!cached) {
+  cached = global.mongoose = { conn: null, promise: null };
+}
+
 const connectDB = async () => {
-  try {
-    const mongoUri = process.env.MONGODB_URI;
-    if (!mongoUri) {
-      console.warn('[MongoDB Warning] MONGODB_URI is not set in environment variables.');
-      return;
-    }
-
-    const conn = await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 8000
-    });
-    console.log(`[MongoDB] Connected to Atlas Cluster: ${conn.connection.host}`);
-
-    // Auto-seed founding articles if collection is completely empty
-    try {
-      const count = await Article.countDocuments();
-      if (count === 0) {
-        console.log('[MongoDB Auto-Seed] Empty collection detected. Seeding founding articles...');
-        await Article.insertMany(initialArticles);
-        console.log('[MongoDB Auto-Seed] Successfully initialized 3 founding articles!');
-      }
-    } catch (seedErr) {
-      console.warn('[MongoDB Auto-Seed Notice]', seedErr.message);
-    }
-  } catch (error) {
-    console.error(`[MongoDB Error] Connection Failed: ${error.message}`);
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) {
+    console.warn('[MongoDB Warning] MONGODB_URI is not set in environment variables.');
+    return null;
   }
+
+  if (cached.conn) {
+    return cached.conn;
+  }
+
+  if (!cached.promise) {
+    const opts = {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000
+    };
+
+    cached.promise = mongoose.connect(mongoUri, opts).then(async (mongooseInstance) => {
+      console.log(`[MongoDB Atlas] Connected to Cluster Host: ${mongooseInstance.connection.host}`);
+
+      // Auto-seed if collection is completely empty
+      try {
+        const count = await Article.countDocuments();
+        if (count === 0) {
+          console.log('[MongoDB Auto-Seed] Initializing 3 founding dispatches...');
+          await Article.insertMany(initialArticles);
+          console.log('[MongoDB Auto-Seed] Database populated successfully.');
+        }
+      } catch (e) {
+        console.warn('[MongoDB Auto-Seed Notice]', e.message);
+      }
+
+      return mongooseInstance;
+    });
+  }
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (e) {
+    cached.promise = null;
+    console.error('[MongoDB Error] Connection Failed:', e.message);
+    throw e;
+  }
+
+  return cached.conn;
 };
 
 module.exports = connectDB;

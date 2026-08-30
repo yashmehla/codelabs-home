@@ -16,7 +16,7 @@ const authenticateAdmin = (req, res, next) => {
   if (!incomingKey || !validKeys.includes(incomingKey.toLowerCase())) {
     return res.status(401).json({
       success: false,
-      message: 'Unauthorized: Invalid administrative credentials. (Use passcode: CodeLABS2026)'
+      message: 'Unauthorized: Invalid administrative credentials.'
     });
   }
 

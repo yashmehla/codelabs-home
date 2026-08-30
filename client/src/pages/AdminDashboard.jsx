@@ -60,7 +60,7 @@ export default function AdminDashboard() {
       setIsAuth(true);
       setLoginError('');
     } else {
-      setLoginError('Invalid Passcode. Enter CodeLABS2026 to unlock.');
+      setLoginError('Invalid administrative passkey.');
     }
   };
 
@@ -230,7 +230,7 @@ export default function AdminDashboard() {
                   type="password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Enter CodeLABS2026"
+                  placeholder="Enter administrative passkey..."
                   className="search-input-field"
                   style={{ width: '100%', padding: '0.75rem 0.9rem', fontSize: '0.9rem' }}
                   autoFocus
