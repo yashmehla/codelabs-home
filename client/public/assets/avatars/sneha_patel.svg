@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="grad_sneha_patel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1608" />
+      <stop offset="100%" stop-color="#2d240d" />
+    </linearGradient>
+    <radialGradient id="glow_sneha_patel" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background Surface -->
+  <rect width="160" height="160" fill="url(#grad_sneha_patel)" />
+  <rect width="160" height="160" fill="url(#glow_sneha_patel)" />
+  <rect width="160" height="160" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.4" />
+  
+  <!-- Geometric Tech Grid Overlay -->
+  <line x1="0" y1="40" x2="160" y2="40" stroke="#ffffff" stroke-width="0.5" opacity="0.1" />
+  <line x1="0" y1="80" x2="160" y2="80" stroke="#ffffff" stroke-width="0.5" opacity="0.1" />
+  <line x1="0" y1="120" x2="160" y2="120" stroke="#ffffff" stroke-width="0.5" opacity="0.1" />
+  <line x1="40" y1="0" x2="40" y2="160" stroke="#ffffff" stroke-width="0.5" opacity="0.1" />
+  <line x1="80" y1="0" x2="80" y2="160" stroke="#ffffff" stroke-width="0.5" opacity="0.1" />
+  <line x1="120" y1="0" x2="120" y2="160" stroke="#ffffff" stroke-width="0.5" opacity="0.1" />
+  
+  <!-- Stylized Modern Silhouette Avatar -->
+  <circle cx="80" cy="58" r="28" fill="#fbbf24" opacity="0.2" />
+  <circle cx="80" cy="58" r="24" fill="#0b0e14" stroke="#fbbf24" stroke-width="2" />
+  <circle cx="80" cy="54" r="12" fill="#fbbf24" />
+  <path d="M 46 112 C 46 88, 114 88, 114 112 Z" fill="#0b0e14" stroke="#fbbf24" stroke-width="2" />
+  <path d="M 52 112 C 52 94, 108 94, 108 112 Z" fill="#fbbf24" opacity="0.35" />
+  
+  <!-- Corner Tech Markers -->
+  <rect x="6" y="6" width="5" height="5" fill="#fbbf24" />
+  <rect x="149" y="6" width="5" height="5" fill="#fbbf24" />
+  <rect x="6" y="149" width="5" height="5" fill="#fbbf24" />
+  <rect x="149" y="149" width="5" height="5" fill="#fbbf24" />
+  
+  <!-- Label Tag Bottom -->
+  <rect x="16" y="128" width="128" height="20" fill="#000000" stroke="#fbbf24" stroke-width="1" />
+  <text x="80" y="142" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="bold" fill="#fbbf24" text-anchor="middle" letter-spacing="1">AI LEAD</text>
+</svg>
