@@ -46,7 +46,7 @@ export default function Footer() {
           <div>
             <div className="footer-head">Links & Campus</div>
             <ul className="footer-nav-list">
-              <li><a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">GitHub Org ({GITHUB_ORG})</a></li>
+              <li><a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">GitHub Org</a></li>
               <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
               <li><a href="https://jmit.ac.in" target="_blank" rel="noopener noreferrer">JMIT Official Website</a></li>
             </ul>
@@ -54,8 +54,8 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom-line">
-          <div>&copy; 2026 CodeLABS JMIT Radaur. All rights reserved. MERN Architecture.</div>
-          <div>Student-Driven Computing & Engineering Community</div>
+          <div>&copy; 2026 CodeLABS JMIT Radaur. All rights reserved.</div>
+          <div>Student-Driven Computing & Engineering Community • JMIT Radaur</div>
         </div>
       </div>
     </footer>

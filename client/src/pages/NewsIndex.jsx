@@ -34,21 +34,18 @@ export default function NewsIndex() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
     getArticles(page, search, 9)
       .then(res => {
-        if (res?.data) {
-          setArticles(res.data.length > 0 ? res.data : DEFAULT_ARTICLES);
+        if (res?.data && res.data.length > 0) {
+          setArticles(res.data);
           setTotalPages(res.pagination?.pages || 1);
         }
       })
       .catch(() => {
-        console.log('Using default dispatches (MongoDB connecting / fallback)');
-      })
-      .finally(() => setLoading(false));
+        console.log('Using default dispatches feed');
+      });
   }, [page, search]);
 
   const formatDate = (dateStr) => {
@@ -65,7 +62,7 @@ export default function NewsIndex() {
             <div className="section-eyebrow">OFFICIAL DISPATCHES • JMIT RADAUR</div>
             <h1 className="section-title">CodeLABS Newsroom</h1>
             <p className="section-lead">
-              Official announcements, technical articles, and sprint updates from CodeLABS at JMIT Radaur.
+              Official announcements, technical articles, and updates from CodeLABS at JMIT Radaur.
             </p>
           </div>
         </div>
@@ -101,20 +98,20 @@ export default function NewsIndex() {
             {articles.map(art => {
               const cleanSnippet = (art.content || '').replace(/<[^>]*>/g, ' ').trim();
               const snippet = cleanSnippet.length > 110 ? cleanSnippet.slice(0, 110) + '...' : cleanSnippet;
-              const hasImg = Boolean(art.image);
-              const imgSrc = hasImg ? art.image : '/assets/logo.png';
+              const hasImg = Boolean(art.image && (art.image.startsWith('data:') || art.image.startsWith('http') || art.image.includes('/')));
               const linkId = art.customId || art._id;
 
               return (
                 <Link to={`/news/${encodeURIComponent(linkId)}`} key={linkId} className="news-card">
                   <div className="news-img-box">
-                    <img 
-                      src={imgSrc} 
-                      alt={art.title} 
-                      className="news-img" 
-                      style={!hasImg ? { objectFit: 'contain', padding: '2rem' } : {}}
-                      onError={(e) => { e.target.src = '/assets/logo.png'; e.target.style.objectFit = 'contain'; e.target.style.padding = '2rem'; }}
-                    />
+                    {hasImg ? (
+                      <img src={art.image} alt={art.title} className="news-img" loading="lazy" />
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                        <img src="/assets/logo.png" alt="CodeLABS" style={{ height: '48px', width: 'auto', opacity: 0.8 }} />
+                        <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>CODELABS DISPATCH</span>
+                      </div>
+                    )}
                     <span className="news-badge-ribbon">DISPATCH</span>
                   </div>
                   <div className="news-card-body">

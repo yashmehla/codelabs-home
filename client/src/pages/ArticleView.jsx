@@ -41,7 +41,7 @@ export default function ArticleView() {
             <div className="mono text-accent" style={{ fontSize: '1rem', fontWeight: 900, marginBottom: '0.5rem' }}>404 ERROR</div>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 800, color: '#fff', marginBottom: '1rem' }}>Article Not Found</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-              The requested news dispatch does not exist or has been removed from MongoDB.
+              The requested news dispatch does not exist or has been removed.
             </p>
             <Link to="/news" className="btn-brutal">&larr; Return to Newsroom</Link>
           </div>
@@ -53,7 +53,7 @@ export default function ArticleView() {
   if (loading || !article) {
     return (
       <main className="section" style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div className="mono text-accent" style={{ fontSize: '1rem', fontWeight: 800 }}>Loading dispatch from MongoDB...</div>
+        <div className="mono text-accent" style={{ fontSize: '1rem', fontWeight: 800 }}>Loading dispatch...</div>
       </main>
     );
   }
@@ -61,6 +61,7 @@ export default function ArticleView() {
   const clean = (article.content || '').replace(/<[^>]*>/g, ' ');
   const words = clean.trim().split(/\s+/).filter(Boolean).length;
   const readingTime = Math.max(1, Math.ceil(words / 200));
+  const hasImg = Boolean(article.image && (article.image.startsWith('data:') || article.image.startsWith('http') || article.image.includes('/')));
 
   return (
     <main className="section" style={{ minHeight: '80vh' }}>
@@ -82,7 +83,7 @@ export default function ArticleView() {
             <h1 className="article-h1">{article.title}</h1>
           </div>
 
-          {article.image && (
+          {hasImg && (
             <div className="article-featured-img-box">
               <img src={article.image} alt={article.title} className="article-featured-img" />
             </div>
@@ -103,6 +104,7 @@ export default function ArticleView() {
                 {related.map(rel => {
                   const relSnippet = (rel.content || '').replace(/<[^>]*>/g, ' ').slice(0, 80) + '...';
                   const relId = rel.customId || rel._id;
+                  const hasRelImg = Boolean(rel.image && (rel.image.startsWith('data:') || rel.image.startsWith('http') || rel.image.includes('/')));
                   return (
                     <Link
                       to={`/news/${encodeURIComponent(relId)}`}
@@ -110,11 +112,11 @@ export default function ArticleView() {
                       style={{ background: 'var(--bg-card)', border: '1px solid var(--border-bold)', boxShadow: 'var(--shadow-black)', textDecoration: 'none', color: '#fff', display: 'flex', flexDirection: 'column' }}
                     >
                       <div style={{ height: '130px', background: '#000', overflow: 'hidden', borderBottom: '1px solid var(--border-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <img 
-                          src={rel.image || '/assets/logo.png'} 
-                          alt={rel.title} 
-                          style={{ width: '100%', height: '100%', objectFit: rel.image ? 'cover' : 'contain', padding: rel.image ? '0' : '1.25rem' }} 
-                        />
+                        {hasRelImg ? (
+                          <img src={rel.image} alt={rel.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <img src="/assets/logo.png" alt="CodeLABS" style={{ height: '40px', width: 'auto', opacity: 0.7 }} />
+                        )}
                       </div>
                       <div style={{ padding: '1rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                         <div className="mono text-accent" style={{ fontSize: '0.65rem', marginBottom: '0.3rem' }}>{formatDate(rel.date)}</div>
