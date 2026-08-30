@@ -3,11 +3,11 @@ const router = express.Router();
 const Article = require('../models/Article');
 const authenticateAdmin = require('../middleware/auth');
 
-// GET /api/articles - List with search & pagination
+// GET /api/articles - Public feed with Edge CDN Caching
 router.get('/', async (req, res) => {
   try {
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.max(1, parseInt(req.query.limit) || 9);
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 9;
     const search = req.query.search ? req.query.search.trim() : '';
 
     let query = {};
@@ -15,16 +15,21 @@ router.get('/', async (req, res) => {
       query = {
         $or: [
           { title: { $regex: search, $options: 'i' } },
-          { content: { $regex: search, $options: 'i' } }
+          { content: { $regex: search, $options: 'i' } },
+          { tags: { $regex: search, $options: 'i' } }
         ]
       };
     }
 
     const total = await Article.countDocuments(query);
     const articles = await Article.find(query)
-      .sort({ date: -1, createdAt: -1 })
+      .sort({ date: -1 })
       .skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
+      .lean();
+
+    // Edge CDN Caching Headers (Cloudflare & Vercel Edge: cache 60s, stale-while-revalidate 10 min)
+    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
 
     res.json({
       success: true,
@@ -37,27 +42,37 @@ router.get('/', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Error fetching articles:', error);
+    res.status(500).json({ success: false, message: 'Server error retrieving articles.' });
   }
 });
 
-// GET /api/articles/:id - Get single article by customId or Mongo _id
+// GET /api/articles/:id - Single article with Edge CDN Caching
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    let article = await Article.findOne({ customId: id });
-    if (!article && id.match(/^[0-9a-fA-F]{24}$/)) {
-      article = await Article.findById(id);
+    let article = null;
+
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      article = await Article.findById(id).lean();
+    }
+    if (!article) {
+      article = await Article.findOne({ customId: id }).lean();
     }
 
     if (!article) {
-      return res.status(404).json({ success: false, message: 'Article not found' });
+      return res.status(404).json({ success: false, message: 'Article not found.' });
     }
 
-    // Get 3 related articles
+    // Find 3 related dispatches
     const related = await Article.find({ _id: { $ne: article._id } })
       .sort({ date: -1 })
-      .limit(3);
+      .limit(3)
+      .select('title date customId image content')
+      .lean();
+
+    // Edge CDN Caching Headers
+    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
 
     res.json({
       success: true,
@@ -65,77 +80,105 @@ router.get('/:id', async (req, res) => {
       related
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Error fetching article:', error);
+    res.status(500).json({ success: false, message: 'Server error retrieving article.' });
   }
 });
 
-// POST /api/articles - Create article (Admin Protected)
+// POST /api/articles - Protected Admin Create
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
     const { title, content, image, tags, customId } = req.body;
+
     if (!title || !content) {
-      return res.status(400).json({ success: false, message: 'Title and content are required' });
+      return res.status(400).json({ success: false, message: 'Title and content are required.' });
     }
 
-    const article = new Article({
-      customId: customId || `article_${Date.now()}`,
+    const generatedId = customId || `article_${Date.now()}_${title.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20)}`;
+
+    const newArticle = new Article({
+      customId: generatedId,
       title,
       content,
       image: image || '',
-      tags: tags || ['CodeLABS', 'Engineering', 'JMIT'],
+      tags: tags || [],
       date: new Date()
     });
 
-    await article.save();
-    res.status(201).json({ success: true, data: article });
+    const savedArticle = await newArticle.save();
+
+    res.status(201).json({
+      success: true,
+      message: 'Article published successfully.',
+      data: savedArticle
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Error creating article:', error);
+    res.status(500).json({ success: false, message: 'Failed to create article.' });
   }
 });
 
-// PUT /api/articles/:id - Update article in-place (Admin Protected)
+// PUT /api/articles/:id - Protected Admin Update
 router.put('/:id', authenticateAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { title, content, image, tags } = req.body;
 
-    let article = await Article.findOne({ customId: id });
-    if (!article && id.match(/^[0-9a-fA-F]{24}$/)) {
+    let article = null;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
       article = await Article.findById(id);
+    }
+    if (!article) {
+      article = await Article.findOne({ customId: id });
     }
 
     if (!article) {
-      return res.status(404).json({ success: false, message: 'Article not found' });
+      return res.status(404).json({ success: false, message: 'Article not found for update.' });
     }
 
-    if (title !== undefined) article.title = title;
-    if (content !== undefined) article.content = content;
+    if (title) article.title = title;
+    if (content) article.content = content;
     if (image !== undefined) article.image = image;
-    if (tags !== undefined) article.tags = tags;
+    if (tags) article.tags = tags;
+    article.updatedAt = new Date();
 
-    await article.save();
-    res.json({ success: true, data: article, message: 'Article updated in-place' });
+    const updated = await article.save();
+
+    res.json({
+      success: true,
+      message: 'Article updated successfully.',
+      data: updated
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Error updating article:', error);
+    res.status(500).json({ success: false, message: 'Failed to update article.' });
   }
 });
 
-// DELETE /api/articles/:id - Permanent deletion (Admin Protected)
+// DELETE /api/articles/:id - Protected Admin Delete
 router.delete('/:id', authenticateAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    let article = await Article.findOneAndDelete({ customId: id });
-    if (!article && id.match(/^[0-9a-fA-F]{24}$/)) {
-      article = await Article.findByIdAndDelete(id);
+
+    let deleted = null;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      deleted = await Article.findByIdAndDelete(id);
+    }
+    if (!deleted) {
+      deleted = await Article.findOneAndDelete({ customId: id });
     }
 
-    if (!article) {
-      return res.status(404).json({ success: false, message: 'Article not found' });
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Article not found for deletion.' });
     }
 
-    res.json({ success: true, message: 'Article permanently deleted from database' });
+    res.json({
+      success: true,
+      message: 'Article deleted successfully.'
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Error deleting article:', error);
+    res.status(500).json({ success: false, message: 'Failed to delete article.' });
   }
 });
 
