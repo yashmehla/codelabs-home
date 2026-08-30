@@ -1,6 +1,6 @@
 import React from 'react';
 
-const APPLY_URL = "https://docs.google.com/forms/d/e/1FAIpQLScCodeLABS2026/viewform";
+const APPLY_URL = "https://apply.codelabs.mxhl.in";
 
 export default function Events() {
   return (

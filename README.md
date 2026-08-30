@@ -1,30 +1,17 @@
-# CodeLABS • MERN Full-Stack Application
-Official Technical & Computing Club of Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur, Haryana.
+# CodeLABS MERN • Technical & Computing Club Portal
 
-## 🚀 Architecture
-- **Frontend**: React 18 + Vite + React Router v6 + Quill Rich Text + Canvas Cyber Laser Matrix
-- **Backend**: Node.js + Express + Mongoose + CORS + Dotenv
-- **Database**: MongoDB Atlas (`REDACTED_USER`)
-- **GitHub Org**: [https://github.com/codelabs-club](https://github.com/codelabs-club)
+Fullstack MERN application for **CodeLABS** at **JMIT Radaur**.
 
 ---
 
-## 🛠️ How to Run Locally
+## 🚀 Deployment Instructions for Vercel
 
-### 1. Start Express Backend
-```bash
-cd server
-npm install
-node seed.js     # Seeds initial articles and members into MongoDB
-npm run dev      # Runs Express on port 5000
-```
+1. Push this directory to your GitHub repository under `codelabs-club/<web-repo-name>`.
+2. Import repository in **Vercel**.
+3. In **Project Settings &rarr; Environment Variables**, add:
 
-### 2. Start React Frontend
-```bash
-cd client
-npm install
-npm run dev      # Runs React Vite SPA on port 5173
-```
-
-Open `http://localhost:5173` in your browser.
-Admin portal: `http://localhost:5173/admin` (Password: `CodeLABS2026`)
+| Key | Value |
+| :--- | :--- |
+| **`MONGODB_URI`** | `mongodb+srv://<username>:<password>@cluster0.mongodb.net/codelabs_db?retryWrites=true&w=majority` |
+| **`ADMIN_SECRET_KEY`** | `CodeLABS2026` |
+| **`GITHUB_ORG_URL`** | `https://github.com/codelabs-club` |

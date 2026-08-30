@@ -4,8 +4,9 @@ const Member = require('./models/Member');
 const Event = require('./models/Event');
 
 // Read URI from command line argument or environment variable
-const defaultUri = "mongodb+srv://REDACTED_USER:REDACTED_PASSWORD@cluster0.mongodb.net/codelabs_db?retryWrites=true&w=majority";
-const mongoUri = process.argv[2] || process.env.MONGODB_URI || defaultUri;
+const defaultUri = "";
+const mongoUri = process.argv[2] || process.env.MONGODB_URI;
+if (!mongoUri) { console.error("Error: Please provide MONGODB_URI via argument or environment variable: node seed.js <uri>"); process.exit(1); }
 
 const initialArticles = [
   {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const APPLY_URL = "https://docs.google.com/forms/d/e/1FAIpQLScCodeLABS2026/viewform";
+const APPLY_URL = "https://apply.codelabs.mxhl.in";
 
 export default function Home() {
   return (

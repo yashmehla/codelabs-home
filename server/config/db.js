@@ -28,7 +28,6 @@ const initialArticles = [
   }
 ];
 
-// Global cache for serverless environments (prevents cold start reconnects on every invocation)
 let cached = global.mongoose;
 if (!cached) {
   cached = global.mongoose = { conn: null, promise: null };
@@ -55,7 +54,6 @@ const connectDB = async () => {
     cached.promise = mongoose.connect(mongoUri, opts).then(async (mongooseInstance) => {
       console.log(`[MongoDB Atlas] Connected to Cluster Host: ${mongooseInstance.connection.host}`);
 
-      // Auto-seed if collection is completely empty
       try {
         const count = await Article.countDocuments();
         if (count === 0) {

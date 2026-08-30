@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 
 const GITHUB_ORG = "https://github.com/codelabs-club";
-const APPLY_URL = "https://docs.google.com/forms/d/e/1FAIpQLScCodeLABS2026/viewform";
+const APPLY_URL = "https://apply.codelabs.mxhl.in";
 
 export default function Footer() {
   return (
