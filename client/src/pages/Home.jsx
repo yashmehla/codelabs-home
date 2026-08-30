@@ -25,12 +25,8 @@ export default function Home() {
             </p>
 
             <div className="hero-cta-group">
-              <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn">
-                Apply Now &rarr;
-              </a>
-              <Link to="/domains" className="btn-brutal btn-dark">
-                Explore 3 Domains &rarr;
-              </Link>
+              <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn">Apply Now &rarr;</a>
+              <Link to="/domains" className="btn-brutal btn-dark">Explore 3 Domains &rarr;</Link>
             </div>
 
             <div className="hero-stats-strip">
@@ -114,7 +110,7 @@ export default function Home() {
         </div>
       </header>
 
-      {/* 2. The CodeLABS Directives */}
+      {/* 2. The CodeLABS Directives (What We Do) */}
       <section className="section alt-bg">
         <div className="container">
           <div className="section-head">
@@ -161,112 +157,188 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Deep-Dive Section */}
+      {/* 3. Technical Stack & Ecosystem */}
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <div className="section-eyebrow">DOMAIN DEEP-DIVE</div>
-            <h2 className="section-title">Explore Our 3 Learning Tracks</h2>
+            <div className="section-eyebrow">ENGINEERING ECOSYSTEM</div>
+            <h2 className="section-title">Technologies We Build With</h2>
             <p className="section-lead">
-              Every track is built with a structured roadmap from fundamental concepts to production projects.
+              Standardized industry toolchains, frameworks, and algorithmic libraries utilized across our 3 learning tracks.
             </p>
           </div>
 
-          <div className="domains-overview-grid">
-            {/* Domain 1 */}
-            <div className="domain-box">
-              <div className="domain-box-head">
-                <span className="domain-idx">01</span>
-                <div>
-                  <h3 className="domain-box-title">AI &amp; Machine Learning</h3>
-                  <div className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 800 }}>TRACK: INTELLIGENCE &amp; DATA</div>
-                </div>
+          <div className="tech-stack-grid">
+            {/* AI & Data Engineering */}
+            <div className="tech-category-card">
+              <div className="tech-category-top">
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>TRACK 01</span>
+                <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>AI &amp; DATA</span>
               </div>
-              <p className="domain-box-desc">
-                Dive into machine learning algorithms, deep learning with PyTorch, computer vision using OpenCV, and transformer NLP models. Build intelligent systems and explore real-world datasets.
+              <h3 className="tech-category-name">AI &amp; Data Engineering</h3>
+              <p className="tech-category-desc">
+                Modern machine learning models, computer vision pipelines, and transformer workflows.
               </p>
-              <div className="matrix-pills" style={{ marginBottom: '1.25rem' }}>
+              <div className="matrix-pills">
                 <span className="matrix-pill">Python</span>
                 <span className="matrix-pill">PyTorch</span>
                 <span className="matrix-pill">TensorFlow</span>
                 <span className="matrix-pill">OpenCV</span>
+                <span className="matrix-pill">Hugging Face</span>
                 <span className="matrix-pill">Scikit-Learn</span>
+                <span className="matrix-pill">Pandas / NumPy</span>
               </div>
-              <Link to="/domains#domain-ai" className="btn-brutal btn-dark btn-sm">
-                View AI Curriculum &rarr;
-              </Link>
             </div>
 
-            {/* Domain 2 */}
-            <div className="domain-box">
-              <div className="domain-box-head">
-                <span className="domain-idx">02</span>
-                <div>
-                  <h3 className="domain-box-title">Development (MERN &amp; Java)</h3>
-                  <div className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 800 }}>TRACK: FULLSTACK &amp; ENTERPRISE</div>
-                </div>
+            {/* Fullstack & Enterprise Java */}
+            <div className="tech-category-card">
+              <div className="tech-category-top">
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-yellow)', fontWeight: 800 }}>TRACK 02</span>
+                <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>FULLSTACK</span>
               </div>
-              <p className="domain-box-desc">
-                Master both modern JavaScript fullstack development (MongoDB, Express, React, Node.js) and enterprise Java (Core Java, Spring Boot 3, REST APIs, Microservices, PostgreSQL).
+              <h3 className="tech-category-name">Fullstack &amp; Java Software</h3>
+              <p className="tech-category-desc">
+                Production-grade web apps, REST APIs, and microservices in MERN and Spring Boot.
               </p>
-              <div className="matrix-pills" style={{ marginBottom: '1.25rem' }}>
+              <div className="matrix-pills">
                 <span className="matrix-pill">React</span>
+                <span className="matrix-pill">Next.js</span>
                 <span className="matrix-pill">Node.js</span>
                 <span className="matrix-pill">Java</span>
-                <span className="matrix-pill">Spring Boot</span>
+                <span className="matrix-pill">Spring Boot 3</span>
+                <span className="matrix-pill">MongoDB</span>
                 <span className="matrix-pill">PostgreSQL</span>
               </div>
-              <Link to="/domains#domain-dev" className="btn-brutal btn-dark btn-sm">
-                View Dev Curriculum &rarr;
-              </Link>
             </div>
 
-            {/* Domain 3 */}
-            <div className="domain-box">
-              <div className="domain-box-head">
-                <span className="domain-idx">03</span>
-                <div>
-                  <h3 className="domain-box-title">Technical (DSA in C++ &amp; Java)</h3>
-                  <div className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 800 }}>TRACK: ALGORITHMS &amp; CP</div>
-                </div>
+            {/* Algorithms & Competitive Programming */}
+            <div className="tech-category-card">
+              <div className="tech-category-top">
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-cyan)', fontWeight: 800 }}>TRACK 03</span>
+                <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>ALGORITHMS</span>
               </div>
-              <p className="domain-box-desc">
-                Build rock-solid foundations in Data Structures and Algorithms in C++ and Java. Master Dynamic Programming, Graph Theory, and Competitive Programming sprints on LeetCode and Codeforces.
+              <h3 className="tech-category-name">Algorithms &amp; Problem Solving</h3>
+              <p className="tech-category-desc">
+                Rigorous algorithmic foundations, standard library mastery, and interview sprint platforms.
               </p>
-              <div className="matrix-pills" style={{ marginBottom: '1.25rem' }}>
-                <span className="matrix-pill">C++20</span>
-                <span className="matrix-pill">Java</span>
+              <div className="matrix-pills">
+                <span className="matrix-pill">C++20 STL</span>
+                <span className="matrix-pill">Java Collections</span>
+                <span className="matrix-pill">Dynamic Programming</span>
+                <span className="matrix-pill">Graph Theory</span>
                 <span className="matrix-pill">LeetCode</span>
                 <span className="matrix-pill">Codeforces</span>
-                <span className="matrix-pill">Graph Theory</span>
               </div>
-              <Link to="/domains#domain-dsa" className="btn-brutal btn-dark btn-sm">
-                View DSA Curriculum &rarr;
-              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Intake Banner */}
+      {/* 4. Fall 2026 Timeline Roadmap */}
       <section className="section alt-bg">
         <div className="container">
-          <div className="intake-banner">
-            <div className="intake-banner-content">
-              <div className="intake-badge">COHORT RECRUITMENT • FALL 2026</div>
-              <h2 className="intake-title">Ready to push code and build together?</h2>
-              <p className="intake-desc">
-                Applications for the inaugural Fall 2026 cohort are opening this September. Open to all students at <strong>Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT)</strong>.
+          <div className="section-head">
+            <div className="section-eyebrow">INTAKE ROADMAP</div>
+            <h2 className="section-title">Fall 2026 Intake Timeline</h2>
+            <p className="section-lead">
+              Key dates for registration, screening, and kickoff for all students at JMIT Radaur.
+            </p>
+          </div>
+
+          <div className="timeline-grid">
+            <div className="timeline-step">
+              <div className="timeline-date">SEPTEMBER 01, 2026</div>
+              <h3 className="timeline-step-title">Applications Open</h3>
+              <p className="timeline-step-desc">
+                Candidate registration forms go live for 1st, 2nd, and 3rd year engineering students across all branches at JMIT.
               </p>
-              <div className="intake-actions">
-                <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn">
-                  Fill Application Form &rarr;
-                </a>
-                <Link to="/members" className="btn-brutal btn-dark">
-                  Meet the Leadership &rarr;
-                </Link>
-              </div>
             </div>
+
+            <div className="timeline-step">
+              <div className="timeline-date">SEPTEMBER 10, 2026</div>
+              <h3 className="timeline-step-title">Screening &amp; Interaction</h3>
+              <p className="timeline-step-desc">
+                Shortlisted candidates participate in domain-specific interactive discussions and problem-solving reviews.
+              </p>
+            </div>
+
+            <div className="timeline-step">
+              <div className="timeline-date">SEPTEMBER 15, 2026</div>
+              <h3 className="timeline-step-title">Cohort Kickoff</h3>
+              <p className="timeline-step-desc">
+                Official induction, team allocation, and commencement of the Fall 2026 domain learning tracks and sprints.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Student FAQ & Intake Criteria */}
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <div className="section-eyebrow">INTAKE FAQ &amp; CRITERIA</div>
+            <h2 className="section-title">Frequently Asked Questions</h2>
+            <p className="section-lead">
+              Important criteria and expectations for joining CodeLABS as an engineering student at JMIT Radaur.
+            </p>
+          </div>
+
+          <div className="faq-grid">
+            <div className="faq-card">
+              <div className="faq-question">
+                <span className="faq-q-mark">Q.</span>
+                <span>Who is eligible to apply for CodeLABS?</span>
+              </div>
+              <p className="faq-answer">
+                Any 1st, 2nd, or 3rd year engineering student at JMIT Radaur across CSE, IT, AI&amp;DS, or related technical branches who is passionate about computing is eligible to apply.
+              </p>
+            </div>
+
+            <div className="faq-card">
+              <div className="faq-question">
+                <span className="faq-q-mark">Q.</span>
+                <span>Do I need prior coding experience to join?</span>
+              </div>
+              <p className="faq-answer">
+                Yes. CodeLABS is an intensive, builder-focused engineering club where members build real projects and compete in hackathons. We look for candidates who already possess foundational-to-intermediate knowledge in their chosen domain and are ahead of the crowd.
+              </p>
+            </div>
+
+            <div className="faq-card">
+              <div className="faq-question">
+                <span className="faq-q-mark">Q.</span>
+                <span>Can I participate in multiple domains?</span>
+              </div>
+              <p className="faq-answer">
+                You choose one primary focus domain (AI/ML, Development in MERN/Java, or DSA in C++/Java) for your weekly track, and collaborate across domains during hackathons and open projects.
+              </p>
+            </div>
+
+            <div className="faq-card">
+              <div className="faq-question">
+                <span className="faq-q-mark">Q.</span>
+                <span>How does the selection process work?</span>
+              </div>
+              <p className="faq-answer">
+                Submit your profile and GitHub/LeetCode handle via the official application form in September. Shortlisted candidates are invited for an interactive domain review with club leads.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Unified CTA Banner */}
+      <section className="section alt-bg" style={{ padding: '3.5rem 0' }}>
+        <div className="container">
+          <div className="cta-block">
+            <h2 className="cta-title">READY TO BUILD WITH CODELABS?</h2>
+            <p className="cta-desc">
+              Intakes for the Fall 2026 cohort begin soon in September 2026. Join a community of builders, problem solvers, and engineers at JMIT Radaur.
+            </p>
+            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn" style={{ padding: '0.85rem 2.2rem', fontSize: '0.9rem' }}>
+              Apply Now &rarr;
+            </a>
           </div>
         </div>
       </section>
