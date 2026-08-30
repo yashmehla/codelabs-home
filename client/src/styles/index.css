@@ -1858,3 +1858,25 @@ body {
     display: flex !important;
   }
 }
+
+
+/* ==========================================================================
+   ADMIN STUDIO TOOLBAR BUTTONS
+   ========================================================================== */
+.admin-toolbar-btn {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.3rem 0.6rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-bold);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.admin-toolbar-btn:hover {
+  background: var(--accent-red);
+  color: #ffffff;
+  border-color: var(--accent-red);
+}
