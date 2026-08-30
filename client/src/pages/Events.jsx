@@ -1,30 +1,52 @@
 import React from 'react';
 
+const APPLY_URL = "https://docs.google.com/forms/d/e/1FAIpQLScCodeLABS2026/viewform";
+
 export default function Events() {
   return (
     <main className="section" style={{ minHeight: '80vh' }}>
       <div className="container">
-        <div className="section-head">
-          <div className="section-eyebrow">SCHEDULE &amp; WORKSHOPS</div>
-          <h1 className="section-title">Events &amp; Sprints</h1>
+        <div className="section-head" style={{ marginBottom: '1.75rem' }}>
+          <div className="section-eyebrow">SCHEDULE &amp; CALENDAR</div>
+          <h1 className="section-title">Events &amp; Hackathons</h1>
           <p className="section-lead">
-            Official technical workshops, coding bootcamps, and hackathons hosted by CodeLABS at JMIT Radaur.
+            Official events, hackathons, and technical bootcamps organized by CodeLABS at JMIT Radaur.
           </p>
         </div>
 
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-bold)', padding: '4rem 2rem', textAlign: 'center', boxShadow: 'var(--shadow-black-lg)' }}>
-          <div className="mono text-accent" style={{ fontSize: '0.9rem', fontWeight: 900, marginBottom: '0.75rem', letterSpacing: '0.05em' }}>
-            STATUS &bull; INTAKE CYCLE UNDERWAY
+        {/* Events Stack (Coming Soon State) */}
+        <div className="events-stack">
+          <div className="coming-soon-block">
+            <div className="coming-soon-badge">LAUNCH STATUS • COMING SOON</div>
+            <h2 className="coming-soon-title">EVENT CALENDAR IN DEVELOPMENT</h2>
+            <p className="coming-soon-desc">
+              CodeLABS was founded in <strong>August 2026</strong> at JMIT Radaur. We are currently preparing for our inaugural <strong>Fall 2026 Member Intakes</strong> opening this September. Official schedules, hackathon passes, and technical workshop access will be announced immediately following cohort induction.
+            </p>
+            
+            <div className="pipeline-grid">
+              <div className="pipeline-card">
+                <div className="pipeline-stage">IN PLANNING • Q3 2026</div>
+                <div className="pipeline-name">Inaugural 24h HackSprint</div>
+                <p className="pipeline-info">Internal team hackathon for inducted members across AI, Development, and DSA tracks.</p>
+              </div>
+              <div className="pipeline-card">
+                <div className="pipeline-stage">IN PLANNING • Q4 2026</div>
+                <div className="pipeline-name">Enterprise Java &amp; MERN Sprints</div>
+                <p className="pipeline-info">Production architecture, Spring Boot microservices, and React application builds.</p>
+              </div>
+              <div className="pipeline-card">
+                <div className="pipeline-stage">IN PLANNING • Q4 2026</div>
+                <div className="pipeline-name">Algorithmic Contest League</div>
+                <p className="pipeline-info">Weekly competitive programming contests and LeetCode sprints in C++ and Java.</p>
+              </div>
+            </div>
+
+            <div style={{ marginTop: '2rem' }}>
+              <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn" style={{ padding: '0.85rem 2.2rem' }}>
+                Apply for Fall 2026 Intake &rarr;
+              </a>
+            </div>
           </div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 900, color: '#fff', marginBottom: '1rem' }}>
-            Events Coming Soon
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', maxWidth: '560px', margin: '0 auto 2rem', lineHeight: 1.6, fontSize: '0.95rem' }}>
-            We have not hosted public events yet as our inaugural Fall 2026 cohort intake is currently underway. Workshop dates and hackathon passes will be published following cohort induction.
-          </p>
-          <a href="https://docs.google.com/forms/d/e/1FAIpQLScCodeLABS2026/viewform" target="_blank" rel="noopener noreferrer" className="btn-brutal btn-lg">
-            Apply to Join Cohort &rarr;
-          </a>
         </div>
       </div>
     </main>
