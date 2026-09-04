@@ -23,7 +23,7 @@ export default function AdminDashboard() {
     category: 'ANNOUNCEMENT',
     author: 'Executive Council',
     summary: '',
-    coverImage: '/assets/banner.png',
+    image: '',
     content: ''
   });
 
@@ -94,10 +94,10 @@ export default function AdminDashboard() {
 
   const fetchArticles = () => {
     setLoading(true);
-    getArticles(1, 50)
+    getArticles(1, '', 50, true)
       .then(res => {
-        if (res && res.data) {
-          const list = Array.isArray(res.data) ? res.data : (res.data.articles || []);
+        if (res) {
+          const list = Array.isArray(res.data) ? res.data : (res.data?.articles || (Array.isArray(res) ? res : []));
           setArticles(list);
         }
       })
@@ -139,13 +139,19 @@ export default function AdminDashboard() {
     }
 
     const adminKey = getStoredKey();
+    const payload = {
+      ...formData,
+      image: formData.image || '',
+      coverImage: formData.image || '',
+      tags: [formData.category, 'CodeLABS', 'JMIT']
+    };
 
     try {
       if (editingId) {
-        await updateArticle(editingId, formData, adminKey);
+        await updateArticle(editingId, payload, adminKey);
         setMessage({ text: 'Article updated successfully!', type: 'success' });
       } else {
-        await createArticle(formData, adminKey);
+        await createArticle(payload, adminKey);
         setMessage({ text: 'Article published successfully!', type: 'success' });
       }
       resetForm();
@@ -156,14 +162,14 @@ export default function AdminDashboard() {
   };
 
   const handleEdit = (article) => {
-    setEditingId(article._id);
+    setEditingId(article._id || article.customId);
     setFormData({
       title: article.title || '',
-      slug: article.slug || '',
-      category: article.category || 'ANNOUNCEMENT',
+      slug: article.slug || article.customId || '',
+      category: article.category || (article.tags && article.tags[0]) || 'ANNOUNCEMENT',
       author: article.author || 'Executive Council',
       summary: article.summary || '',
-      coverImage: article.coverImage || '/assets/banner.png',
+      image: article.image || article.coverImage || '',
       content: article.content || ''
     });
     window.scrollTo({ top: 200, behavior: 'smooth' });
@@ -189,7 +195,7 @@ export default function AdminDashboard() {
       category: 'ANNOUNCEMENT',
       author: 'Executive Council',
       summary: '',
-      coverImage: '/assets/banner.png',
+      image: '',
       content: ''
     });
   };
@@ -385,6 +391,41 @@ export default function AdminDashboard() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                  ATTACHED IMAGE / COVER URL
+                </label>
+                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                  <input 
+                    type="text" 
+                    name="image" 
+                    value={formData.image} 
+                    onChange={handleInputChange} 
+                    placeholder="e.g. https://... or /assets/banner.png"
+                    style={{
+                      flex: 1,
+                      padding: '0.75rem 1rem',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: 'var(--border-subtle)',
+                      borderRadius: 'var(--radius-card-sm)',
+                      color: '#faf9f5',
+                      fontSize: '0.88rem',
+                      outline: 'none'
+                    }}
+                  />
+                  {formData.image && (
+                    <div style={{ width: '48px', height: '38px', borderRadius: '6px', overflow: 'hidden', border: 'var(--border-subtle)', flexShrink: 0, background: '#1c1c1a' }}>
+                      <img 
+                        src={formData.image} 
+                        alt="Preview" 
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
                   SUMMARY
                 </label>
                 <textarea 
@@ -477,43 +518,56 @@ export default function AdminDashboard() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
                 {articles.map(art => (
                   <div 
-                    key={art._id} 
+                    key={art._id || art.customId} 
                     style={{
                       padding: '1rem',
                       background: 'rgba(255, 255, 255, 0.02)',
                       border: 'var(--border-subtle)',
                       borderRadius: 'var(--radius-card-sm)',
                       display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.5rem'
+                      gap: '0.85rem',
+                      alignItems: 'flex-start'
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-                      <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3 }}>
-                        {art.title}
-                      </h4>
-                      <span className="dark-pill" style={{ fontSize: '0.62rem' }}>
-                        {art.category || 'NEWS'}
-                      </span>
-                    </div>
+                    {(art.image || art.coverImage) && (
+                      <div style={{ width: '60px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, background: '#141413', border: '1px solid rgba(255,255,255,0.08)' }}>
+                        <img 
+                          src={art.image || art.coverImage} 
+                          alt={art.title} 
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          onError={(e) => { e.target.src = '/assets/banner.png'; }}
+                        />
+                      </div>
+                    )}
 
-                    <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.25rem' }}>
-                      <button 
-                        type="button" 
-                        onClick={() => handleEdit(art)} 
-                        className="btn-outline btn-sm"
-                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.74rem' }}
-                      >
-                        Edit
-                      </button>
-                      <button 
-                        type="button" 
-                        onClick={() => handleDelete(art._id)} 
-                        className="btn-outline btn-sm"
-                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.74rem', color: 'var(--accent-red-bright)' }}
-                      >
-                        Delete
-                      </button>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3 }}>
+                          {art.title}
+                        </h4>
+                        <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
+                          {art.category || (art.tags && art.tags[0]) || 'NEWS'}
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.15rem' }}>
+                        <button 
+                          type="button" 
+                          onClick={() => handleEdit(art)} 
+                          className="btn-outline btn-sm"
+                          style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem' }}
+                        >
+                          Edit
+                        </button>
+                        <button 
+                          type="button" 
+                          onClick={() => handleDelete(art._id || art.customId)} 
+                          className="btn-outline btn-sm"
+                          style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', color: 'var(--accent-red-bright)' }}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

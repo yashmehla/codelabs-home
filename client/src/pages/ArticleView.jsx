@@ -158,10 +158,10 @@ export default function ArticleView() {
           </article>
 
           {/* Featured Cover Image */}
-          {article.coverImage && (
+          {(article.image || article.coverImage) && (
             <div className="article-featured-img-box">
               <img 
-                src={article.coverImage} 
+                src={article.image || article.coverImage} 
                 alt={article.title} 
                 className="article-featured-img"
                 onError={(e) => {

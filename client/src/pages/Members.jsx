@@ -45,6 +45,16 @@ const DEFAULT_MEMBERS = [
   },
   {
     _id: "m5",
+    name: "Vriddhi Sharma",
+    role: "Spokesperson",
+    department: "B.Tech CSE • 3rd Year",
+    tier: "exec",
+    bio: "Official spokesperson for CodeLABS. Leading public communications, media relations, and student outreach at JMIT Radaur.",
+    linkedin: "https://www.linkedin.com/in/vriddhi-sharma-2917a12b9/",
+    avatar: "/assets/vriddhi-sharma.png"
+  },
+  {
+    _id: "m6",
     name: "Udayveer Hora",
     role: "Head of Domain: Technical DSA & CP",
     department: "B.Tech CSE • 2nd Year",

@@ -96,20 +96,24 @@ router.post('/verify-admin', authenticateAdmin, (req, res) => {
 // POST /api/articles - Protected Admin Create
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
-    const { title, content, image, tags, customId } = req.body;
+    const { title, content, image, coverImage, summary, tags, category, author, customId, slug } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({ success: false, message: 'Title and content are required.' });
     }
 
-    const generatedId = customId || `article_${Date.now()}_${title.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20)}`;
+    const finalImage = image || coverImage || '';
+    const finalTags = tags && tags.length > 0 ? tags : (category ? [category] : ['ANNOUNCEMENT', 'CodeLABS', 'JMIT']);
+    const generatedId = slug || customId || `article_${Date.now()}_${title.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20)}`;
 
     const newArticle = new Article({
       customId: generatedId,
       title,
+      summary: summary || '',
       content,
-      image: image || '',
-      tags: tags || [],
+      image: finalImage,
+      tags: finalTags,
+      author: author || 'Executive Council',
       date: new Date()
     });
 
@@ -130,7 +134,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
 router.put('/:id', authenticateAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, content, image, tags } = req.body;
+    const { title, content, image, coverImage, summary, tags, category, author, slug, customId } = req.body;
 
     let article = null;
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
@@ -146,8 +150,14 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
 
     if (title) article.title = title;
     if (content) article.content = content;
-    if (image !== undefined) article.image = image;
+    if (summary !== undefined) article.summary = summary;
+    if (image !== undefined || coverImage !== undefined) {
+      article.image = image !== undefined ? image : coverImage;
+    }
     if (tags) article.tags = tags;
+    else if (category) article.tags = [category];
+    if (author) article.author = author;
+    if (slug || customId) article.customId = slug || customId;
     article.updatedAt = new Date();
 
     const updated = await article.save();

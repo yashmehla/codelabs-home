@@ -12,17 +12,31 @@ export const api = axios.create({
 // Client In-Memory SWR Cache (Stores responses for 60s for 0ms instantaneous tab switching)
 const memoryCache = new Map();
 
-// Articles API
-export const getArticles = async (page = 1, search = '', limit = 9) => {
+// Articles API with smart polymorphic parameter support (page, limit) or (page, search, limit)
+export const getArticles = async (page = 1, searchOrLimit = '', maybeLimit = 10, bypassCache = false) => {
+  let search = '';
+  let limit = 10;
+
+  if (typeof searchOrLimit === 'number') {
+    limit = searchOrLimit;
+    search = typeof maybeLimit === 'string' ? maybeLimit : '';
+  } else {
+    search = searchOrLimit || '';
+    limit = typeof maybeLimit === 'number' ? maybeLimit : 10;
+  }
+
   const cacheKey = `articles_p${page}_s${search}_l${limit}`;
   const cached = memoryCache.get(cacheKey);
 
-  // Return cached immediately if fresher than 60 seconds
-  if (cached && Date.now() - cached.timestamp < 60000) {
+  // Return cached immediately if fresher than 60 seconds (unless bypassed)
+  if (!bypassCache && cached && Date.now() - cached.timestamp < 60000) {
     return cached.data;
   }
 
-  const res = await api.get('/articles', { params: { page, search, limit } });
+  const params = { page, limit };
+  if (search) params.search = search;
+
+  const res = await api.get('/articles', { params });
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
   return res.data;
 };

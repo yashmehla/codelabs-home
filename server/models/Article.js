@@ -12,6 +12,10 @@ const articleSchema = new mongoose.Schema({
     required: [true, 'Article title is required'],
     trim: true
   },
+  summary: {
+    type: String,
+    default: ''
+  },
   content: {
     type: String,
     required: [true, 'Article content is required']
@@ -36,6 +40,19 @@ const articleSchema = new mongoose.Schema({
   timestamps: true,
   toJSON: { virtuals: true },
   toObject: { virtuals: true }
+});
+
+// Backward compatibility virtuals
+articleSchema.virtual('coverImage').get(function() {
+  return this.image || '/assets/banner.png';
+});
+
+articleSchema.virtual('slug').get(function() {
+  return this.customId;
+});
+
+articleSchema.virtual('category').get(function() {
+  return (this.tags && this.tags[0]) || 'ANNOUNCEMENT';
 });
 
 // Calculate reading time in minutes

@@ -107,7 +107,7 @@ export default function NewsIndex() {
                     <Link to={articleLink} key={article._id} className="news-card">
                       <div className="news-img-box">
                         <img 
-                          src={article.coverImage || "/assets/banner.png"} 
+                          src={article.image || article.coverImage || "/assets/banner.png"} 
                           alt={article.title} 
                           className="news-img"
                           onError={(e) => {
