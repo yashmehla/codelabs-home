@@ -1,343 +1,653 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const APPLY_URL = "https://apply.codelabs.mxhl.in";
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState('ai');
+  const [showCode, setShowCode] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
+  const [runStatus, setRunStatus] = useState('idle'); // 'idle' | 'running' | 'done'
+
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    setRunStatus('idle');
+    setIsRunning(false);
+  };
+
+  const handleRunCode = () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    setRunStatus('running');
+
+    setTimeout(() => {
+      setIsRunning(false);
+      setRunStatus('done');
+    }, 750);
+  };
+
   return (
     <main>
-      {/* 1. Hero Section */}
-      <header className="hero">
-        <div className="container hero-layout">
-          <div>
-            <div className="hero-tag-row">
-              <span className="hero-tag red">FOUNDED AUGUST 2026</span>
-              <span className="hero-tag">JMIT RADAUR</span>
-              <span className="hero-tag">3 CORE DOMAINS</span>
+      {/* ===================================================================
+          1. CLAUDE.COM SIGNATURE SPLIT HERO SECTION
+          =================================================================== */}
+      <section className="claude-hero-section">
+        <div className="container">
+          <div className="claude-hero-grid">
+            
+            {/* Left Column: Editorial Serif Title & Action Card */}
+            <div className="claude-hero-left">
+              <h1 className="claude-hero-title">
+                Think deep,<br />
+                build faster
+              </h1>
+
+              <p className="claude-hero-subtitle">
+                Master the theory in sprints, ship in production. Student-driven computing and engineering at JMIT Radaur.
+              </p>
+
+              {/* Claude-Style Action Box */}
+              <div className="claude-action-card">
+                <Link to="/domains" className="claude-btn-google">
+                  <span style={{ color: 'var(--accent-red-bright)', fontSize: '1rem' }}>&#10034;</span>
+                  <span>Explore Domains</span>
+                </Link>
+
+                <div className="claude-or-divider">
+                  <span>OR</span>
+                </div>
+
+                <a 
+                  href={APPLY_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="claude-btn-email external-apply-btn"
+                >
+                  Apply for Fall 2026 Intake &rarr;
+                </a>
+
+                <p className="claude-terms-note">
+                  Official Technical &amp; Computing Club of Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur.
+                </p>
+              </div>
             </div>
 
-            <h1 className="hero-heading">
-              STUDENT-DRIVEN COMPUTING &amp; <span className="highlight-box">ENGINEERING</span> CLUB.
-            </h1>
+            {/* Right Column: Claude Warm Cream Interactive Showcase Card with Consistent Fixed Sizing */}
+            <div className="claude-showcase-panel">
+              {/* Segmented Pill Toggle (Claude Chat | Cowork style) */}
+              <div className="claude-segmented-toggle" role="tablist" aria-label="Domain Tracks">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'ai'}
+                  className={`toggle-segment-btn ${activeTab === 'ai' ? 'active' : ''}`}
+                  onClick={() => switchTab('ai')}
+                >
+                  AI &amp; ML
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'dev'}
+                  className={`toggle-segment-btn ${activeTab === 'dev' ? 'active' : ''}`}
+                  onClick={() => switchTab('dev')}
+                >
+                  Fullstack Dev
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'dsa'}
+                  className={`toggle-segment-btn ${activeTab === 'dsa' ? 'active' : ''}`}
+                  onClick={() => switchTab('dsa')}
+                >
+                  Technical DSA
+                </button>
+              </div>
 
-            <p className="hero-desc">
-              <strong>CodeLABS</strong> is the official technical and computing club of <strong>Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT)</strong>. Founded in August 2026, we empower students across three specialized domains: <strong>AI and Machine Learning</strong>, <strong>Development in MERN and Java</strong>, and <strong>Technical DSA in C++ and Java</strong>.
-            </p>
+              {/* Showcase Body (Uniform Height & Clean Flex Column) */}
+              <div className="showcase-content-uniform">
+                {activeTab === 'ai' && (
+                  <div className="showcase-body">
+                    <div className="showcase-info-zone">
+                      <span className="showcase-track-eyebrow">TRACK 01 • INTELLIGENCE &amp; VISION</span>
+                      <h2 className="showcase-track-title">Neural Networks &amp; Computer Vision</h2>
+                      <p className="showcase-track-desc">
+                        Mathematical foundations to training deep neural networks, real-time edge vision inference, and fine-tuning transformer architectures with PyTorch.
+                      </p>
+                    </div>
 
-            <div className="hero-cta-group">
-              <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn">Apply Now &rarr;</a>
-              <Link to="/domains" className="btn-brutal btn-dark">Explore 3 Domains &rarr;</Link>
+                    {/* Interactive Code Dropdown / Accordion */}
+                    <div className="showcase-code-wrapper">
+                      <button 
+                        type="button" 
+                        className="showcase-code-toggle"
+                        onClick={() => setShowCode(!showCode)}
+                        aria-expanded={showCode}
+                      >
+                        <span className="toggle-left">
+                          <span className="code-toggle-icon">{showCode ? '▼' : '▶'}</span>
+                          <span className="code-toggle-label">PyTorch Vision Pipeline</span>
+                        </span>
+                        <span className="code-lang-tag">Python 3.11</span>
+                      </button>
+
+                      {showCode && (
+                        <div className="showcase-code-box">
+                          <span className="code-comment"># PyTorch Real-Time Edge Vision Pipeline (YOLOv10 / ViT)</span><br />
+                          <span className="code-keyword">import</span> torch<br />
+                          <span className="code-keyword">from</span> codelabs.vision <span className="code-keyword">import</span> VisionTransformer<br /><br />
+                          model = VisionTransformer.load(<span className="code-str">"jmit-cv-v1.pt"</span>, device=<span className="code-str">"cuda:0"</span>)<br />
+                          tensors = model.preprocess(frame).to(<span className="code-str">"cuda:0"</span>)<br />
+                          detections = model.detect(tensors, threshold=<span className="code-metric">0.92</span>)<br />
+                          <span className="code-keyword">for</span> bbox, conf <span className="code-keyword">in</span> detections:<br />
+                          &nbsp;&nbsp;&nbsp;&nbsp;print(<span className="code-str">f"Object detected: &#123;bbox&#125; (&#123;conf:.2f&#125;)"</span>)
+                        </div>
+                      )}
+                    </div>
+
+                    {/* LeetCode-style Execution Simulator */}
+                    <div className="showcase-runtime-card">
+                      <div className="runtime-terminal-head">
+                        <span className="terminal-dot red"></span>
+                        <span className="terminal-dot yellow"></span>
+                        <span className="terminal-dot green"></span>
+                        <span className="terminal-title">Output Console</span>
+                        <button 
+                          type="button" 
+                          className={`btn-run-code ${isRunning ? 'running' : ''}`}
+                          onClick={handleRunCode}
+                          disabled={isRunning}
+                        >
+                          {isRunning ? (
+                            <>
+                              <span className="run-spinner"></span>
+                              <span>Executing...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="run-triangle">▶</span>
+                              <span>Run Code</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="runtime-console-body">
+                        {runStatus === 'idle' && (
+                          <div className="console-msg idle">Click &ldquo;Run Code&rdquo; to simulate live PyTorch inference on JMIT GPU cluster...</div>
+                        )}
+                        {runStatus === 'running' && (
+                          <div className="console-msg running">
+                            Allocating CUDA tensor buffers [128, 3, 224, 224]...<br />
+                            Running forward pass through VisionTransformer...
+                          </div>
+                        )}
+                        {runStatus === 'done' && (
+                          <div className="console-msg done">
+                            <span className="console-success">✓ Inference Complete • 10.4ms</span><br />
+                            <span className="console-dim">&gt; CUDA Device: NVIDIA RTX 4090 • VRAM: 1.4 GB</span><br />
+                            <span className="console-text">&gt; Object detected: [Person, 0.96] | [Laptop, 0.94] | [Keyboard, 0.91]</span><br />
+                            <span className="console-metric">&gt; FPS: 96.2 • Zero dropouts reported</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="showcase-pills-row">
+                      <span className="light-pill">Python</span>
+                      <span className="light-pill">PyTorch</span>
+                      <span className="light-pill">OpenCV</span>
+                      <span className="light-pill">Hugging Face</span>
+                      <span className="light-pill">CUDA</span>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'dev' && (
+                  <div className="showcase-body">
+                    <div className="showcase-info-zone">
+                      <span className="showcase-track-eyebrow" style={{ color: 'var(--accent-terracotta)' }}>TRACK 02 • FULLSTACK SYSTEMS</span>
+                      <h2 className="showcase-track-title">React 19 &amp; Enterprise Java 21</h2>
+                      <p className="showcase-track-desc">
+                        End-to-end fullstack systems, high-throughput RESTful microservices, and distributed architecture with Spring Boot 3 and PostgreSQL.
+                      </p>
+                    </div>
+
+                    {/* Interactive Code Dropdown / Accordion */}
+                    <div className="showcase-code-wrapper">
+                      <button 
+                        type="button" 
+                        className="showcase-code-toggle"
+                        onClick={() => setShowCode(!showCode)}
+                        aria-expanded={showCode}
+                      >
+                        <span className="toggle-left">
+                          <span className="code-toggle-icon">{showCode ? '▼' : '▶'}</span>
+                          <span className="code-toggle-label">Spring Boot 3 Controller</span>
+                        </span>
+                        <span className="code-lang-tag">Java 21</span>
+                      </button>
+
+                      {showCode && (
+                        <div className="showcase-code-box">
+                          <span className="code-comment">// Production Spring Boot 3.3 Microservice</span><br />
+                          <span className="code-keyword">@RestController</span><br />
+                          <span className="code-keyword">@RequestMapping</span>(<span className="code-str">"/api/v1/cohorts"</span>)<br />
+                          <span className="code-keyword">public class</span> <span className="code-metric">CohortController</span> &#123;<br />
+                          &nbsp;&nbsp;<span className="code-keyword">private final</span> SprintService sprintService;<br />
+                          &nbsp;&nbsp;<span className="code-keyword">@GetMapping</span>(<span className="code-str">"/active"</span>)<br />
+                          &nbsp;&nbsp;<span className="code-keyword">public</span> ResponseEntity&lt;List&lt;SprintDTO&gt;&gt; getActiveSprints() &#123;<br />
+                          &nbsp;&nbsp;&nbsp;&nbsp;<span className="code-keyword">return</span> ResponseEntity.ok(sprintService.fetchAllCurrent());<br />
+                          &nbsp;&nbsp;&#125;<br />
+                          &#125;
+                        </div>
+                      )}
+                    </div>
+
+                    {/* LeetCode-style Execution Simulator */}
+                    <div className="showcase-runtime-card">
+                      <div className="runtime-terminal-head">
+                        <span className="terminal-dot red"></span>
+                        <span className="terminal-dot yellow"></span>
+                        <span className="terminal-dot green"></span>
+                        <span className="terminal-title">Output Console</span>
+                        <button 
+                          type="button" 
+                          className={`btn-run-code ${isRunning ? 'running' : ''}`}
+                          onClick={handleRunCode}
+                          disabled={isRunning}
+                        >
+                          {isRunning ? (
+                            <>
+                              <span className="run-spinner"></span>
+                              <span>Executing...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="run-triangle">▶</span>
+                              <span>Run Code</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="runtime-console-body">
+                        {runStatus === 'idle' && (
+                          <div className="console-msg idle">Click &ldquo;Run Code&rdquo; to simulate Spring Boot API dispatch...</div>
+                        )}
+                        {runStatus === 'running' && (
+                          <div className="console-msg running">
+                            Dispatching GET /api/v1/cohorts/active through HikariCP pool...<br />
+                            Connecting to PostgreSQL 16 cluster...
+                          </div>
+                        )}
+                        {runStatus === 'done' && (
+                          <div className="console-msg done">
+                            <span className="console-success">✓ HTTP 200 OK • Latency 8.2ms</span><br />
+                            <span className="console-dim">&gt; Content-Type: application/json; charset=UTF-8</span><br />
+                            <span className="console-text">&gt; Payload: [&#123;&quot;track&quot;:&quot;Fullstack&quot;,&quot;seats&quot;:30,&quot;status&quot;:&quot;OPEN&quot;&#125;]</span><br />
+                            <span className="console-metric">&gt; Connection Pool: 24 active • 0 errors</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="showcase-pills-row">
+                      <span className="light-pill">React 19</span>
+                      <span className="light-pill">Node.js</span>
+                      <span className="light-pill">Java 21</span>
+                      <span className="light-pill">Spring Boot 3</span>
+                      <span className="light-pill">PostgreSQL</span>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'dsa' && (
+                  <div className="showcase-body">
+                    <div className="showcase-info-zone">
+                      <span className="showcase-track-eyebrow" style={{ color: '#2563eb' }}>TRACK 03 • ALGORITHMIC SPRINTS</span>
+                      <h2 className="showcase-track-title">Competitive Problem Solving</h2>
+                      <p className="showcase-track-desc">
+                        Rigorous data structures, graph algorithms, dynamic programming, and weekly timed sprints on LeetCode and Codeforces in C++20 and Java.
+                      </p>
+                    </div>
+
+                    {/* Interactive Code Dropdown / Accordion */}
+                    <div className="showcase-code-wrapper">
+                      <button 
+                        type="button" 
+                        className="showcase-code-toggle"
+                        onClick={() => setShowCode(!showCode)}
+                        aria-expanded={showCode}
+                      >
+                        <span className="toggle-left">
+                          <span className="code-toggle-icon">{showCode ? '▼' : '▶'}</span>
+                          <span className="code-toggle-label">C++20 Dijkstra Shortest Path</span>
+                        </span>
+                        <span className="code-lang-tag">C++20</span>
+                      </button>
+
+                      {showCode && (
+                        <div className="showcase-code-box">
+                          <span className="code-comment">// C++20 Dijkstra Shortest Path with STL Min-Heap</span><br />
+                          <span className="code-keyword">priority_queue</span>&lt;pair&lt;<span className="code-keyword">int</span>, <span className="code-keyword">int</span>&gt;, vector&lt;pair&lt;<span className="code-keyword">int</span>, <span className="code-keyword">int</span>&gt;&gt;, greater&lt;&gt;&gt; pq;<br />
+                          dist[src] = <span className="code-metric">0</span>;<br />
+                          pq.push(&#123;<span className="code-metric">0</span>, src&#125;);<br />
+                          <span className="code-keyword">while</span> (!pq.empty()) &#123;<br />
+                          &nbsp;&nbsp;<span className="code-keyword">auto</span> [d, u] = pq.top(); pq.pop();<br />
+                          &nbsp;&nbsp;<span className="code-keyword">if</span> (d &gt; dist[u]) <span className="code-keyword">continue</span>;<br />
+                          &nbsp;&nbsp;<span className="code-keyword">for</span> (<span className="code-keyword">auto</span>&amp; [v, w] : adj[u]) &#123;<br />
+                          &nbsp;&nbsp;&nbsp;&nbsp;<span className="code-keyword">if</span> (dist[u] + w &lt; dist[v]) &#123;<br />
+                          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dist[v] = dist[u] + w; pq.push(&#123;dist[v], v&#125;);<br />
+                          &nbsp;&nbsp;&nbsp;&nbsp;&#125;<br />
+                          &nbsp;&nbsp;&#125;<br />
+                          &#125;
+                        </div>
+                      )}
+                    </div>
+
+                    {/* LeetCode-style Execution Simulator */}
+                    <div className="showcase-runtime-card">
+                      <div className="runtime-terminal-head">
+                        <span className="terminal-dot red"></span>
+                        <span className="terminal-dot yellow"></span>
+                        <span className="terminal-dot green"></span>
+                        <span className="terminal-title">Judge Console</span>
+                        <button 
+                          type="button" 
+                          className={`btn-run-code ${isRunning ? 'running' : ''}`}
+                          onClick={handleRunCode}
+                          disabled={isRunning}
+                        >
+                          {isRunning ? (
+                            <>
+                              <span className="run-spinner"></span>
+                              <span>Executing...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="run-triangle">▶</span>
+                              <span>Run Code</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="runtime-console-body">
+                        {runStatus === 'idle' && (
+                          <div className="console-msg idle">Click &ldquo;Run Code&rdquo; to test solution against judge testcases...</div>
+                        )}
+                        {runStatus === 'running' && (
+                          <div className="console-msg running">
+                            Compiling with g++ -O3 -std=c++20...<br />
+                            Executing against 48 testcases (including stress tests)...
+                          </div>
+                        )}
+                        {runStatus === 'done' && (
+                          <div className="console-msg done">
+                            <span className="console-success">✓ Accepted • 48 / 48 Testcases Passed</span><br />
+                            <span className="console-dim">&gt; Runtime: 0 ms • Beats 100.00% of C++ submissions</span><br />
+                            <span className="console-text">&gt; Memory: 14.2 MB • Beats 94.8%</span><br />
+                            <span className="console-metric">&gt; Complexity: O((V + E) log V) optimal</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="showcase-pills-row">
+                      <span className="light-pill">C++20 STL</span>
+                      <span className="light-pill">Java Collections</span>
+                      <span className="light-pill">LeetCode</span>
+                      <span className="light-pill">Codeforces</span>
+                      <span className="light-pill">Graphs &amp; DP</span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-
-            <div className="hero-stats-strip">
-              <div className="stat-cell">
-                <div className="stat-lbl">Focus Tracks</div>
-                <div className="stat-val yellow">3 DOMAINS</div>
-              </div>
-              <div className="stat-cell">
-                <div className="stat-lbl">Founded</div>
-                <div className="stat-val red">AUG 2026</div>
-              </div>
-              <div className="stat-cell">
-                <div className="stat-lbl">Campus</div>
-                <div className="stat-val">JMIT RADAUR</div>
-              </div>
-              <div className="stat-cell">
-                <div className="stat-lbl">Intakes</div>
-                <div className="stat-val yellow">SEPT 2026</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Hero Right: 3-Domain Quick Matrix Stack */}
-          <div className="hero-matrix-box">
-            <div className="matrix-header">
-              <div className="matrix-title">CORE DOMAIN MATRIX</div>
-              <Link to="/domains" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--accent-red-bright)', fontWeight: 800, textDecoration: 'none' }}>
-                VIEW CURRICULA &rarr;
-              </Link>
-            </div>
-
-            {/* Track 01 */}
-            <Link to="/domains#domain-ai" className="matrix-card">
-              <div className="matrix-card-top">
-                <span>TRACK 01 • INTELLIGENCE &amp; DATA</span>
-                <span>&rarr;</span>
-              </div>
-              <div className="matrix-card-name">AI &amp; Machine Learning</div>
-              <div className="matrix-card-desc">Machine learning, neural networks, computer vision, and NLP using Python and PyTorch.</div>
-              <div className="matrix-pills">
-                <span className="matrix-pill">Python</span>
-                <span className="matrix-pill">PyTorch</span>
-                <span className="matrix-pill">TensorFlow</span>
-                <span className="matrix-pill">OpenCV</span>
-              </div>
-            </Link>
-
-            {/* Track 02 */}
-            <Link to="/domains#domain-dev" className="matrix-card">
-              <div className="matrix-card-top">
-                <span>TRACK 02 • FULLSTACK &amp; ENTERPRISE</span>
-                <span>&rarr;</span>
-              </div>
-              <div className="matrix-card-name">Development (MERN &amp; Java)</div>
-              <div className="matrix-card-desc">Frontend, Backend, and Fullstack apps in React, Node.js, and Java Spring Boot.</div>
-              <div className="matrix-pills">
-                <span className="matrix-pill">React</span>
-                <span className="matrix-pill">Node.js</span>
-                <span className="matrix-pill">Java</span>
-                <span className="matrix-pill">Spring Boot</span>
-                <span className="matrix-pill">MongoDB</span>
-              </div>
-            </Link>
-
-            {/* Track 03 */}
-            <Link to="/domains#domain-dsa" className="matrix-card">
-              <div className="matrix-card-top">
-                <span>TRACK 03 • ALGORITHMS &amp; CP</span>
-                <span>&rarr;</span>
-              </div>
-              <div className="matrix-card-name">Technical (DSA in C++ &amp; Java)</div>
-              <div className="matrix-card-desc">Data Structures, Algorithms, Dynamic Programming, and Competitive Programming.</div>
-              <div className="matrix-pills">
-                <span className="matrix-pill">C++ STL</span>
-                <span className="matrix-pill">Java Collections</span>
-                <span className="matrix-pill">LeetCode</span>
-                <span className="matrix-pill">Codeforces</span>
-              </div>
-            </Link>
           </div>
         </div>
-      </header>
+      </section>
 
-      {/* 2. The CodeLABS Directives (What We Do) */}
+      {/* ===================================================================
+          2. THE THREE DOMAINS (CLAUDE EDITORIAL CARDS)
+          =================================================================== */}
       <section className="section alt-bg">
         <div className="container">
           <div className="section-head">
-            <div className="section-eyebrow">WHAT WE DO</div>
+            <span className="section-eyebrow">CURATED SPECIALIZATIONS</span>
+            <h2 className="section-title">The Three Core Domains</h2>
+            <p className="section-lead">
+              Every member chooses a primary track to master with structured weekly milestones, peer code reviews, and mentor office hours.
+            </p>
+          </div>
+
+          <div className="claude-domains-grid">
+            {/* Domain 01 */}
+            <div className="claude-card">
+              <span className="claude-card-num">01 / TRACK</span>
+              <h3 className="claude-card-title">Artificial Intelligence &amp; ML</h3>
+              <p className="claude-card-desc">
+                From foundational math to training convolutional models, PyTorch vision pipelines, and fine-tuning transformer architectures.
+              </p>
+
+              <div className="claude-pill-row">
+                <span className="dark-pill">Python</span>
+                <span className="dark-pill">PyTorch</span>
+                <span className="dark-pill">OpenCV</span>
+                <span className="dark-pill">Transformers</span>
+              </div>
+
+              <div className="claude-card-action">
+                <Link to="/domains#domain-ai" className="claude-link">
+                  <span>Explore Curriculum</span>
+                  <span>&rarr;</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Domain 02 */}
+            <div className="claude-card">
+              <span className="claude-card-num" style={{ color: 'var(--accent-terracotta)' }}>02 / TRACK</span>
+              <h3 className="claude-card-title">Development (MERN &amp; Java)</h3>
+              <p className="claude-card-desc">
+                End-to-end fullstack engineering with React 19, Node.js, Express, MongoDB, and enterprise Java 21 with Spring Boot 3.
+              </p>
+
+              <div className="claude-pill-row">
+                <span className="dark-pill">React 19</span>
+                <span className="dark-pill">Java 21</span>
+                <span className="dark-pill">Spring Boot 3</span>
+                <span className="dark-pill">PostgreSQL</span>
+              </div>
+
+              <div className="claude-card-action">
+                <Link to="/domains#domain-dev" className="claude-link">
+                  <span>Explore Curriculum</span>
+                  <span>&rarr;</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Domain 03 */}
+            <div className="claude-card">
+              <span className="claude-card-num" style={{ color: '#38bdf8' }}>03 / TRACK</span>
+              <h3 className="claude-card-title">Technical (DSA &amp; CP)</h3>
+              <p className="claude-card-desc">
+                Algorithmic problem solving, standard libraries, graph theory, and weekly competitive programming sprints on LeetCode and Codeforces.
+              </p>
+
+              <div className="claude-pill-row">
+                <span className="dark-pill">C++20 STL</span>
+                <span className="dark-pill">Java Collections</span>
+                <span className="dark-pill">LeetCode</span>
+                <span className="dark-pill">Codeforces</span>
+              </div>
+
+              <div className="claude-card-action">
+                <Link to="/domains#domain-dsa" className="claude-link">
+                  <span>Explore Curriculum</span>
+                  <span>&rarr;</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          3. WHAT WE DO (THE DIRECTIVES)
+          =================================================================== */}
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <span className="section-eyebrow">WHAT WE DO</span>
             <h2 className="section-title">The CodeLABS Directives</h2>
             <p className="section-lead">
-              A focused, peer-driven engineering club at JMIT Radaur committed to technical excellence and career readiness.
+              A student-driven computing club at JMIT Radaur dedicated to technical depth, production engineering, and career readiness.
             </p>
           </div>
 
-          <div className="directives-grid">
-            <div className="directive-card">
-              <div className="directive-num">01.</div>
-              <h3 className="directive-title">Hands-On Workshops</h3>
-              <p className="directive-desc">
-                Practical, build-along sessions in MERN, Java Spring Boot, PyTorch, and DSA taught by senior domain leads.
+          <div className="claude-directives-grid">
+            <div className="claude-directive-item">
+              <div className="claude-directive-step">01</div>
+              <h3 className="claude-directive-heading">Hands-On Build Sprints</h3>
+              <p className="claude-directive-text">
+                Practical, build-along sessions in MERN, Java Spring Boot, and PyTorch led by experienced student leads.
               </p>
             </div>
 
-            <div className="directive-card">
-              <div className="directive-num">02.</div>
-              <h3 className="directive-title">Weekly Coding Sprints</h3>
-              <p className="directive-desc">
-                Regular problem-solving contests on LeetCode and Codeforces in C++ and Java to sharpen speed and logic.
+            <div className="claude-directive-item">
+              <div className="claude-directive-step">02</div>
+              <h3 className="claude-directive-heading">Timed Algorithmic Contests</h3>
+              <p className="claude-directive-text">
+                Regular timed contests on LeetCode and Codeforces in C++ and Java to sharpen problem-solving speed and accuracy.
               </p>
             </div>
 
-            <div className="directive-card">
-              <div className="directive-num">03.</div>
-              <h3 className="directive-title">Hackathon Teams</h3>
-              <p className="directive-desc">
-                Forming multidisciplinary squads to build production-grade projects and compete in state and national hackathons.
+            <div className="claude-directive-item">
+              <div className="claude-directive-step">03</div>
+              <h3 className="claude-directive-heading">Hackathon Squads</h3>
+              <p className="claude-directive-text">
+                Multidisciplinary squads building complete production systems and competing in state and national hackathons.
               </p>
             </div>
 
-            <div className="directive-card">
-              <div className="directive-num">04.</div>
-              <h3 className="directive-title">Peer Mentorship</h3>
-              <p className="directive-desc">
-                Direct 1-on-1 guidance for junior students to accelerate learning in web development, AI, and algorithms.
+            <div className="claude-directive-item">
+              <div className="claude-directive-step">04</div>
+              <h3 className="claude-directive-heading">1-on-1 Peer Mentorship</h3>
+              <p className="claude-directive-text">
+                Direct guidance for junior students to accelerate technical mastery, portfolio development, and interview readiness.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Technical Stack & Ecosystem */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <div className="section-eyebrow">ENGINEERING ECOSYSTEM</div>
-            <h2 className="section-title">Technologies We Build With</h2>
-            <p className="section-lead">
-              Standardized industry toolchains, frameworks, and algorithmic libraries utilized across our 3 learning tracks.
-            </p>
-          </div>
-
-          <div className="tech-stack-grid">
-            {/* AI & Data Engineering */}
-            <div className="tech-category-card">
-              <div className="tech-category-top">
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>TRACK 01</span>
-                <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>AI &amp; DATA</span>
-              </div>
-              <h3 className="tech-category-name">AI &amp; Data Engineering</h3>
-              <p className="tech-category-desc">
-                Modern machine learning models, computer vision pipelines, and transformer workflows.
-              </p>
-              <div className="matrix-pills">
-                <span className="matrix-pill">Python</span>
-                <span className="matrix-pill">PyTorch</span>
-                <span className="matrix-pill">TensorFlow</span>
-                <span className="matrix-pill">OpenCV</span>
-                <span className="matrix-pill">Hugging Face</span>
-                <span className="matrix-pill">Scikit-Learn</span>
-                <span className="matrix-pill">Pandas / NumPy</span>
-              </div>
-            </div>
-
-            {/* Fullstack & Enterprise Java */}
-            <div className="tech-category-card">
-              <div className="tech-category-top">
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-yellow)', fontWeight: 800 }}>TRACK 02</span>
-                <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>FULLSTACK</span>
-              </div>
-              <h3 className="tech-category-name">Fullstack &amp; Java Software</h3>
-              <p className="tech-category-desc">
-                Production-grade web apps, REST APIs, and microservices in MERN and Spring Boot.
-              </p>
-              <div className="matrix-pills">
-                <span className="matrix-pill">React</span>
-                <span className="matrix-pill">Next.js</span>
-                <span className="matrix-pill">Node.js</span>
-                <span className="matrix-pill">Java</span>
-                <span className="matrix-pill">Spring Boot 3</span>
-                <span className="matrix-pill">MongoDB</span>
-                <span className="matrix-pill">PostgreSQL</span>
-              </div>
-            </div>
-
-            {/* Algorithms & Competitive Programming */}
-            <div className="tech-category-card">
-              <div className="tech-category-top">
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-cyan)', fontWeight: 800 }}>TRACK 03</span>
-                <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>ALGORITHMS</span>
-              </div>
-              <h3 className="tech-category-name">Algorithms &amp; Problem Solving</h3>
-              <p className="tech-category-desc">
-                Rigorous algorithmic foundations, standard library mastery, and interview sprint platforms.
-              </p>
-              <div className="matrix-pills">
-                <span className="matrix-pill">C++20 STL</span>
-                <span className="matrix-pill">Java Collections</span>
-                <span className="matrix-pill">Dynamic Programming</span>
-                <span className="matrix-pill">Graph Theory</span>
-                <span className="matrix-pill">LeetCode</span>
-                <span className="matrix-pill">Codeforces</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Fall 2026 Timeline Roadmap */}
+      {/* ===================================================================
+          4. INTAKE TIMELINE
+          =================================================================== */}
       <section className="section alt-bg">
         <div className="container">
           <div className="section-head">
-            <div className="section-eyebrow">INTAKE ROADMAP</div>
-            <h2 className="section-title">Fall 2026 Intake Timeline</h2>
+            <span className="section-eyebrow">ROADMAP</span>
+            <h2 className="section-title">Fall 2026 Intake Roadmap</h2>
             <p className="section-lead">
-              Key dates for registration, screening, and kickoff for all students at JMIT Radaur.
+              Key milestones for candidate registration, domain reviews, and cohort kickoff at JMIT Radaur.
             </p>
           </div>
 
-          <div className="timeline-grid">
-            <div className="timeline-step">
-              <div className="timeline-date">SEPTEMBER 01, 2026</div>
-              <h3 className="timeline-step-title">Applications Open</h3>
-              <p className="timeline-step-desc">
-                Candidate registration forms go live for 1st, 2nd, and 3rd year engineering students across all branches at JMIT.
+          <div className="claude-timeline-grid">
+            <div className="claude-timeline-item">
+              <div className="claude-timeline-date">STAGE 01 • SEPT 01, 2026</div>
+              <h3 className="claude-timeline-title">Applications Open</h3>
+              <p className="claude-directive-text">
+                Registration forms go live for 1st, 2nd, and 3rd year engineering students across all branches at JMIT.
               </p>
             </div>
 
-            <div className="timeline-step">
-              <div className="timeline-date">SEPTEMBER 10, 2026</div>
-              <h3 className="timeline-step-title">Screening &amp; Interaction</h3>
-              <p className="timeline-step-desc">
-                Shortlisted candidates participate in domain-specific interactive discussions and problem-solving reviews.
+            <div className="claude-timeline-item">
+              <div className="claude-timeline-date">STAGE 02 • SEPT 10, 2026</div>
+              <h3 className="claude-timeline-title">Interactive Reviews</h3>
+              <p className="claude-directive-text">
+                Shortlisted candidates participate in domain-specific interactive problem-solving discussions with mentors.
               </p>
             </div>
 
-            <div className="timeline-step">
-              <div className="timeline-date">SEPTEMBER 15, 2026</div>
-              <h3 className="timeline-step-title">Cohort Kickoff</h3>
-              <p className="timeline-step-desc">
-                Official induction, team allocation, and commencement of the Fall 2026 domain learning tracks and sprints.
+            <div className="claude-timeline-item">
+              <div className="claude-timeline-date">STAGE 03 • SEPT 15, 2026</div>
+              <h3 className="claude-timeline-title">Cohort Kickoff</h3>
+              <p className="claude-directive-text">
+                Official induction, domain squad allocations, and commencement of Fall 2026 build sprints.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Student FAQ & Intake Criteria */}
+      {/* ===================================================================
+          5. FREQUENTLY ASKED QUESTIONS
+          =================================================================== */}
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <div className="section-eyebrow">INTAKE FAQ &amp; CRITERIA</div>
+            <span className="section-eyebrow">FAQ</span>
             <h2 className="section-title">Frequently Asked Questions</h2>
             <p className="section-lead">
-              Important criteria and expectations for joining CodeLABS as an engineering student at JMIT Radaur.
+              Key questions about membership, time commitment, and prerequisites at JMIT Radaur.
             </p>
           </div>
 
-          <div className="faq-grid">
-            <div className="faq-card">
-              <div className="faq-question">
-                <span className="faq-q-mark">Q.</span>
-                <span>Who is eligible to apply for CodeLABS?</span>
-              </div>
-              <p className="faq-answer">
-                Any 1st, 2nd, or 3rd year engineering student at JMIT Radaur across CSE, IT, AI&amp;DS, or related technical branches who is passionate about computing is eligible to apply.
+          <div className="claude-faq-grid">
+            <div className="claude-faq-item">
+              <h3 className="claude-faq-q">Who is eligible to apply?</h3>
+              <p className="claude-faq-a">
+                Any 1st, 2nd, or 3rd year engineering student at JMIT Radaur across CSE, IT, AI&amp;DS, ECE, or related branches who is passionate about computing is eligible to apply.
               </p>
             </div>
 
-            <div className="faq-card">
-              <div className="faq-question">
-                <span className="faq-q-mark">Q.</span>
-                <span>Do I need prior coding experience to join?</span>
-              </div>
-              <p className="faq-answer">
-                Yes. CodeLABS is an intensive, builder-focused engineering club where members build real projects and compete in hackathons. We look for candidates who already possess foundational-to-intermediate knowledge in their chosen domain and are ahead of the crowd.
+            <div className="claude-faq-item">
+              <h3 className="claude-faq-q">Do I need prior coding experience?</h3>
+              <p className="claude-faq-a">
+                Yes. CodeLABS is an intensive engineering club. We look for students who already have foundational-to-intermediate knowledge in their chosen domain and are eager to build production software.
               </p>
             </div>
 
-            <div className="faq-card">
-              <div className="faq-question">
-                <span className="faq-q-mark">Q.</span>
-                <span>Can I participate in multiple domains?</span>
-              </div>
-              <p className="faq-answer">
-                You choose one primary focus domain (AI/ML, Development in MERN/Java, or DSA in C++/Java) for your weekly track, and collaborate across domains during hackathons and open projects.
+            <div className="claude-faq-item">
+              <h3 className="claude-faq-q">Can I participate in multiple tracks?</h3>
+              <p className="claude-faq-a">
+                You select one primary focus track for regular sprints and collaborate across tracks during hackathons and open-source projects.
               </p>
             </div>
 
-            <div className="faq-card">
-              <div className="faq-question">
-                <span className="faq-q-mark">Q.</span>
-                <span>How does the selection process work?</span>
-              </div>
-              <p className="faq-answer">
-                Submit your profile and GitHub/LeetCode handle via the official application form in September. Shortlisted candidates are invited for an interactive domain review with club leads.
+            <div className="claude-faq-item">
+              <h3 className="claude-faq-q">How does the selection process work?</h3>
+              <p className="claude-faq-a">
+                Submit your profile and GitHub or LeetCode handle via the application portal. Shortlisted candidates are invited for an interactive domain review with club leads.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. Unified CTA Banner */}
-      <section className="section alt-bg" style={{ padding: '3.5rem 0' }}>
+      {/* ===================================================================
+          6. CLOSING CTA CARD
+          =================================================================== */}
+      <section className="section alt-bg" style={{ padding: '4rem 0 5.5rem' }}>
         <div className="container">
-          <div className="cta-block">
-            <h2 className="cta-title">READY TO BUILD WITH CODELABS?</h2>
-            <p className="cta-desc">
-              Intakes for the Fall 2026 cohort begin soon in September 2026. Join a community of builders, problem solvers, and engineers at JMIT Radaur.
+          <div className="claude-cta-card">
+            <h2 className="claude-cta-title">Ready to build with CodeLABS?</h2>
+            <p className="claude-cta-desc">
+              Applications for the inaugural Fall 2026 cohort open in September 2026. Join a community of builders and engineers at JMIT Radaur.
             </p>
-            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal external-apply-btn" style={{ padding: '0.85rem 2.2rem', fontSize: '0.9rem' }}>
-              Apply Now &rarr;
+            <a 
+              href={APPLY_URL} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="btn-white btn-lg external-apply-btn"
+            >
+              Apply for Fall 2026 Intake &rarr;
             </a>
           </div>
         </div>

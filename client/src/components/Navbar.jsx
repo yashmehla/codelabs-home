@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import AnnouncementTicker from './AnnouncementTicker';
 
 const APPLY_URL = "https://apply.codelabs.mxhl.in";
 
@@ -7,91 +8,180 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
-  // Close mobile menu automatically on page navigation
   useEffect(() => {
     setMobileOpen(false);
+    document.body.style.overflow = '';
   }, [location.pathname]);
 
   const toggleMenu = () => {
-    setMobileOpen(prev => !prev);
+    setMobileOpen(prev => {
+      const next = !prev;
+      document.body.style.overflow = next ? 'hidden' : '';
+      return next;
+    });
   };
 
   const closeMenu = () => {
     setMobileOpen(false);
+    document.body.style.overflow = '';
   };
 
   return (
-    <nav className="navbar">
-      <div className="container nav-inner">
-        <NavLink to="/" className="brand-link" onClick={closeMenu}>
-          <img src="/assets/logo.png" alt="CodeLABS Logo" className="brand-logo-img" />
-          <div>
-            <div className="brand-name">CodeLABS</div>
-            <div className="brand-sub">TECHNICAL &amp; COMPUTING CLUB • JMIT</div>
-          </div>
-        </NavLink>
+    <>
+      <header className="navbar-wrapper" role="banner">
+        {/* Top Announcements Marquee Bar */}
+        <AnnouncementTicker />
 
-        {/* Minimalist Hamburger Button */}
-        <button 
-          className={`mobile-toggle ${mobileOpen ? 'active' : ''}`}
-          onClick={toggleMenu}
-          aria-label="Toggle Navigation Menu"
-          type="button"
-        >
-          <div className="hamburger-icon">
-            <div className="hamburger-line"></div>
-            <div className="hamburger-line"></div>
-            <div className="hamburger-line"></div>
-          </div>
-        </button>
+        <div className="navbar-main">
+          <div className="container nav-inner">
+          {/* Official CodeLABS Logo + "Code" (Claude Serif Red) & "LABS" (Bold Sans White) */}
+          <NavLink to="/" className="brand-link" onClick={closeMenu} aria-label="CodeLABS Home">
+            <img 
+              src="/assets/logo.png" 
+              alt="CodeLABS Logo" 
+              className="brand-logo-img" 
+            />
+            <span className="brand-wordmark">
+              <span className="brand-code">Code</span>
+              <span className="brand-labs">LABS</span>
+            </span>
+          </NavLink>
 
-        {/* Desktop Nav Links */}
-        <ul className="nav-links-wrap">
-          <li><NavLink to="/" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>Home</NavLink></li>
-          <li><NavLink to="/domains" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>Domains</NavLink></li>
-          <li><NavLink to="/members" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>Members</NavLink></li>
-          <li><NavLink to="/events" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>Events</NavLink></li>
-          <li><NavLink to="/news" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>News</NavLink></li>
-          <li>
-            <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal btn-sm external-apply-btn">
-              Apply Now
-            </a>
-          </li>
-        </ul>
+          {/* Desktop Navigation */}
+          <nav className="nav-links-wrap" aria-label="Main Navigation">
+            <NavLink to="/" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
+              Overview
+            </NavLink>
+            <NavLink to="/members" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
+              Members &amp; Leads
+            </NavLink>
+            <NavLink to="/events" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
+              Events
+            </NavLink>
+            <NavLink to="/news" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
+              Newsroom
+            </NavLink>
 
-        {/* Slide-Down Mobile Menu */}
-        <div className={`mobile-dropdown-menu ${mobileOpen ? 'active' : ''}`}>
-          <NavLink to="/" className={({ isActive }) => `mobile-menu-item ${isActive ? 'active' : ''}`} onClick={closeMenu}>
-            <span>Home Overview</span>
-            <span>&rarr;</span>
-          </NavLink>
-          <NavLink to="/domains" className={({ isActive }) => `mobile-menu-item ${isActive ? 'active' : ''}`} onClick={closeMenu}>
-            <span>3 Core Domains</span>
-            <span>&rarr;</span>
-          </NavLink>
-          <NavLink to="/members" className={({ isActive }) => `mobile-menu-item ${isActive ? 'active' : ''}`} onClick={closeMenu}>
-            <span>Leadership &amp; Members</span>
-            <span>&rarr;</span>
-          </NavLink>
-          <NavLink to="/events" className={({ isActive }) => `mobile-menu-item ${isActive ? 'active' : ''}`} onClick={closeMenu}>
-            <span>Events &amp; Schedule</span>
-            <span>&rarr;</span>
-          </NavLink>
-          <NavLink to="/news" className={({ isActive }) => `mobile-menu-item ${isActive ? 'active' : ''}`} onClick={closeMenu}>
-            <span>Club News &amp; Updates</span>
-            <span>&rarr;</span>
-          </NavLink>
-          <a 
-            href={APPLY_URL} 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="btn-brutal mobile-menu-cta external-apply-btn"
-            onClick={closeMenu}
+            <div className="nav-cta-group">
+              <NavLink to="/domains" className="btn-outline btn-sm">
+                Domains
+              </NavLink>
+              <a 
+                href={APPLY_URL} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="btn-white btn-sm external-apply-btn"
+              >
+                Apply for Intake
+              </a>
+            </div>
+          </nav>
+
+          {/* Mobile Hamburger Toggle */}
+          <button 
+            className={`mobile-toggle-btn ${mobileOpen ? 'is-open' : ''}`}
+            onClick={toggleMenu}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            type="button"
           >
-            Apply Now &rarr;
-          </a>
+            <span className="toggle-bar"></span>
+            <span className="toggle-bar"></span>
+            <span className="toggle-bar"></span>
+          </button>
+        </div>
+        </div>
+      </header>
+
+      {/* Mobile Fullscreen Navigation Overlay */}
+      <div 
+        className={`mobile-menu-overlay ${mobileOpen ? 'is-visible' : ''}`}
+        aria-hidden={!mobileOpen}
+      >
+        <div className="mobile-menu-content">
+          <div className="mobile-menu-header">
+            <div className="brand-link">
+              <img 
+                src="/assets/logo.png" 
+                alt="CodeLABS Logo" 
+                className="brand-logo-img" 
+              />
+              <span className="brand-wordmark">
+                <span className="brand-code">Code</span>
+                <span className="brand-labs">LABS</span>
+              </span>
+            </div>
+            <button 
+              type="button" 
+              className="mobile-close-btn" 
+              onClick={closeMenu}
+              aria-label="Close menu"
+            >
+              &times;
+            </button>
+          </div>
+
+          <nav className="mobile-nav-list">
+            <NavLink 
+              to="/" 
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+            >
+              <div className="mobile-link-title">Overview</div>
+              <div className="mobile-link-sub">Club mission, directives &amp; roadmap</div>
+            </NavLink>
+
+            <NavLink 
+              to="/domains" 
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+            >
+              <div className="mobile-link-title">Domains</div>
+              <div className="mobile-link-sub">AI &amp; ML, Fullstack Systems, Technical DSA</div>
+            </NavLink>
+
+            <NavLink 
+              to="/members" 
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+            >
+              <div className="mobile-link-title">Members &amp; Leads</div>
+              <div className="mobile-link-sub">Faculty advisors &amp; student roster</div>
+            </NavLink>
+
+            <NavLink 
+              to="/events" 
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+            >
+              <div className="mobile-link-title">Events &amp; Sprints</div>
+              <div className="mobile-link-sub">Calendar under committee planning</div>
+            </NavLink>
+
+            <NavLink 
+              to="/news" 
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+            >
+              <div className="mobile-link-title">Newsroom &amp; Articles</div>
+              <div className="mobile-link-sub">Official announcements &amp; technical dispatches</div>
+            </NavLink>
+          </nav>
+
+          <div className="mobile-menu-footer">
+            <a 
+              href={APPLY_URL} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="btn-white" 
+              style={{ width: '100%', justifyContent: 'center', padding: '0.85rem' }}
+              onClick={closeMenu}
+            >
+              Apply for Fall 2026 Intake &rarr;
+            </a>
+          </div>
         </div>
       </div>
-    </nav>
+    </>
   );
 }

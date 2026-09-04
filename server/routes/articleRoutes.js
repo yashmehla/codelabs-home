@@ -85,6 +85,14 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+// POST /api/articles/verify-admin - Check admin authentication against process.env.ADMIN_SECRET_KEY
+router.post('/verify-admin', authenticateAdmin, (req, res) => {
+  res.json({
+    success: true,
+    message: 'Administrative credentials authenticated successfully.'
+  });
+});
+
 // POST /api/articles - Protected Admin Create
 router.post('/', authenticateAdmin, async (req, res) => {
   try {

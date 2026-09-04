@@ -40,6 +40,13 @@ export const getArticleById = async (id) => {
   return res.data;
 };
 
+export const verifyAdmin = async (adminKey) => {
+  const res = await api.post('/articles/verify-admin', {}, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const createArticle = async (articleData, adminKey) => {
   memoryCache.clear(); // Bust client cache on mutation
   const res = await api.post('/articles', articleData, {

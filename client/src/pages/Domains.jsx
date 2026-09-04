@@ -9,257 +9,318 @@ export default function Domains() {
   useEffect(() => {
     if (hash) {
       const el = document.querySelector(hash);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      window.scrollTo(0, 0);
     }
   }, [hash]);
 
   return (
-    <main className="section">
-      <div className="container">
-        <div className="section-head">
-          <div className="section-eyebrow">CURRICULUM &amp; TRACKS</div>
-          <h1 className="section-title">The 3 Core Domains</h1>
-          <p className="section-lead">
-            CodeLABS is structured into 3 dedicated technical tracks at JMIT Radaur. Explore each domain's curriculum, tools, and project tracks.
-          </p>
-        </div>
+    <main>
+      {/* Domains Claude Header */}
+      <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
+        <div className="container">
+          <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+            <span className="section-eyebrow">CURRICULUM SPECIFICATIONS</span>
+            <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
+              Three specialized engineering tracks
+            </h1>
+            <p className="section-lead mx-auto" style={{ marginBottom: '2rem' }}>
+              CodeLABS organizes learning and engineering sprints across three core technical domains. Each track features a structured, production-focused curriculum with weekly deliverables and senior mentor feedback.
+            </p>
 
-        {/* DOMAIN 01: AI & ML */}
-        <div className="domain-spec-block" id="domain-ai">
-          <div className="domain-spec-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span className="domain-badge-id">DOMAIN 01</span>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>
-                AI &amp; Machine Learning
-              </h2>
-            </div>
-            <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>
-              Track: Intelligence &amp; Data
-            </div>
-          </div>
-
-          <div className="domain-spec-body">
-            <div className="spec-columns">
-              <div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 800, color: '#fff', marginBottom: '0.45rem' }}>
-                  Domain Scope &amp; Objectives
-                </h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
-                  The AI and ML domain introduces students to modern machine learning concepts, data science, neural networks, computer vision, and natural language processing. Members learn to work with real-world datasets and build practical intelligent applications.
-                </p>
-
-                <div className="mono" style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fff', textTransform: 'uppercase' }}>
-                  LEARNING TRACK MODULES:
-                </div>
-                <ul className="spec-list">
-                  <li className="spec-item">
-                    <span className="spec-item-num">01.</span>
-                    <span><strong>Python &amp; Data Foundations:</strong> NumPy, Pandas, Matplotlib, exploratory data analysis, and mathematical fundamentals.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">02.</span>
-                    <span><strong>Machine Learning Algorithms:</strong> Regression, classification, clustering, decision trees, and model evaluation using Scikit-Learn.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">03.</span>
-                    <span><strong>Deep Learning &amp; Neural Networks:</strong> PyTorch and TensorFlow fundamentals, Convolutional Neural Networks for vision, and transfer learning.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">04.</span>
-                    <span><strong>NLP &amp; Modern AI Applications:</strong> Text processing, sentiment analysis, Hugging Face transformers, and integrating AI models into web apps.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <div style={{ background: 'rgba(12, 15, 23, 0.85)', border: '1px solid var(--border-bold)', padding: '1.25rem', marginBottom: '1.25rem' }}>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, marginBottom: '0.65rem', textTransform: 'uppercase' }}>
-                    PRIMARY TOOLCHAIN:
-                  </div>
-                  <div className="matrix-pills">
-                    <span className="matrix-pill">Python</span>
-                    <span className="matrix-pill">PyTorch</span>
-                    <span className="matrix-pill">TensorFlow</span>
-                    <span className="matrix-pill">Scikit-Learn</span>
-                    <span className="matrix-pill">OpenCV</span>
-                    <span className="matrix-pill">Pandas / NumPy</span>
-                    <span className="matrix-pill">Hugging Face</span>
-                  </div>
-                </div>
-
-                <div style={{ background: 'rgba(12, 15, 23, 0.85)', border: '1px solid var(--border-bold)', padding: '1.25rem' }}>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800, marginBottom: '0.45rem' }}>
-                    SAMPLE PROJECTS:
-                  </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    Campus sentiment tracker, real-time object detection apps, student question-answering assistants, and Kaggle competition entries.
-                  </p>
-                </div>
-              </div>
+            <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <a href="#domain-ai" className="btn-outline btn-sm">Track 01: AI &amp; ML &darr;</a>
+              <a href="#domain-dev" className="btn-outline btn-sm">Track 02: Fullstack Dev &darr;</a>
+              <a href="#domain-dsa" className="btn-outline btn-sm">Track 03: Algorithmic DSA &darr;</a>
             </div>
           </div>
         </div>
+      </header>
 
-        {/* DOMAIN 02: DEVELOPMENT */}
-        <div className="domain-spec-block" id="domain-dev">
-          <div className="domain-spec-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span className="domain-badge-id">DOMAIN 02</span>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>
-                Development (Frontend, Backend, Fullstack)
-              </h2>
-            </div>
-            <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>
-              Track: MERN &amp; Java Fullstack
-            </div>
-          </div>
-
-          <div className="domain-spec-body">
-            <div className="spec-columns">
+      <section className="section" style={{ paddingTop: '1.5rem' }}>
+        <div className="container">
+          {/* =================================================================
+             DOMAIN 1: AI & MACHINE LEARNING
+             ================================================================= */}
+          <article className="domain-spec-block" id="domain-ai">
+            <div className="domain-spec-top">
               <div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 800, color: '#fff', marginBottom: '0.45rem' }}>
-                  Domain Scope &amp; Objectives
-                </h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
-                  The Development domain covers modern web and software engineering across both popular fullstack ecosystems: <strong>MERN Stack (MongoDB, Express, React, Node.js)</strong> and <strong>Java Enterprise Development (Core Java, Spring Boot, REST APIs, Microservices)</strong>. Students build full real-world applications from UI to database.
-                </p>
-
-                <div className="mono" style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fff', textTransform: 'uppercase' }}>
-                  LEARNING TRACK MODULES:
-                </div>
-                <ul className="spec-list">
-                  <li className="spec-item">
-                    <span className="spec-item-num">01.</span>
-                    <span><strong>Frontend Engineering:</strong> HTML5, CSS3, Modern JavaScript, React, Next.js, and responsive UI design systems.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">02.</span>
-                    <span><strong>MERN Stack Backend:</strong> Node.js, Express REST APIs, MongoDB, JWT authentication, and middleware architecture.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">03.</span>
-                    <span><strong>Java Backend &amp; Spring Boot:</strong> Core Java, OOP design, Spring Boot 3, Spring Data JPA, Hibernate, and enterprise microservices.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">04.</span>
-                    <span><strong>Databases &amp; Deployment:</strong> SQL (MySQL, PostgreSQL), NoSQL (MongoDB), Git/GitHub collaboration, Docker basics, and cloud deployment.</span>
-                  </li>
-                </ul>
+                <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>01 / TRACK</span>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginTop: '0.25rem' }}>
+                  Artificial Intelligence &amp; Machine Learning
+                </h2>
               </div>
-
-              <div>
-                <div style={{ background: 'rgba(12, 15, 23, 0.85)', border: '1px solid var(--border-bold)', padding: '1.25rem', marginBottom: '1.25rem' }}>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, marginBottom: '0.65rem', textTransform: 'uppercase' }}>
-                    PRIMARY TOOLCHAIN:
-                  </div>
-                  <div className="matrix-pills">
-                    <span className="matrix-pill">React &amp; Next.js</span>
-                    <span className="matrix-pill">Node.js &amp; Express</span>
-                    <span className="matrix-pill">Java</span>
-                    <span className="matrix-pill">Spring Boot</span>
-                    <span className="matrix-pill">MongoDB</span>
-                    <span className="matrix-pill">PostgreSQL</span>
-                    <span className="matrix-pill">REST APIs</span>
-                    <span className="matrix-pill">Git / GitHub</span>
-                  </div>
-                </div>
-
-                <div style={{ background: 'rgba(12, 15, 23, 0.85)', border: '1px solid var(--border-bold)', padding: '1.25rem' }}>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800, marginBottom: '0.45rem' }}>
-                    SAMPLE PROJECTS:
-                  </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    Fullstack club management portal, event ticket booking systems, campus marketplace, and Spring Boot REST microservices.
-                  </p>
-                </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                <span className="dark-pill">Python</span>
+                <span className="dark-pill">PyTorch</span>
+                <span className="dark-pill">TensorFlow</span>
+                <span className="dark-pill">OpenCV</span>
+                <span className="dark-pill">Hugging Face</span>
               </div>
             </div>
-          </div>
+
+            <div className="domain-spec-body">
+              <div className="spec-columns">
+                <div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                    Curriculum &amp; Milestones
+                  </h3>
+                  <ul className="spec-list">
+                    <li className="spec-item">
+                      <span className="spec-item-num">01</span>
+                      <div>
+                        <strong>Mathematical Foundations &amp; Data Analysis:</strong> Linear algebra, vector calculus, probability, statistics, and data wrangling with NumPy, Pandas, and Matplotlib.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">02</span>
+                      <div>
+                        <strong>Classical Machine Learning:</strong> Supervised and unsupervised algorithms (Linear/Logistic Regression, Random Forests, XGBoost, SVM, K-Means, PCA) with Scikit-Learn.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">03</span>
+                      <div>
+                        <strong>Deep Learning &amp; Computer Vision:</strong> Multi-layer Perceptrons, CNNs, image classification, object detection (YOLO), and transfer learning using PyTorch and OpenCV.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">04</span>
+                      <div>
+                        <strong>NLP &amp; Large Language Model Pipelines:</strong> Text processing, Transformers, attention mechanisms, fine-tuning Hugging Face models, and building RAG applications with vector databases.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">05</span>
+                      <div>
+                        <strong>Production Deployment &amp; MLOps:</strong> Model containerization with Docker, deploying inference endpoints on AWS/GCP, and monitoring drift with MLflow.
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                    Projects &amp; Deliverables
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    <div className="pipeline-card">
+                      <div className="pipeline-stage">CAPSTONE 01</div>
+                      <div className="pipeline-name">Real-Time Edge Vision Pipeline</div>
+                      <div className="pipeline-info">
+                        Edge-deployable object detection and tracking system using OpenCV and custom PyTorch weights.
+                      </div>
+                    </div>
+
+                    <div className="pipeline-card">
+                      <div className="pipeline-stage">CAPSTONE 02</div>
+                      <div className="pipeline-name">Domain-Specific RAG Copilot</div>
+                      <div className="pipeline-info">
+                        Retrieval-augmented generation assistant with dense vector search, semantic embeddings, and streaming output.
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '0.65rem' }}>
+                      <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                        Apply for AI Track &rarr;
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* =================================================================
+             DOMAIN 2: FULLSTACK DEVELOPMENT (MERN & JAVA)
+             ================================================================= */}
+          <article className="domain-spec-block" id="domain-dev">
+            <div className="domain-spec-top">
+              <div>
+                <span className="mono text-terracotta" style={{ fontSize: '0.75rem', fontWeight: 700 }}>02 / TRACK</span>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginTop: '0.25rem' }}>
+                  Fullstack Development (MERN &amp; Java 21)
+                </h2>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                <span className="dark-pill">React 19</span>
+                <span className="dark-pill">Node.js</span>
+                <span className="dark-pill">Express</span>
+                <span className="dark-pill">Java 21</span>
+                <span className="dark-pill">Spring Boot 3</span>
+                <span className="dark-pill">MongoDB</span>
+                <span className="dark-pill">PostgreSQL</span>
+              </div>
+            </div>
+
+            <div className="domain-spec-body">
+              <div className="spec-columns">
+                <div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                    Curriculum &amp; Milestones
+                  </h3>
+                  <ul className="spec-list">
+                    <li className="spec-item">
+                      <span className="spec-item-num">01</span>
+                      <div>
+                        <strong>Modern Frontend Architecture:</strong> Semantic HTML5, CSS Grid/Flexbox, ES6+ JavaScript, TypeScript fundamentals, React 19, hooks, and responsive UX design.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">02</span>
+                      <div>
+                        <strong>Node.js &amp; Express Backend:</strong> RESTful API design, middleware patterns, JWT authentication, role-based access control (RBAC), and MongoDB schema modeling with Mongoose.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">03</span>
+                      <div>
+                        <strong>Enterprise Java 21 &amp; Spring Boot 3:</strong> Core Java OOP, multithreading, Spring Core, Spring Data JPA, Hibernate, relational schema design with PostgreSQL, and Spring Security.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">04</span>
+                      <div>
+                        <strong>Distributed Architecture &amp; Caching:</strong> Microservices patterns, Redis caching, message queues with Kafka/RabbitMQ, and WebSocket live communication.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">05</span>
+                      <div>
+                        <strong>DevOps &amp; Cloud Deployment:</strong> Docker containerization, multi-stage builds, GitHub Actions CI/CD pipelines, Nginx reverse proxy, and cloud deployment on Linux VPS.
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                    Projects &amp; Deliverables
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    <div className="pipeline-card">
+                      <div className="pipeline-stage" style={{ color: 'var(--accent-terracotta)' }}>CAPSTONE 01</div>
+                      <div className="pipeline-name">Real-Time Collaborative Workspace</div>
+                      <div className="pipeline-info">
+                        Full-stack MERN application with WebSocket live synchronization, document editing, and role authentication.
+                      </div>
+                    </div>
+
+                    <div className="pipeline-card">
+                      <div className="pipeline-stage" style={{ color: 'var(--accent-terracotta)' }}>CAPSTONE 02</div>
+                      <div className="pipeline-name">Spring Boot Microservices Engine</div>
+                      <div className="pipeline-info">
+                        Distributed transactional backend with Spring Cloud Gateway, PostgreSQL, and Docker Compose orchestration.
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '0.65rem' }}>
+                      <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                        Apply for Dev Track &rarr;
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* =================================================================
+             DOMAIN 3: DATA STRUCTURES & ALGORITHMS (C++ & JAVA)
+             ================================================================= */}
+          <article className="domain-spec-block" id="domain-dsa">
+            <div className="domain-spec-top">
+              <div>
+                <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>03 / TRACK</span>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginTop: '0.25rem' }}>
+                  Technical DSA (C++20 &amp; Java)
+                </h2>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                <span className="dark-pill">C++20 STL</span>
+                <span className="dark-pill">Java Collections</span>
+                <span className="dark-pill">LeetCode</span>
+                <span className="dark-pill">Codeforces</span>
+                <span className="dark-pill">Dynamic Programming</span>
+              </div>
+            </div>
+
+            <div className="domain-spec-body">
+              <div className="spec-columns">
+                <div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                    Curriculum &amp; Milestones
+                  </h3>
+                  <ul className="spec-list">
+                    <li className="spec-item">
+                      <span className="spec-item-num">01</span>
+                      <div>
+                        <strong>Foundational Structures:</strong> Arrays, Strings, Two Pointers, Sliding Window, Matrix operations, and Bit Manipulation with time and space complexity proofs.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">02</span>
+                      <div>
+                        <strong>Linear &amp; Non-Linear Data Structures:</strong> Singly/Doubly Linked Lists, Stacks, Queues, Monotonic Stacks, Priority Queues, Binary Heaps, and Hash Tables.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">03</span>
+                      <div>
+                        <strong>Hierarchical Structures:</strong> Binary Trees, BSTs, AVL Trees, Segment Trees, Fenwick Trees (BIT), and Trie implementations.
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">04</span>
+                      <div>
+                        <strong>Graph Algorithms:</strong> BFS, DFS, Topological Sorting, Cycle Detection, Shortest Paths (Dijkstra, Bellman-Ford, Floyd-Warshall), Minimum Spanning Trees (Kruskal, Prim), and Disjoint Set Union (DSU).
+                      </div>
+                    </li>
+                    <li className="spec-item">
+                      <span className="spec-item-num">05</span>
+                      <div>
+                        <strong>Advanced Problem Solving:</strong> Recursion, Backtracking, 1D/2D Dynamic Programming, DP on Trees, Bitmask DP, and Competitive Coding sprint strategies.
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                    Contests &amp; Milestones
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    <div className="pipeline-card">
+                      <div className="pipeline-stage" style={{ color: '#38bdf8' }}>BENCHMARK 01</div>
+                      <div className="pipeline-name">The 300+ LeetCode Sprint</div>
+                      <div className="pipeline-info">
+                        Systematic coverage across Medium and Hard canonical interview patterns with optimal time complexities.
+                      </div>
+                    </div>
+
+                    <div className="pipeline-card">
+                      <div className="pipeline-stage" style={{ color: '#38bdf8' }}>BENCHMARK 02</div>
+                      <div className="pipeline-name">Weekly Contests &amp; Rating Climb</div>
+                      <div className="pipeline-info">
+                        Scheduled participation in Codeforces Div. 2/3 rounds and LeetCode Biweekly Contests with peer post-mortems.
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '0.65rem' }}>
+                      <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                        Apply for DSA Track &rarr;
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
-
-        {/* DOMAIN 03: TECHNICAL (DSA) */}
-        <div className="domain-spec-block" id="domain-dsa">
-          <div className="domain-spec-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span className="domain-badge-id">DOMAIN 03</span>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 800, color: '#fff' }}>
-                Technical (DSA in C++ &amp; Java)
-              </h2>
-            </div>
-            <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>
-              Track: Algorithms &amp; Competitive Programming
-            </div>
-          </div>
-
-          <div className="domain-spec-body">
-            <div className="spec-columns">
-              <div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 800, color: '#fff', marginBottom: '0.45rem' }}>
-                  Domain Scope &amp; Objectives
-                </h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
-                  The Technical domain focuses on building deep problem-solving skills through Data Structures, Algorithms, and Competitive Programming in both <strong>C++</strong> and <strong>Java</strong>. Members participate in regular coding contests and technical interview prep.
-                </p>
-
-                <div className="mono" style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fff', textTransform: 'uppercase' }}>
-                  LEARNING TRACK MODULES:
-                </div>
-                <ul className="spec-list">
-                  <li className="spec-item">
-                    <span className="spec-item-num">01.</span>
-                    <span><strong>Core Data Structures:</strong> Arrays, Strings, Linked Lists, Stacks, Queues, Hash Tables, and C++ STL / Java Collections.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">02.</span>
-                    <span><strong>Essential Algorithms:</strong> Searching, Sorting, Two-Pointers, Sliding Window, Recursion, and Backtracking.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">03.</span>
-                    <span><strong>Advanced Concepts:</strong> Trees, Binary Search Trees, Graphs (BFS, DFS, Dijkstra, MST), Dynamic Programming, and Greedy algorithms.</span>
-                  </li>
-                  <li className="spec-item">
-                    <span className="spec-item-num">04.</span>
-                    <span><strong>Competitive Programming:</strong> Time &amp; Space complexity optimization, Number Theory, Bit Manipulation, and weekly contests.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <div style={{ background: 'rgba(12, 15, 23, 0.85)', border: '1px solid var(--border-bold)', padding: '1.25rem', marginBottom: '1.25rem' }}>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 800, marginBottom: '0.65rem', textTransform: 'uppercase' }}>
-                    PRIMARY TOOLCHAIN:
-                  </div>
-                  <div className="matrix-pills">
-                    <span className="matrix-pill">C++20</span>
-                    <span className="matrix-pill">C++ STL</span>
-                    <span className="matrix-pill">Java 21</span>
-                    <span className="matrix-pill">Java Collections</span>
-                    <span className="matrix-pill">LeetCode</span>
-                    <span className="matrix-pill">Codeforces</span>
-                    <span className="matrix-pill">CodeChef</span>
-                    <span className="matrix-pill">GeeksforGeeks</span>
-                  </div>
-                </div>
-
-                <div style={{ background: 'rgba(12, 15, 23, 0.85)', border: '1px solid var(--border-bold)', padding: '1.25rem' }}>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800, marginBottom: '0.45rem' }}>
-                    SAMPLE CONTESTS &amp; GOALS:
-                  </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    Weekly peer coding rounds, ICPC preparation, LeetCode contest leaderboards, and technical interview mock rounds.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-          <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-brutal btn-lg external-apply-btn">
-            Apply for Your Preferred Domain &rarr;
-          </a>
-        </div>
-      </div>
+      </section>
     </main>
   );
 }

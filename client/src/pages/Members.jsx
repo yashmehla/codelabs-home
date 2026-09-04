@@ -1,232 +1,237 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getMembers } from '../services/api';
 
-const membersData = [
+const DEFAULT_MEMBERS = [
   {
-    id: 'FACULTY',
-    name: 'Dr. S. K. Sharma',
-    avatar: '/assets/avatars/dr_sk_sharma.png',
-    tier: 'mentor',
-    badgeLabel: 'MENTOR',
-    position: 'Faculty Mentor',
-    domain: 'mentor',
-    domainName: 'Faculty Advisory Board',
-    department: 'Department of CSE, JMIT Radaur',
-    bio: 'Guiding club initiatives, curriculum development, and industry alignment.',
-    skills: ['Software Engineering', 'AI Systems', 'Algorithm Design'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
+    _id: "m1",
+    name: "Er. Kamal Gupta",
+    role: "Club Faculty Mentor",
+    department: "Department of Computer Science & Engineering",
+    tier: "mentor",
+    bio: "Guiding the institutional vision, faculty mentorship, and academic excellence for CodeLABS at JMIT Radaur.",
+    linkedin: "https://www.linkedin.com/in/kamalgupta123/",
+    avatar: "/assets/kamal-gupta.png"
   },
   {
-    id: 'EXEC-01',
-    name: 'Aarav Sharma',
-    avatar: '/assets/avatars/aarav_sharma.png',
-    tier: 'convenor',
-    badgeLabel: 'CONVENOR',
-    position: 'Convenor',
-    domain: 'ai_ml',
-    domainName: 'AI & Machine Learning Track',
-    department: 'CSE • Batch of 2027',
-    bio: 'Coordinates overall club operations, technical tracks, and campus hackathons.',
-    skills: ['Python', 'PyTorch', 'Computer Vision', 'Deep Learning'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
+    _id: "m2",
+    name: "Sourav Dhiman",
+    role: "President, Co-Founder & Head of Domain: Full Stack",
+    department: "B.Tech CSE • 3rd Year",
+    tier: "exec",
+    bio: "Architecting fullstack enterprise systems and distributed engineering curricula. Leading the Fullstack Development track.",
+    github: "https://github.com/xevesklabs",
+    avatar: "/assets/sourav-dhiman.png"
   },
   {
-    id: 'EXEC-02',
-    name: 'Priya Verma',
-    avatar: '/assets/avatars/priya_verma.png',
-    tier: 'co_convenor',
-    badgeLabel: 'CO-CONVENOR',
-    position: 'Co-Convenor',
-    domain: 'dev',
-    domainName: 'Development Track',
-    department: 'CSE • Batch of 2027',
-    bio: 'Co-directs software projects, development bootcamps, and member mentorship.',
-    skills: ['Next.js', 'Node.js', 'Java Spring Boot', 'PostgreSQL', 'Docker'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
+    _id: "m3",
+    name: "Yash Mehla",
+    role: "Vice-President, Co-Founder & Head of Domain: AI/ML",
+    department: "B.Tech CSE • 2nd Year",
+    tier: "exec",
+    bio: "Leading machine learning research, neural architectures, and edge computer vision pipelines for student cohorts.",
+    github: "https://github.com/yashmehla",
+    linkedin: "https://www.linkedin.com/in/mehla/",
+    avatar: "/assets/yash-mehla.png"
   },
   {
-    id: 'LEAD-01',
-    name: 'Rohan Gupta',
-    avatar: '/assets/avatars/rohan_gupta.png',
-    tier: 'head',
-    badgeLabel: 'HEAD • DSA',
-    position: 'Head • Technical & DSA',
-    domain: 'tech_dsa',
-    domainName: 'Technical Track (DSA in C++ and Java)',
-    department: 'CSE • Batch of 2027',
-    bio: 'Directs algorithm training, LeetCode sprints, and contest strategies.',
-    skills: ['C++', 'Java DSA', 'Dynamic Programming', 'Graph Theory', 'LeetCode'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
+    _id: "m4",
+    name: "Arush Panjeta",
+    role: "Secretary",
+    department: "B.Tech CSE • 2nd Year",
+    tier: "exec",
+    bio: "Coordinating club administration, cohort operations, speaker sessions, and inter-domain communications.",
+    linkedin: "https://www.linkedin.com/in/arush-panjeta-6494bb379/",
+    avatar: "/assets/arush-panjeta.png"
   },
   {
-    id: 'LEAD-02',
-    name: 'Sneha Patel',
-    avatar: '/assets/avatars/sneha_patel.png',
-    tier: 'head',
-    badgeLabel: 'HEAD • AI/ML',
-    position: 'Head • AI & Machine Learning',
-    domain: 'ai_ml',
-    domainName: 'AI & Machine Learning Track',
-    department: 'CSE • Batch of 2028',
-    bio: 'Conducts deep learning workshops, Kaggle sessions, and NLP model training.',
-    skills: ['Python', 'TensorFlow', 'NLP', 'Data Science', 'Hugging Face'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
-  },
-  {
-    id: 'HEAD-03',
-    name: 'Vikram Mehta',
-    avatar: '/assets/avatars/vikram_mehta.png',
-    tier: 'head',
-    badgeLabel: 'HEAD • DEV',
-    position: 'Head • Web & Enterprise Development',
-    domain: 'dev',
-    domainName: 'Development Track (MERN & Java)',
-    department: 'CSE • Batch of 2028',
-    bio: 'Mentors developers in MERN architecture and enterprise Spring Boot REST APIs.',
-    skills: ['React', 'Java', 'Spring Boot', 'REST APIs', 'MySQL'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
-  },
-  {
-    id: 'HEAD-04',
-    name: 'Kabir Singh',
-    avatar: '/assets/avatars/kabir_singh.png',
-    tier: 'head',
-    badgeLabel: 'HEAD • CP',
-    position: 'Head • Competitive Programming',
-    domain: 'tech_dsa',
-    domainName: 'Technical & DSA Track',
-    department: 'CSE • Batch of 2028',
-    bio: 'Organizes weekly peer contests on Codeforces and algorithmic mock interviews.',
-    skills: ['C++20', 'Java', 'Codeforces', 'Algorithms', 'Bit Manipulation'],
-    github: 'https://github.com/codelabs-club',
-    linkedin: 'https://linkedin.com'
+    _id: "m5",
+    name: "Udayveer Hora",
+    role: "Head of Domain: Technical DSA & CP",
+    department: "B.Tech CSE • 2nd Year",
+    tier: "lead",
+    bio: "Directing competitive programming sprints, algorithmic workshops, and weekly timed contests on LeetCode and Codeforces.",
+    github: "https://github.com/udayveerhora",
+    linkedin: "https://www.linkedin.com/in/udayveer-hora-06a210358/",
+    avatar: "/assets/udayveer-hora.png"
   }
 ];
 
 export default function Members() {
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [members, setMembers] = useState(DEFAULT_MEMBERS);
+  const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const filteredMembers = membersData.filter(m => {
-    const matchesDomain = activeFilter === 'all' || 
-      m.domain === activeFilter || 
-      (activeFilter === 'convenor' && (m.tier === 'convenor' || m.tier === 'co_convenor')) ||
-      (activeFilter === 'head' && m.tier === 'head') ||
-      (activeFilter === 'mentor' && m.tier === 'mentor');
-      
-    const query = search.toLowerCase().trim();
-    const matchesQuery = query === '' || 
-      m.name.toLowerCase().includes(query) || 
-      m.position.toLowerCase().includes(query) || 
-      m.badgeLabel.toLowerCase().includes(query) ||
-      m.skills.some(s => s.toLowerCase().includes(query));
+  useEffect(() => {
+    let isMounted = true;
+    getMembers()
+      .then(res => {
+        if (isMounted && res.data && res.data.length > 0) {
+          setMembers(res.data);
+        }
+      })
+      .catch(err => {
+        console.warn('Using local fallback member roster:', err.message);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, []);
 
-    return matchesDomain && matchesQuery;
+  const filteredMembers = members.filter(m => {
+    const matchesFilter = 
+      filter === 'all' ? true :
+      filter === 'mentor' ? m.tier === 'mentor' :
+      filter === 'exec' ? m.tier === 'exec' :
+      filter === 'lead' ? m.tier === 'lead' : true;
+
+    const matchesSearch = 
+      m.name?.toLowerCase().includes(search.toLowerCase()) ||
+      m.role?.toLowerCase().includes(search.toLowerCase()) ||
+      m.department?.toLowerCase().includes(search.toLowerCase());
+
+    return matchesFilter && matchesSearch;
   });
 
   return (
-    <main className="section" style={{ minHeight: '80vh' }}>
-      <div className="container">
-        <div className="section-head" style={{ marginBottom: '1.5rem' }}>
-          <div className="section-eyebrow">CLUB ROSTER &amp; POSITIONS</div>
-          <h1 className="section-title">Leadership &amp; Domain Heads</h1>
-          <p className="section-lead">
-            Meet the mentors, convenors, co-convenors, and domain heads guiding CodeLABS initiatives at JMIT Radaur.
-          </p>
+    <main>
+      {/* Members Claude Header */}
+      <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
+        <div className="container">
+          <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+            <span className="section-eyebrow">LEADERSHIP &amp; ROSTER</span>
+            <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
+              The people behind CodeLABS
+            </h1>
+            <p className="section-lead mx-auto">
+              Meet the faculty advisors, executive council, domain leads, and student engineers building the premier technical computing community at JMIT Radaur.
+            </p>
+          </div>
         </div>
+      </header>
 
-        {/* Filter & Search Toolbar (Compact Chips) */}
-        <div className="filter-bar">
-          <div className="filter-btn-group">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'convenor', label: 'Convenors' },
-              { id: 'head', label: 'Domain Heads' },
-              { id: 'mentor', label: 'Mentors' },
-              { id: 'ai_ml', label: 'AI / ML' },
-              { id: 'dev', label: 'Development' },
-              { id: 'tech_dsa', label: 'Technical / DSA' }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                className={`filter-chip ${activeFilter === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveFilter(tab.id)}
+      <section className="section" style={{ paddingTop: '1.5rem' }}>
+        <div className="container">
+          {/* Filter and Search Bar */}
+          <div className="filter-bar">
+            <div className="filter-btn-group">
+              <button 
+                type="button"
+                className={`filter-chip ${filter === 'all' ? 'active' : ''}`}
+                onClick={() => setFilter('all')}
               >
-                {tab.label}
+                All Members ({members.length})
               </button>
-            ))}
-          </div>
-
-          <div className="search-box-brutal">
-            <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>SEARCH:</span>
-            <input
-              type="text"
-              className="search-input-field"
-              placeholder="Search by name, role, or skill..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              autoComplete="off"
-            />
-          </div>
-        </div>
-
-        {/* Dynamic Members Grid */}
-        <div className="members-roster-grid">
-          {filteredMembers.length === 0 ? (
-            <div style={{ padding: '2.5rem', textAlign: 'center', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', border: '1px solid var(--border-bold)', gridColumn: '1/-1', background: 'var(--bg-card)' }}>
-              No club members found matching current filter parameters
+              <button 
+                type="button"
+                className={`filter-chip ${filter === 'mentor' ? 'active' : ''}`}
+                onClick={() => setFilter('mentor')}
+              >
+                Faculty &amp; Mentors
+              </button>
+              <button 
+                type="button"
+                className={`filter-chip ${filter === 'exec' ? 'active' : ''}`}
+                onClick={() => setFilter('exec')}
+              >
+                Executive Council
+              </button>
+              <button 
+                type="button"
+                className={`filter-chip ${filter === 'lead' ? 'active' : ''}`}
+                onClick={() => setFilter('lead')}
+              >
+                Domain Leads
+              </button>
             </div>
-          ) : (
-            filteredMembers.map(member => {
-              const tierClass = member.tier === 'mentor' ? 'badge-mentor' : (member.tier === 'convenor' || member.tier === 'co_convenor' ? 'badge-exec' : 'badge-lead');
-              return (
-                <div key={member.id} className="member-pass-card" data-domain={member.domain}>
-                  <div className="member-pass-top">
-                    <span className={`member-tier-badge ${tierClass}`}>{member.badgeLabel}</span>
-                    <span className="mono text-muted" style={{ fontSize: '0.65rem', fontWeight: 700 }}>{member.id}</span>
-                  </div>
 
+            {/* Clean Search Input with Minimalist SVG Icon */}
+            <div className="search-box-brutal">
+              <svg 
+                width="15" 
+                height="15" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="var(--text-muted)" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round"
+                style={{ flexShrink: 0 }}
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input 
+                type="text" 
+                className="search-input-field"
+                placeholder="Search by name, role, or branch..." 
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Members Roster Grid */}
+          <div className="members-roster-grid">
+            {filteredMembers.map((member) => {
+              const tierClass = 
+                member.tier === 'mentor' ? 'badge-mentor' :
+                member.tier === 'exec' ? 'badge-exec' : 'badge-lead';
+
+              const tierLabel = 
+                member.tier === 'mentor' ? 'FACULTY ADVISOR' :
+                member.tier === 'exec' ? 'EXECUTIVE COUNCIL' : 'DOMAIN LEAD';
+
+              return (
+                <article key={member._id} className="member-pass-card">
                   <div className="member-pass-profile">
                     <div className="member-avatar-box">
                       <img 
-                        src={member.avatar} 
+                        src={member.avatar || "/assets/avatar-placeholder.png"} 
                         alt={member.name} 
-                        className="member-avatar-img" 
-                        loading="lazy"
-                        onError={(e) => { e.target.src = '/assets/logo.png'; }}
+                        className="member-avatar-img"
+                        onError={(e) => {
+                          e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(member.name) + "&background=1e1e1c&color=faf9f5";
+                        }}
                       />
                     </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div className="member-pass-name">{member.name}</div>
-                      <div className="member-pass-role">{member.domainName}</div>
+                    <div>
+                      <h2 className="member-pass-name">{member.name}</h2>
+                      <div className="member-pass-role">{member.role}</div>
                       <div className="member-dept-text">{member.department}</div>
                     </div>
                   </div>
 
                   <div className="member-pass-body">
                     <p className="member-bio-text">{member.bio}</p>
-                    <div className="matrix-pills">
-                      {member.skills.map(s => (
-                        <span key={s} className="matrix-pill">{s}</span>
-                      ))}
-                    </div>
                   </div>
 
                   <div className="member-pass-foot">
-                    <a href={member.github} target="_blank" rel="noopener noreferrer">GitHub &rarr;</a>
-                    <a href={member.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn &rarr;</a>
+                    {member.github && (
+                      <a href={member.github} target="_blank" rel="noopener noreferrer">
+                        GitHub &rarr;
+                      </a>
+                    )}
+                    {member.linkedin && (
+                      <a href={member.linkedin} target="_blank" rel="noopener noreferrer">
+                        LinkedIn &rarr;
+                      </a>
+                    )}
                   </div>
-                </div>
+                </article>
               );
-            })
+            })}
+          </div>
+
+          {filteredMembers.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--bg-surface)', borderRadius: 'var(--radius-card)', border: 'var(--border-subtle)' }}>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: '#faf9f5', marginBottom: '0.45rem' }}>No members matched your search</div>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>Try resetting your search query or selecting "All Members".</p>
+            </div>
           )}
         </div>
-      </div>
+      </section>
     </main>
   );
 }

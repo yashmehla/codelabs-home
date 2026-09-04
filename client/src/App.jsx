@@ -1,7 +1,6 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import CyberLaserCanvas from './components/CyberLaserCanvas';
-import AnnouncementTicker from './components/AnnouncementTicker';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
@@ -19,10 +18,7 @@ export default function App() {
       {/* 60FPS Cyber Laser Grid Background */}
       <CyberLaserCanvas />
 
-      {/* Top Announcements Bar */}
-      <AnnouncementTicker />
-
-      {/* Primary Sticky Navigation */}
+      {/* Primary Sticky Navigation with Integrated Ticker */}
       <Navbar />
 
       {/* Dynamic Route View */}

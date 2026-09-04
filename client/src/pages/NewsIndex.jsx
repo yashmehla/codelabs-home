@@ -2,174 +2,169 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getArticles } from '../services/api';
 
+const FALLBACK_ARTICLES = [
+  {
+    _id: "news-01",
+    title: "CodeLABS Official Launch: Establishing JMIT's Premier Technical & Computing Club",
+    slug: "codelabs-official-launch-august-2026",
+    summary: "Founded in August 2026, CodeLABS unites students across AI & Machine Learning, Fullstack MERN & Java, and Data Structures & Algorithms.",
+    category: "ANNOUNCEMENT",
+    coverImage: "/assets/banner.png",
+    author: "Executive Council",
+    createdAt: "2026-08-20T10:00:00.000Z"
+  },
+  {
+    _id: "news-02",
+    title: "Fall 2026 Intake Roadmap: What Every Applicant Needs to Know",
+    slug: "fall-2026-intake-roadmap",
+    summary: "Complete guide to domain selection, screening timelines, and interview preparation for 1st, 2nd, and 3rd year engineering students at JMIT.",
+    category: "RECRUITMENT",
+    coverImage: "/assets/banner.png",
+    author: "Applications Team",
+    createdAt: "2026-08-24T14:30:00.000Z"
+  },
+  {
+    _id: "news-03",
+    title: "Why Modern Software Engineers Need Both Fullstack & Algorithmic Rigor",
+    slug: "fullstack-and-algorithmic-rigor-guide",
+    summary: "An exploration into why CodeLABS pairs practical MERN/Spring Boot development with competitive C++ and Java algorithmic sprints.",
+    category: "ENGINEERING",
+    coverImage: "/assets/banner.png",
+    author: "Technical Mentors",
+    createdAt: "2026-08-28T09:15:00.000Z"
+  }
+];
+
 export default function NewsIndex() {
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [search, setSearch] = useState('');
+  const [articles, setArticles] = useState(FALLBACK_ARTICLES);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
 
-  const fetchArticlesFromDB = () => {
+  useEffect(() => {
+    let isMounted = true;
     setLoading(true);
-    setError(null);
-    getArticles(page, search, 9)
+    getArticles(page, 6)
       .then(res => {
-        if (res && res.data) {
-          setArticles(res.data);
-          setTotalPages(res.pagination?.pages || 1);
-        } else {
-          setArticles([]);
+        if (isMounted && res.data) {
+          if (Array.isArray(res.data) && res.data.length > 0) {
+            setArticles(res.data);
+          } else if (res.data.articles && res.data.articles.length > 0) {
+            setArticles(res.data.articles);
+            if (res.data.totalPages) setTotalPages(res.data.totalPages);
+          }
         }
       })
       .catch(err => {
-        console.error('MongoDB Atlas fetch error:', err);
-        setError('Could not connect to MongoDB database. Please ensure MONGODB_URI is configured in Vercel and your cluster IP is whitelisted (0.0.0.0/0).');
-        setArticles([]);
+        console.warn('Using local fallback articles:', err.message);
       })
       .finally(() => {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       });
-  };
 
-  useEffect(() => {
-    fetchArticlesFromDB();
-  }, [page, search]);
+    return () => { isMounted = false; };
+  }, [page]);
 
   const formatDate = (dateStr) => {
-    if (!dateStr) return 'August 2026';
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? dateStr : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    try {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
   };
 
   return (
-    <main className="section" style={{ minHeight: '80vh' }}>
-      <div className="container">
-        <div className="section-head" style={{ marginBottom: '2rem' }}>
-          <div>
-            <div className="section-eyebrow">OFFICIAL DISPATCHES • JMIT RADAUR</div>
-            <h1 className="section-title">CodeLABS Newsroom</h1>
-            <p className="section-lead">
-              Official announcements, technical articles, and updates live from the MongoDB database.
+    <main>
+      {/* News Claude Header */}
+      <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
+        <div className="container">
+          <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+            <span className="section-eyebrow">OFFICIAL NEWSROOM</span>
+            <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
+              Dispatches &amp; technical articles
+            </h1>
+            <p className="section-lead mx-auto">
+              Announcements, engineering deep-dives, and cohort roadmaps from the student leaders and mentors of CodeLABS at JMIT Radaur.
             </p>
           </div>
         </div>
+      </header>
 
-        {/* Search Bar */}
-        <div className="filter-bar" style={{ marginBottom: '2rem' }}>
-          <div className="search-box-brutal" style={{ flex: 1, maxWidth: '100%' }}>
-            <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--accent-red-bright)', fontWeight: 800 }}>
-              SEARCH DATABASE:
-            </span>
-            <input
-              type="text"
-              className="search-input-field"
-              placeholder="Search articles by headline or topic in MongoDB..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Loading State */}
-        {loading && (
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-bold)', padding: '3rem 1.5rem', textAlign: 'center', boxShadow: 'var(--shadow-black)' }}>
-            <div className="mono text-accent" style={{ fontSize: '0.9rem', fontWeight: 800 }}>
-              CONNECTING TO MONGODB ATLAS &bull; FETCHING DISPATCHES...
+      <section className="section" style={{ paddingTop: '1.5rem' }}>
+        <div className="container">
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-muted)' }}>
+              <div className="mono" style={{ fontSize: '0.85rem' }}>Loading articles...</div>
             </div>
-          </div>
-        )}
+          ) : (
+            <>
+              <div className="news-grid">
+                {articles.map((article) => {
+                  const articleLink = `/news/${article.slug || article._id}`;
 
-        {/* Error State */}
-        {!loading && error && (
-          <div style={{ background: 'rgba(215, 56, 59, 0.12)', border: '1px solid var(--accent-red)', padding: '2.5rem 1.5rem', textAlign: 'center', boxShadow: 'var(--shadow-black)' }}>
-            <div className="mono text-accent" style={{ fontSize: '0.85rem', fontWeight: 900, marginBottom: '0.5rem' }}>DATABASE CONNECTION NOTICE</div>
-            <p style={{ color: '#ffffff', fontSize: '0.9rem', maxWidth: '650px', margin: '0 auto 1.25rem' }}>{error}</p>
-            <Link to="/news/admin" className="btn-brutal btn-sm">Open Admin Panel to Post to DB &rarr;</Link>
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!loading && !error && articles.length === 0 && (
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-bold)', padding: '3rem 1.5rem', textAlign: 'center', boxShadow: 'var(--shadow-black)' }}>
-            <div className="mono text-accent" style={{ fontSize: '0.85rem', fontWeight: 800, marginBottom: '0.5rem' }}>STATUS &bull; NO ARTICLES IN MONGODB</div>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Database Collection is Empty</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-              No articles found matching your query in the MongoDB database. Publish your first article from the Admin Portal.
-            </p>
-            <Link to="/news/admin" className="btn-brutal btn-sm">Create First Article &rarr;</Link>
-          </div>
-        )}
-
-        {/* News Grid from MongoDB */}
-        {!loading && !error && articles.length > 0 && (
-          <div className="news-grid">
-            {articles.map(art => {
-              const cleanSnippet = (art.content || '').replace(/<[^>]*>/g, ' ').trim();
-              const snippet = cleanSnippet.length > 110 ? cleanSnippet.slice(0, 110) + '...' : cleanSnippet;
-              const hasImg = Boolean(art.image && (art.image.startsWith('data:') || art.image.startsWith('http') || art.image.includes('/')));
-              const linkId = art.customId || art._id;
-
-              return (
-                <Link to={`/news/${encodeURIComponent(linkId)}`} key={linkId} className="news-card">
-                  <div className="news-img-box">
-                    {hasImg ? (
-                      <img src={art.image} alt={art.title} className="news-img" loading="lazy" />
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-                        <img src="/assets/logo.png" alt="CodeLABS" style={{ height: '48px', width: 'auto', opacity: 0.8 }} />
-                        <span className="mono" style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>CODELABS DISPATCH</span>
+                  return (
+                    <Link to={articleLink} key={article._id} className="news-card">
+                      <div className="news-img-box">
+                        <img 
+                          src={article.coverImage || "/assets/banner.png"} 
+                          alt={article.title} 
+                          className="news-img"
+                          onError={(e) => {
+                            e.target.src = "/assets/banner.png";
+                          }}
+                        />
+                        <span className="news-badge-ribbon">
+                          {article.category || 'ARTICLE'}
+                        </span>
                       </div>
-                    )}
-                    <span className="news-badge-ribbon">DISPATCH</span>
-                  </div>
-                  <div className="news-card-body">
-                    <div className="news-date">{formatDate(art.date)}</div>
-                    <h3 className="news-title">{art.title || 'Untitled Article'}</h3>
-                    <p className="news-snippet">{snippet}</p>
-                  </div>
-                  <div className="news-card-foot">
-                    <span>Read Full Article</span>
-                    <span>&rarr;</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
 
-        {/* Pagination */}
-        {!loading && totalPages > 1 && (
-          <div className="pagination-bar">
-            <button 
-              className={`pg-btn ${page <= 1 ? 'disabled' : ''}`}
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              &larr; Previous
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-              <button
-                key={p}
-                className={`pg-btn ${p === page ? 'active' : ''}`}
-                onClick={() => setPage(p)}
-              >
-                {p}
-              </button>
-            ))}
-            <button 
-              className={`pg-btn ${page >= totalPages ? 'disabled' : ''}`}
-              disabled={page >= totalPages}
-              onClick={() => setPage(page + 1)}
-            >
-              Next &rarr;
-            </button>
-          </div>
-        )}
-      </div>
+                      <div className="news-card-body">
+                        <div className="news-date">
+                          {formatDate(article.createdAt)} • {article.author || 'CodeLABS Lead'}
+                        </div>
+                        <h2 className="news-title">{article.title}</h2>
+                        <p className="news-snippet">{article.summary}</p>
+                      </div>
+
+                      <div className="news-card-foot">
+                        <span>Read Dispatch</span>
+                        <span>&rarr;</span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {totalPages > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '3rem' }}>
+                  <button 
+                    type="button" 
+                    className="btn-outline btn-sm"
+                    onClick={() => setPage(p => Math.max(p - 1, 1))}
+                    disabled={page <= 1}
+                    style={{ opacity: page <= 1 ? 0.4 : 1 }}
+                  >
+                    &larr; Prev
+                  </button>
+                  <span className="mono text-muted" style={{ display: 'inline-flex', alignItems: 'center', padding: '0 0.85rem', fontSize: '0.85rem' }}>
+                    Page {page} of {totalPages}
+                  </span>
+                  <button 
+                    type="button" 
+                    className="btn-outline btn-sm"
+                    onClick={() => setPage(p => Math.min(p + 1, totalPages))}
+                    disabled={page >= totalPages}
+                    style={{ opacity: page >= totalPages ? 0.4 : 1 }}
+                  >
+                    Next &rarr;
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
