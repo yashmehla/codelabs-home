@@ -175,15 +175,68 @@ export default function AdminDashboard() {
     window.scrollTo({ top: 200, behavior: 'smooth' });
   };
 
+  const handleFileUpload = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setMessage({ text: 'Please select a valid image file (PNG, JPG, WebP, etc.)', type: 'error' });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        // High-quality client-side optimization to avoid huge payloads
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        const maxDim = 1400;
+
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+
+        setFormData(prev => ({ ...prev, image: optimizedDataUrl }));
+        setMessage({ text: `Banner image "${file.name}" uploaded successfully!`, type: 'success' });
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeBannerImage = () => {
+    setFormData(prev => ({ ...prev, image: '' }));
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this article?')) return;
     const adminKey = getStoredKey();
+    
+    // 1. Optimistically update local state immediately so published list refreshes instantly
+    setArticles(prev => prev.filter(a => a._id !== id && a.customId !== id));
+
     try {
       await deleteArticle(id, adminKey);
-      setMessage({ text: 'Article deleted successfully.', type: 'success' });
+      setMessage({ text: 'Article deleted and published list refreshed successfully.', type: 'success' });
+      // 2. Fetch fresh published records from database to ensure exact sync
       fetchArticles();
     } catch (err) {
       setMessage({ text: err.response?.data?.message || 'Failed to delete article.', type: 'error' });
+      fetchArticles();
     }
   };
 
@@ -391,37 +444,108 @@ export default function AdminDashboard() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                  ATTACHED IMAGE / COVER URL
+                  ARTICLE BANNER IMAGE
                 </label>
-                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                  <input 
-                    type="text" 
-                    name="image" 
-                    value={formData.image} 
-                    onChange={handleInputChange} 
-                    placeholder="e.g. https://... or /assets/banner.png"
-                    style={{
-                      flex: 1,
-                      padding: '0.75rem 1rem',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: 'var(--border-subtle)',
-                      borderRadius: 'var(--radius-card-sm)',
-                      color: '#faf9f5',
-                      fontSize: '0.88rem',
-                      outline: 'none'
-                    }}
-                  />
-                  {formData.image && (
-                    <div style={{ width: '48px', height: '38px', borderRadius: '6px', overflow: 'hidden', border: 'var(--border-subtle)', flexShrink: 0, background: '#1c1c1a' }}>
-                      <img 
-                        src={formData.image} 
-                        alt="Preview" 
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        onError={(e) => { e.target.style.display = 'none'; }}
+
+                {formData.image ? (
+                  <div style={{
+                    position: 'relative',
+                    borderRadius: 'var(--radius-card-sm)',
+                    overflow: 'hidden',
+                    border: 'var(--border-subtle)',
+                    background: '#141413',
+                    marginBottom: '0.5rem'
+                  }}>
+                    <img 
+                      src={formData.image} 
+                      alt="Banner Preview" 
+                      style={{ width: '100%', maxHeight: '180px', objectFit: 'cover', display: 'block' }}
+                      onError={(e) => { e.target.src = '/assets/banner.png'; }}
+                    />
+                    <div style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      display: 'flex',
+                      gap: '6px'
+                    }}>
+                      <label 
+                        htmlFor="banner-file-input" 
+                        className="btn-white btn-sm"
+                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.72rem', cursor: 'pointer' }}
+                      >
+                        Change Image
+                      </label>
+                      <button 
+                        type="button" 
+                        onClick={removeBannerImage}
+                        className="btn-outline btn-sm"
+                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.72rem', background: 'rgba(20,20,19,0.85)', color: 'var(--accent-red-bright)' }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <label 
+                      htmlFor="banner-file-input"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '1.25rem',
+                        background: 'rgba(255, 255, 255, 0.03)',
+                        border: '1px dashed rgba(255, 255, 255, 0.2)',
+                        borderRadius: 'var(--radius-card-sm)',
+                        cursor: 'pointer',
+                        transition: 'all 0.18s ease',
+                        textAlign: 'center'
+                      }}
+                      onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent-red-bright)'}
+                      onMouseOut={(e) => e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'}
+                    >
+                      <span style={{ fontSize: '1.4rem', marginBottom: '0.25rem' }}>📁</span>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#faf9f5' }}>
+                        Click to Upload Banner from Device
+                      </span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        Supports PNG, JPG, JPEG, WebP, GIF (auto-optimized)
+                      </span>
+                    </label>
+
+                    {/* Fallback Direct URL Input */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span className="mono text-muted" style={{ fontSize: '0.7rem', flexShrink: 0 }}>OR URL:</span>
+                      <input 
+                        type="text" 
+                        name="image" 
+                        value={formData.image} 
+                        onChange={handleInputChange} 
+                        placeholder="Paste image URL (https://... or /assets/banner.png)"
+                        style={{
+                          flex: 1,
+                          padding: '0.55rem 0.85rem',
+                          background: 'rgba(255, 255, 255, 0.02)',
+                          border: 'var(--border-subtle)',
+                          borderRadius: 'var(--radius-card-sm)',
+                          color: '#faf9f5',
+                          fontSize: '0.82rem',
+                          outline: 'none'
+                        }}
                       />
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
+
+                <input 
+                  type="file" 
+                  id="banner-file-input" 
+                  accept="image/*" 
+                  style={{ display: 'none' }} 
+                  onChange={handleFileUpload}
+                />
               </div>
 
               <div>
