@@ -3,6 +3,21 @@ const router = express.Router();
 const Article = require('../models/Article');
 const authenticateAdmin = require('../middleware/auth');
 
+// Helper to resolve tag/category accurately from any document structure
+const resolveCategory = (doc) => {
+  if (!doc) return 'ANNOUNCEMENT';
+  if (doc.category && doc.category.trim()) return doc.category.trim().toUpperCase();
+  if (doc.tags && Array.isArray(doc.tags) && doc.tags.length > 0) {
+    const firstTag = doc.tags.find(t => t && t.trim() !== '');
+    if (firstTag) return firstTag.trim().toUpperCase();
+  }
+  if (typeof doc.tags === 'string' && doc.tags.trim()) {
+    return doc.tags.split(',')[0].trim().toUpperCase();
+  }
+  if (doc.tag && doc.tag.trim()) return doc.tag.trim().toUpperCase();
+  return 'ANNOUNCEMENT';
+};
+
 // GET /api/articles - Public feed with Edge CDN Caching
 router.get('/', async (req, res) => {
   try {
@@ -16,17 +31,28 @@ router.get('/', async (req, res) => {
         $or: [
           { title: { $regex: search, $options: 'i' } },
           { content: { $regex: search, $options: 'i' } },
-          { tags: { $regex: search, $options: 'i' } }
+          { tags: { $regex: search, $options: 'i' } },
+          { category: { $regex: search, $options: 'i' } }
         ]
       };
     }
 
     const total = await Article.countDocuments(query);
-    const articles = await Article.find(query)
-      .sort({ date: -1 })
+    const rawArticles = await Article.find(query)
+      .sort({ date: -1, createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean();
+
+    const articles = rawArticles.map(art => {
+      const category = resolveCategory(art);
+      return {
+        ...art,
+        category,
+        coverImage: art.image || art.coverImage || '/assets/banner.png',
+        slug: art.customId || art.slug || art._id
+      };
+    });
 
     // Edge CDN Caching Headers (Cloudflare & Vercel Edge: cache 60s, stale-while-revalidate 10 min)
     res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
@@ -64,19 +90,34 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Article not found.' });
     }
 
+    const category = resolveCategory(article);
+    const formattedArticle = {
+      ...article,
+      category,
+      coverImage: article.image || article.coverImage || '/assets/banner.png',
+      slug: article.customId || article.slug || article._id
+    };
+
     // Find 3 related dispatches
-    const related = await Article.find({ _id: { $ne: article._id } })
-      .sort({ date: -1 })
+    const relatedDocs = await Article.find({ _id: { $ne: article._id } })
+      .sort({ date: -1, createdAt: -1 })
       .limit(3)
-      .select('title date customId image content')
+      .select('title date customId image coverImage tags category content')
       .lean();
+
+    const related = relatedDocs.map(rel => ({
+      ...rel,
+      category: resolveCategory(rel),
+      coverImage: rel.image || rel.coverImage || '/assets/banner.png',
+      slug: rel.customId || rel._id
+    }));
 
     // Edge CDN Caching Headers
     res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
 
     res.json({
       success: true,
-      data: article,
+      data: formattedArticle,
       related
     });
   } catch (error) {
@@ -103,7 +144,16 @@ router.post('/', authenticateAdmin, async (req, res) => {
     }
 
     const finalImage = image || coverImage || '';
-    const finalTags = tags && tags.length > 0 ? tags : (category ? [category] : ['ANNOUNCEMENT', 'CodeLABS', 'JMIT']);
+    const finalCategory = (category || (tags && tags[0]) || 'ANNOUNCEMENT').toUpperCase();
+    const finalTags = Array.isArray(tags) && tags.length > 0 
+      ? tags 
+      : [finalCategory, 'CodeLABS', 'JMIT'];
+    
+    // Ensure finalCategory is at the beginning of tags
+    if (finalTags[0] !== finalCategory) {
+      finalTags.unshift(finalCategory);
+    }
+
     const generatedId = slug || customId || `article_${Date.now()}_${title.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 20)}`;
 
     const newArticle = new Article({
@@ -112,6 +162,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
       summary: summary || '',
       content,
       image: finalImage,
+      category: finalCategory,
       tags: finalTags,
       author: author || 'Executive Council',
       date: new Date()
@@ -154,8 +205,16 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
     if (image !== undefined || coverImage !== undefined) {
       article.image = image !== undefined ? image : coverImage;
     }
-    if (tags) article.tags = tags;
-    else if (category) article.tags = [category];
+    
+    const finalCategory = (category || (tags && tags[0]) || article.category || 'ANNOUNCEMENT').toUpperCase();
+    article.category = finalCategory;
+
+    if (tags && Array.isArray(tags)) {
+      article.tags = tags;
+    } else {
+      article.tags = [finalCategory, 'CodeLABS', 'JMIT'];
+    }
+
     if (author) article.author = author;
     if (slug || customId) article.customId = slug || customId;
     article.updatedAt = new Date();

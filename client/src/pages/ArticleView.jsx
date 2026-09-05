@@ -34,6 +34,24 @@ Intakes for our inaugural Fall 2026 cohort will officially open on **September 0
   `
 };
 
+export const getArticleTag = (article) => {
+  if (!article) return 'ANNOUNCEMENT';
+  if (article.category && String(article.category).trim()) {
+    return String(article.category).trim().toUpperCase();
+  }
+  if (article.tags && Array.isArray(article.tags) && article.tags.length > 0) {
+    const valid = article.tags.find(t => t && String(t).trim() !== '');
+    if (valid) return String(valid).trim().toUpperCase();
+  }
+  if (typeof article.tags === 'string' && article.tags.trim()) {
+    return String(article.tags.split(',')[0].trim()).toUpperCase();
+  }
+  if (article.tag && String(article.tag).trim()) {
+    return String(article.tag).trim().toUpperCase();
+  }
+  return 'ANNOUNCEMENT';
+};
+
 export default function ArticleView() {
   const { id } = useParams();
   const [article, setArticle] = useState(FALLBACK_ARTICLE);
@@ -63,7 +81,7 @@ export default function ArticleView() {
       .then(res => {
         if (isMounted && res.data) {
           const list = Array.isArray(res.data) ? res.data : (res.data.articles || []);
-          setRelated(list.filter(a => a._id !== id && a.slug !== id).slice(0, 2));
+          setRelated(list.filter(a => a._id !== id && a.slug !== id && a.customId !== id).slice(0, 2));
         }
       })
       .catch(() => {});
@@ -123,6 +141,8 @@ export default function ArticleView() {
     });
   };
 
+  const displayTag = getArticleTag(article);
+
   return (
     <main className="section" style={{ padding: '3.5rem 0 5.5rem' }}>
       <div className="container">
@@ -141,9 +161,9 @@ export default function ArticleView() {
           <article className="article-header-card">
             <div className="article-meta-row">
               <span className="dark-pill">
-                {article.category || 'ANNOUNCEMENT'}
+                {displayTag}
               </span>
-              <span>{formatDate(article.createdAt)}</span>
+              <span>{formatDate(article.date || article.createdAt)}</span>
               <span>&bull;</span>
               <span>By {article.author || 'CodeLABS Executive Council'}</span>
             </div>
@@ -186,12 +206,12 @@ export default function ArticleView() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
                 {related.map(rel => (
                   <Link 
-                    to={`/news/${rel.slug || rel._id}`} 
-                    key={rel._id} 
+                    to={`/news/${rel.slug || rel.customId || rel._id}`} 
+                    key={rel._id || rel.customId} 
                     className="news-card"
                   >
                     <div className="news-card-body">
-                      <div className="news-date">{formatDate(rel.createdAt)}</div>
+                      <div className="news-date">{formatDate(rel.date || rel.createdAt)}</div>
                       <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, color: '#faf9f5', margin: '0.45rem 0' }}>
                         {rel.title}
                       </h4>

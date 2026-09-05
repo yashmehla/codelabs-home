@@ -35,6 +35,24 @@ const FALLBACK_ARTICLES = [
   }
 ];
 
+export const getArticleTag = (article) => {
+  if (!article) return 'ANNOUNCEMENT';
+  if (article.category && String(article.category).trim()) {
+    return String(article.category).trim().toUpperCase();
+  }
+  if (article.tags && Array.isArray(article.tags) && article.tags.length > 0) {
+    const valid = article.tags.find(t => t && String(t).trim() !== '');
+    if (valid) return String(valid).trim().toUpperCase();
+  }
+  if (typeof article.tags === 'string' && article.tags.trim()) {
+    return String(article.tags.split(',')[0].trim()).toUpperCase();
+  }
+  if (article.tag && String(article.tag).trim()) {
+    return String(article.tag).trim().toUpperCase();
+  }
+  return 'ANNOUNCEMENT';
+};
+
 export default function NewsIndex() {
   const [articles, setArticles] = useState(FALLBACK_ARTICLES);
   const [page, setPage] = useState(1);
@@ -101,10 +119,11 @@ export default function NewsIndex() {
             <>
               <div className="news-grid">
                 {articles.map((article) => {
-                  const articleLink = `/news/${article.slug || article._id}`;
+                  const articleLink = `/news/${article.slug || article.customId || article._id}`;
+                  const displayTag = getArticleTag(article);
 
                   return (
-                    <Link to={articleLink} key={article._id} className="news-card">
+                    <Link to={articleLink} key={article._id || article.customId} className="news-card">
                       <div className="news-img-box">
                         <img 
                           src={article.image || article.coverImage || "/assets/banner.png"} 
@@ -115,13 +134,13 @@ export default function NewsIndex() {
                           }}
                         />
                         <span className="news-badge-ribbon">
-                          {article.category || 'ARTICLE'}
+                          {displayTag}
                         </span>
                       </div>
 
                       <div className="news-card-body">
                         <div className="news-date">
-                          {formatDate(article.createdAt)} • {article.author || 'CodeLABS Lead'}
+                          {formatDate(article.date || article.createdAt)} • {article.author || 'CodeLABS Lead'}
                         </div>
                         <h2 className="news-title">{article.title}</h2>
                         <p className="news-snippet">{article.summary}</p>

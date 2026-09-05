@@ -24,13 +24,18 @@ const articleSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  category: {
+    type: String,
+    default: 'ANNOUNCEMENT',
+    trim: true
+  },
   date: {
     type: Date,
     default: Date.now
   },
   tags: {
     type: [String],
-    default: ['CodeLABS', 'Engineering', 'JMIT']
+    default: ['ANNOUNCEMENT', 'CodeLABS', 'Engineering', 'JMIT']
   },
   author: {
     type: String,
@@ -49,10 +54,6 @@ articleSchema.virtual('coverImage').get(function() {
 
 articleSchema.virtual('slug').get(function() {
   return this.customId;
-});
-
-articleSchema.virtual('category').get(function() {
-  return (this.tags && this.tags[0]) || 'ANNOUNCEMENT';
 });
 
 // Calculate reading time in minutes

@@ -5,6 +5,24 @@ import { getArticles, createArticle, updateArticle, deleteArticle, verifyAdmin }
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
 const ADMIN_PASS_STORAGE_KEY = "codelabs_admin_secret_pass";
 
+const getArticleTag = (article) => {
+  if (!article) return 'ANNOUNCEMENT';
+  if (article.category && String(article.category).trim()) {
+    return String(article.category).trim().toUpperCase();
+  }
+  if (article.tags && Array.isArray(article.tags) && article.tags.length > 0) {
+    const valid = article.tags.find(t => t && String(t).trim() !== '');
+    if (valid) return String(valid).trim().toUpperCase();
+  }
+  if (typeof article.tags === 'string' && article.tags.trim()) {
+    return String(article.tags.split(',')[0].trim()).toUpperCase();
+  }
+  if (article.tag && String(article.tag).trim()) {
+    return String(article.tag).trim().toUpperCase();
+  }
+  return 'ANNOUNCEMENT';
+};
+
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passcode, setPasscode] = useState('');
@@ -166,7 +184,7 @@ export default function AdminDashboard() {
     setFormData({
       title: article.title || '',
       slug: article.slug || article.customId || '',
-      category: article.category || (article.tags && article.tags[0]) || 'ANNOUNCEMENT',
+      category: getArticleTag(article),
       author: article.author || 'Executive Council',
       summary: article.summary || '',
       image: article.image || article.coverImage || '',
@@ -670,7 +688,7 @@ export default function AdminDashboard() {
                           {art.title}
                         </h4>
                         <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
-                          {art.category || (art.tags && art.tags[0]) || 'NEWS'}
+                          {getArticleTag(art)}
                         </span>
                       </div>
 
