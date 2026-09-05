@@ -23,8 +23,11 @@ export default function Footer() {
                 <span className="brand-labs">LABS</span>
               </span>
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.65, maxWidth: '360px' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.65, maxWidth: '360px', marginBottom: '0.65rem' }}>
               Official Technical &amp; Computing Club of <strong>Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT)</strong>, Radaur, Haryana.
+            </p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+              Contact us at <a href="mailto:codelabs@jmit.ac.in" style={{ color: 'var(--accent-red-bright)', textDecoration: 'none' }}>codelabs@jmit.ac.in</a>
             </p>
           </div>
 
