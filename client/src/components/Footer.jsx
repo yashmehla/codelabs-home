@@ -52,7 +52,7 @@ export default function Footer() {
             <div className="footer-head">Community &amp; Campus</div>
             <ul className="footer-nav-list">
               <li><a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">GitHub Organization &rarr;</a></li>
-              <li><a href="https://www.linkedin.com/m/company/thecodelabsorg/" target="_blank" rel="noopener noreferrer">LinkedIn Page &rarr;</a></li>
+              <li><a href="https://www.linkedin.com/company/thecodelabsorg/" target="_blank" rel="noopener noreferrer">LinkedIn Page &rarr;</a></li>
               <li><a href="https://jmit.ac.in" target="_blank" rel="noopener noreferrer">JMIT Official Website &rarr;</a></li>
             </ul>
           </div>
