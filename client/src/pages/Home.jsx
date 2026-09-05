@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const APPLY_URL = "https://apply.codelabs.mxhl.in";
+import { getApplyUrl } from '../utils/navigation';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('ai');
   const [showCode, setShowCode] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [runStatus, setRunStatus] = useState('idle'); // 'idle' | 'running' | 'done'
+  const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
+
+  useEffect(() => {
+    setApplyUrl(getApplyUrl());
+  }, []);
 
   const switchTab = (tab) => {
     setActiveTab(tab);
@@ -58,7 +62,7 @@ export default function Home() {
                 </div>
 
                 <a 
-                  href={APPLY_URL} 
+                  href={applyUrl} 
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="claude-btn-email external-apply-btn"
@@ -642,7 +646,7 @@ export default function Home() {
               Applications for the inaugural Fall 2026 cohort open in September 2026. Join a community of builders and engineers at JMIT Radaur.
             </p>
             <a 
-              href={APPLY_URL} 
+              href={applyUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
               className="btn-white btn-lg external-apply-btn"

@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const APPLY_URL = "https://apply.codelabs.mxhl.in";
+import { getApplyUrl } from '../utils/navigation';
 
 export default function Events() {
+  const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
+
+  useEffect(() => {
+    setApplyUrl(getApplyUrl());
+  }, []);
   return (
     <main>
       {/* Events Claude Header */}
@@ -53,7 +57,7 @@ export default function Events() {
               <Link to="/news" className="btn-outline btn-lg">
                 View Newsroom Dispatches &rarr;
               </Link>
-              <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-lg external-apply-btn">
+              <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btn-white btn-lg external-apply-btn">
                 Apply for Intake &rarr;
               </a>
             </div>

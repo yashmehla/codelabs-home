@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import AnnouncementTicker from './AnnouncementTicker';
-
-const APPLY_URL = "https://apply.codelabs.mxhl.in";
+import { getApplyUrl } from '../utils/navigation';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
   const location = useLocation();
+
+  useEffect(() => {
+    setApplyUrl(getApplyUrl());
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -67,7 +71,7 @@ export default function Navbar() {
                 Domains
               </NavLink>
               <a 
-                href={APPLY_URL} 
+                href={applyUrl} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="btn-white btn-sm external-apply-btn"
@@ -170,7 +174,7 @@ export default function Navbar() {
 
           <div className="mobile-menu-footer">
             <a 
-              href={APPLY_URL} 
+              href={applyUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
               className="btn-white" 

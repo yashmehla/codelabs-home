@@ -1,10 +1,11 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { getApplyUrl } from '../utils/navigation';
 
 const GITHUB_ORG = "https://github.com/codelabs-club";
-const APPLY_URL = "https://apply.codelabs.mxhl.in";
 
 export default function Footer() {
+  const applyUrl = getApplyUrl();
   return (
     <footer className="footer" aria-label="Site Footer">
       <div className="container">
@@ -35,7 +36,7 @@ export default function Footer() {
               <li><NavLink to="/members">Members &amp; Leads</NavLink></li>
               <li><NavLink to="/events">Events Pipeline</NavLink></li>
               <li><NavLink to="/news">Official Newsroom</NavLink></li>
-              <li><a href={APPLY_URL} target="_blank" rel="noopener noreferrer">Candidate Intake &rarr;</a></li>
+              <li><a href={applyUrl} target="_blank" rel="noopener noreferrer">Candidate Intake &rarr;</a></li>
             </ul>
           </div>
 

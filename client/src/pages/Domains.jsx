@@ -1,10 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-
-const APPLY_URL = "https://apply.codelabs.mxhl.in";
+import { getApplyUrl } from '../utils/navigation';
 
 export default function Domains() {
   const { hash } = useLocation();
+  const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
+
+  useEffect(() => {
+    setApplyUrl(getApplyUrl());
+  }, []);
 
   useEffect(() => {
     if (hash) {
@@ -124,7 +128,7 @@ export default function Domains() {
                     </div>
 
                     <div style={{ marginTop: '0.65rem' }}>
-                      <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                      <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
                         Apply for AI Track &rarr;
                       </a>
                     </div>
@@ -218,7 +222,7 @@ export default function Domains() {
                     </div>
 
                     <div style={{ marginTop: '0.65rem' }}>
-                      <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                      <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
                         Apply for Dev Track &rarr;
                       </a>
                     </div>
@@ -310,7 +314,7 @@ export default function Domains() {
                     </div>
 
                     <div style={{ marginTop: '0.65rem' }}>
-                      <a href={APPLY_URL} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                      <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btn-white btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
                         Apply for DSA Track &rarr;
                       </a>
                     </div>
