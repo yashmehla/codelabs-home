@@ -53,8 +53,39 @@ export const getArticleTag = (article) => {
   return 'ANNOUNCEMENT';
 };
 
+function NewsGridSkeleton({ count = 6 }) {
+  return (
+    <div className="news-grid" aria-busy="true" aria-label="Loading news articles">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div key={idx} className="skeleton-card">
+          {/* Cover image skeleton */}
+          <div className="skeleton-box" style={{ width: '100%', height: '185px', borderRadius: 0 }} />
+
+          <div style={{ padding: '1.65rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            {/* Date & Author skeleton */}
+            <div className="skeleton-box" style={{ width: '140px', height: '14px', marginBottom: '0.25rem' }} />
+
+            {/* Title skeleton */}
+            <div className="skeleton-box" style={{ width: '95%', height: '24px' }} />
+            <div className="skeleton-box" style={{ width: '70%', height: '24px', marginBottom: '0.5rem' }} />
+
+            {/* Summary skeleton */}
+            <div className="skeleton-box" style={{ width: '100%', height: '16px' }} />
+            <div className="skeleton-box" style={{ width: '85%', height: '16px' }} />
+          </div>
+
+          <div style={{ padding: '0.95rem 1.65rem', borderTop: 'var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="skeleton-box" style={{ width: '90px', height: '14px' }} />
+            <div className="skeleton-box" style={{ width: '16px', height: '14px' }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function NewsIndex() {
-  const [articles, setArticles] = useState(FALLBACK_ARTICLES);
+  const [articles, setArticles] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -64,17 +95,24 @@ export default function NewsIndex() {
     setLoading(true);
     getArticles(page, 6)
       .then(res => {
-        if (isMounted && res.data) {
-          if (Array.isArray(res.data) && res.data.length > 0) {
-            setArticles(res.data);
-          } else if (res.data.articles && res.data.articles.length > 0) {
-            setArticles(res.data.articles);
-            if (res.data.totalPages) setTotalPages(res.data.totalPages);
+        if (isMounted) {
+          if (res && res.data) {
+            if (Array.isArray(res.data) && res.data.length > 0) {
+              setArticles(res.data);
+            } else if (res.data.articles && res.data.articles.length > 0) {
+              setArticles(res.data.articles);
+              if (res.data.totalPages) setTotalPages(res.data.totalPages);
+            } else {
+              setArticles(FALLBACK_ARTICLES);
+            }
+          } else {
+            setArticles(FALLBACK_ARTICLES);
           }
         }
       })
       .catch(err => {
         console.warn('Using local fallback articles:', err.message);
+        if (isMounted) setArticles(FALLBACK_ARTICLES);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -112,9 +150,7 @@ export default function NewsIndex() {
       <section className="section" style={{ paddingTop: '1.5rem' }}>
         <div className="container">
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-muted)' }}>
-              <div className="mono" style={{ fontSize: '0.85rem' }}>Loading articles...</div>
-            </div>
+            <NewsGridSkeleton count={6} />
           ) : (
             <>
               <div className="news-grid">

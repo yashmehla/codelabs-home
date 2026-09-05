@@ -2,38 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getArticleById, getArticles } from '../services/api';
 
-const FALLBACK_ARTICLE = {
-  _id: "news-01",
-  title: "CodeLABS Official Launch: Establishing JMIT's Premier Technical & Computing Club",
-  slug: "codelabs-official-launch-august-2026",
-  summary: "Founded in August 2026, CodeLABS unites students across AI & Machine Learning, Fullstack MERN & Java, and Data Structures & Algorithms.",
-  category: "ANNOUNCEMENT",
-  coverImage: "/assets/banner.png",
-  author: "Executive Council",
-  createdAt: "2026-08-20T10:00:00.000Z",
-  content: `
-# CodeLABS Official Launch • August 2026
-
-We are thrilled to announce the official launch of **CodeLABS**, the premier student-driven technical and computing club of **Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT)**, Radaur.
-
-## Our Core Mission
-
-CodeLABS was founded with a singular purpose: to bridge the gap between academic curriculum and high-impact industry engineering practices. Through rigorous peer mentorship, hands-on development sprints, and competitive coding, we prepare students to build world-class software and excel in top-tier technical careers.
-
-## Three Structured Domain Tracks
-
-Our cohort operates across three specialized technical tracks:
-
-1. **AI & Machine Learning:** Foundations of mathematical modeling, supervised & unsupervised machine learning, deep learning with PyTorch, computer vision with OpenCV, and generative AI pipelines.
-2. **Development (MERN & Enterprise Java):** Modern fullstack web engineering using React, Node.js, Express, MongoDB, and enterprise-grade Java with Spring Boot 3.
-3. **Technical (DSA in C++ & Java):** Algorithmic problem solving, standard template libraries, advanced graph algorithms, and weekly competitive programming sprints on LeetCode and Codeforces.
-
-## Fall 2026 Intake Announcement
-
-Intakes for our inaugural Fall 2026 cohort will officially open on **September 01, 2026**. All engineering students across all branches at JMIT Radaur are encouraged to apply.
-  `
-};
-
 export const getArticleTag = (article) => {
   if (!article) return 'ANNOUNCEMENT';
   if (article.category && String(article.category).trim()) {
@@ -52,25 +20,109 @@ export const getArticleTag = (article) => {
   return 'ANNOUNCEMENT';
 };
 
+function ArticleSkeleton() {
+  return (
+    <div className="article-wrap" aria-busy="true" aria-label="Loading article content">
+      {/* Top back link skeleton */}
+      <div className="article-top-nav" style={{ marginBottom: '2rem' }}>
+        <div className="skeleton-box" style={{ width: '150px', height: '20px', borderRadius: '20px' }} />
+        <div className="skeleton-box" style={{ width: '120px', height: '14px' }} />
+      </div>
+
+      {/* Header metadata skeleton */}
+      <div className="article-header-card" style={{ marginBottom: '2.25rem' }}>
+        <div className="article-meta-row" style={{ gap: '0.75rem', marginBottom: '1.25rem' }}>
+          <div className="skeleton-box" style={{ width: '90px', height: '24px', borderRadius: '9999px' }} />
+          <div className="skeleton-box" style={{ width: '110px', height: '16px' }} />
+          <div className="skeleton-box" style={{ width: '140px', height: '16px' }} />
+        </div>
+
+        {/* Title skeleton lines */}
+        <div className="skeleton-box" style={{ width: '92%', height: '42px', marginBottom: '0.85rem' }} />
+        <div className="skeleton-box" style={{ width: '68%', height: '42px', marginBottom: '1.5rem' }} />
+
+        {/* Summary skeleton */}
+        <div className="skeleton-box" style={{ width: '100%', height: '20px', marginBottom: '0.5rem' }} />
+        <div className="skeleton-box" style={{ width: '80%', height: '20px' }} />
+      </div>
+
+      {/* Featured Cover Image Skeleton */}
+      <div 
+        className="skeleton-box" 
+        style={{ 
+          width: '100%', 
+          aspectRatio: '16 / 9', 
+          maxHeight: '440px', 
+          marginBottom: '2.5rem',
+          borderRadius: 'var(--radius-card)'
+        }} 
+      />
+
+      {/* Body Content Skeleton */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '3.5rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <div className="skeleton-box" style={{ width: '100%', height: '18px' }} />
+          <div className="skeleton-box" style={{ width: '98%', height: '18px' }} />
+          <div className="skeleton-box" style={{ width: '92%', height: '18px' }} />
+          <div className="skeleton-box" style={{ width: '60%', height: '18px' }} />
+        </div>
+
+        {/* Section Title Skeleton */}
+        <div className="skeleton-box" style={{ width: '45%', height: '28px', margin: '1.25rem 0 0.5rem' }} />
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <div className="skeleton-box" style={{ width: '100%', height: '18px' }} />
+          <div className="skeleton-box" style={{ width: '96%', height: '18px' }} />
+          <div className="skeleton-box" style={{ width: '88%', height: '18px' }} />
+          <div className="skeleton-box" style={{ width: '72%', height: '18px' }} />
+        </div>
+
+        {/* Bullet List Skeleton */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div className="skeleton-box" style={{ width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0 }} />
+            <div className="skeleton-box" style={{ width: '85%', height: '16px' }} />
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div className="skeleton-box" style={{ width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0 }} />
+            <div className="skeleton-box" style={{ width: '90%', height: '16px' }} />
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div className="skeleton-box" style={{ width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0 }} />
+            <div className="skeleton-box" style={{ width: '78%', height: '16px' }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ArticleView() {
   const { id } = useParams();
-  const [article, setArticle] = useState(FALLBACK_ARTICLE);
+  const [article, setArticle] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     let isMounted = true;
     setLoading(true);
+    setError(false);
 
     getArticleById(id)
       .then(res => {
-        if (isMounted && res.data) {
-          setArticle(res.data);
+        if (isMounted) {
+          if (res && res.data) {
+            setArticle(res.data);
+          } else {
+            setError(true);
+          }
         }
       })
       .catch(err => {
-        console.warn('Using local fallback article view:', err.message);
+        console.error('Failed to load article:', err.message);
+        if (isMounted) setError(true);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -79,7 +131,7 @@ export default function ArticleView() {
     // Fetch related articles
     getArticles(1, 3)
       .then(res => {
-        if (isMounted && res.data) {
+        if (isMounted && res && res.data) {
           const list = Array.isArray(res.data) ? res.data : (res.data.articles || []);
           setRelated(list.filter(a => a._id !== id && a.slug !== id && a.customId !== id).slice(0, 2));
         }
@@ -141,88 +193,103 @@ export default function ArticleView() {
     });
   };
 
-  const displayTag = getArticleTag(article);
-
   return (
     <main className="section" style={{ padding: '3.5rem 0 5.5rem' }}>
       <div className="container">
-        <div className="article-wrap">
-          {/* Back link */}
-          <div className="article-top-nav">
-            <Link to="/news" className="back-btn">
-              &larr; Back to Newsroom
+        {loading ? (
+          <ArticleSkeleton />
+        ) : error || !article ? (
+          <div className="article-wrap" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
+            <span className="section-eyebrow">ARTICLE NOT FOUND</span>
+            <h1 className="article-h1" style={{ marginBottom: '1rem' }}>
+              Dispatch Unavailable
+            </h1>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
+              The article you are looking for may have been removed or has not been published yet.
+            </p>
+            <Link to="/news" className="btn-white">
+              &larr; Return to Newsroom
             </Link>
-            <span className="mono text-muted" style={{ fontSize: '0.74rem' }}>
-              CODELABS DISPATCH
-            </span>
           </div>
-
-          {/* Article Header Card */}
-          <article className="article-header-card">
-            <div className="article-meta-row">
-              <span className="dark-pill">
-                {displayTag}
+        ) : (
+          <div className="article-wrap">
+            {/* Back link */}
+            <div className="article-top-nav">
+              <Link to="/news" className="back-btn">
+                &larr; Back to Newsroom
+              </Link>
+              <span className="mono text-muted" style={{ fontSize: '0.74rem' }}>
+                CODELABS DISPATCH
               </span>
-              <span>{formatDate(article.date || article.createdAt)}</span>
-              <span>&bull;</span>
-              <span>By {article.author || 'CodeLABS Executive Council'}</span>
             </div>
 
-            <h1 className="article-h1">{article.title}</h1>
-            
-            {article.summary && (
-              <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', marginTop: '1.25rem', lineHeight: 1.65 }}>
-                {article.summary}
-              </p>
-            )}
-          </article>
-
-          {/* Featured Cover Image */}
-          {(article.image || article.coverImage) && (
-            <div className="article-featured-img-box">
-              <img 
-                src={article.image || article.coverImage} 
-                alt={article.title} 
-                className="article-featured-img"
-                onError={(e) => {
-                  e.target.src = "/assets/banner.png";
-                }}
-              />
-            </div>
-          )}
-
-          {/* Article Body Card */}
-          <div className="article-body-card">
-            {renderFormattedContent(article.content)}
-          </div>
-
-          {/* Related Articles */}
-          {related.length > 0 && (
-            <div style={{ marginTop: '4rem', paddingTop: '2.5rem', borderTop: 'var(--border-subtle)' }}>
-              <span className="section-eyebrow">CONTINUE READING</span>
-              <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
-                Related Dispatches
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
-                {related.map(rel => (
-                  <Link 
-                    to={`/news/${rel.slug || rel.customId || rel._id}`} 
-                    key={rel._id || rel.customId} 
-                    className="news-card"
-                  >
-                    <div className="news-card-body">
-                      <div className="news-date">{formatDate(rel.date || rel.createdAt)}</div>
-                      <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, color: '#faf9f5', margin: '0.45rem 0' }}>
-                        {rel.title}
-                      </h4>
-                      <p className="news-snippet" style={{ fontSize: '0.84rem' }}>{rel.summary}</p>
-                    </div>
-                  </Link>
-                ))}
+            {/* Article Header Card */}
+            <article className="article-header-card">
+              <div className="article-meta-row">
+                <span className="dark-pill">
+                  {getArticleTag(article)}
+                </span>
+                <span>{formatDate(article.date || article.createdAt)}</span>
+                <span>&bull;</span>
+                <span>By {article.author || 'CodeLABS Executive Council'}</span>
               </div>
+
+              <h1 className="article-h1">{article.title}</h1>
+              
+              {article.summary && (
+                <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', marginTop: '1.25rem', lineHeight: 1.65 }}>
+                  {article.summary}
+                </p>
+              )}
+            </article>
+
+            {/* Featured Cover Image */}
+            {(article.image || article.coverImage) && (
+              <div className="article-featured-img-box">
+                <img 
+                  src={article.image || article.coverImage} 
+                  alt={article.title} 
+                  className="article-featured-img"
+                  onError={(e) => {
+                    e.target.src = "/assets/banner.png";
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Article Body Card */}
+            <div className="article-body-card">
+              {renderFormattedContent(article.content)}
             </div>
-          )}
-        </div>
+
+            {/* Related Articles */}
+            {related.length > 0 && (
+              <div style={{ marginTop: '4rem', paddingTop: '2.5rem', borderTop: 'var(--border-subtle)' }}>
+                <span className="section-eyebrow">CONTINUE READING</span>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
+                  Related Dispatches
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+                  {related.map(rel => (
+                    <Link 
+                      to={`/news/${rel.slug || rel.customId || rel._id}`} 
+                      key={rel._id || rel.customId} 
+                      className="news-card"
+                    >
+                      <div className="news-card-body">
+                        <div className="news-date">{formatDate(rel.date || rel.createdAt)}</div>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, color: '#faf9f5', margin: '0.45rem 0' }}>
+                          {rel.title}
+                        </h4>
+                        <p className="news-snippet" style={{ fontSize: '0.84rem' }}>{rel.summary}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
