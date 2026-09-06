@@ -2,11 +2,50 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 
+const ORIGINAL_TEXTS = {
+  ai: `# PyTorch Real-Time Edge Vision Pipeline (YOLOv10 / ViT)
+import torch
+from codelabs.vision import VisionTransformer
+
+model = VisionTransformer.load("jmit-cv-v1.pt", device="cuda:0")
+tensors = model.preprocess(frame).to("cuda:0")
+detections = model.detect(tensors, threshold=0.92)
+for bbox, conf in detections:
+    print(f"Object detected: {bbox} ({conf:.2f})")`,
+
+  dev: `// Production Spring Boot 3.3 Microservice
+@RestController
+@RequestMapping("/api/v1/cohorts")
+public class CohortController {
+  private final SprintService sprintService;
+  @GetMapping("/active")
+  public ResponseEntity<List<SprintDTO>> getActiveSprints() {
+    return ResponseEntity.ok(sprintService.fetchAllCurrent());
+  }
+}`,
+
+  dsa: `// C++20 Dijkstra Shortest Path with STL Min-Heap
+priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
+dist[src] = 0;
+pq.push({0, src});
+while (!pq.empty()) {
+  auto [d, u] = pq.top(); pq.pop();
+  if (d > dist[u]) continue;
+  for (auto& [v, w] : adj[u]) {
+    if (dist[u] + w < dist[v]) {
+      dist[v] = dist[u] + w; pq.push({dist[v], v});
+    }
+  }
+}`
+};
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState('ai');
   const [showCode, setShowCode] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [runStatus, setRunStatus] = useState('idle'); // 'idle' | 'running' | 'done'
+  const [runResult, setRunResult] = useState('success'); // 'success' | 'error'
+  const [isModified, setIsModified] = useState({ ai: false, dev: false, dsa: false });
   const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
 
   useEffect(() => {
@@ -19,13 +58,34 @@ export default function Home() {
     setIsRunning(false);
   };
 
+  const handleInput = (tab, e) => {
+    const currentText = e.currentTarget.innerText || '';
+    const original = ORIGINAL_TEXTS[tab] || '';
+    
+    // Normalize newlines and consecutive whitespace
+    const normCurrent = currentText.replace(/\r\n/g, '\n').replace(/\s+/g, ' ').trim();
+    const normOrig = original.replace(/\r\n/g, '\n').replace(/\s+/g, ' ').trim();
+    
+    setIsModified(prev => ({
+      ...prev,
+      [tab]: normCurrent !== normOrig
+    }));
+
+    if (runStatus === 'done') {
+      setRunStatus('idle');
+    }
+  };
+
   const handleRunCode = () => {
     if (isRunning) return;
     setIsRunning(true);
     setRunStatus('running');
 
+    const modified = isModified[activeTab];
+
     setTimeout(() => {
       setIsRunning(false);
+      setRunResult(modified ? 'error' : 'success');
       setRunStatus('done');
     }, 750);
   };
@@ -137,7 +197,13 @@ export default function Home() {
                       </button>
 
                       {showCode && (
-                        <div className="showcase-code-box">
+                        <div 
+                          className="showcase-code-box"
+                          contentEditable={true}
+                          suppressContentEditableWarning={true}
+                          onInput={(e) => handleInput('ai', e)}
+                          spellCheck={false}
+                        >
                           <span className="code-comment"># PyTorch Real-Time Edge Vision Pipeline (YOLOv10 / ViT)</span><br />
                           <span className="code-keyword">import</span> torch<br />
                           <span className="code-keyword">from</span> codelabs.vision <span className="code-keyword">import</span> VisionTransformer<br /><br />
@@ -150,7 +216,7 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* LeetCode-style Execution Simulator */}
+                    {/* Execution Simulator */}
                     <div className="showcase-runtime-card">
                       <div className="runtime-terminal-head">
                         <span className="terminal-dot red"></span>
@@ -187,12 +253,20 @@ export default function Home() {
                             Running forward pass through VisionTransformer...
                           </div>
                         )}
-                        {runStatus === 'done' && (
+                        {runStatus === 'done' && runResult === 'success' && (
                           <div className="console-msg done">
                             <span className="console-success">✓ Inference Complete • 10.4ms</span><br />
                             <span className="console-dim">&gt; CUDA Device: NVIDIA RTX 4090 • VRAM: 1.4 GB</span><br />
                             <span className="console-text">&gt; Object detected: [Person, 0.96] | [Laptop, 0.94] | [Keyboard, 0.91]</span><br />
                             <span className="console-metric">&gt; FPS: 96.2 • Zero dropouts reported</span>
+                          </div>
+                        )}
+                        {runStatus === 'done' && runResult === 'error' && (
+                          <div className="console-msg done">
+                            <span className="console-error">RuntimeError: Code mismatch in VisionTransformer execution</span><br />
+                            <span className="console-dim">&gt; Traceback (most recent call last):</span><br />
+                            <span className="console-text">&gt; File &quot;edge_vision.py&quot;, line 6: Tensor dimension or model signature mismatch</span><br />
+                            <span className="console-metric">&gt; Execution terminated with non-zero exit code 1</span>
                           </div>
                         )}
                       </div>
@@ -234,7 +308,13 @@ export default function Home() {
                       </button>
 
                       {showCode && (
-                        <div className="showcase-code-box">
+                        <div 
+                          className="showcase-code-box"
+                          contentEditable={true}
+                          suppressContentEditableWarning={true}
+                          onInput={(e) => handleInput('dev', e)}
+                          spellCheck={false}
+                        >
                           <span className="code-comment">// Production Spring Boot 3.3 Microservice</span><br />
                           <span className="code-keyword">@RestController</span><br />
                           <span className="code-keyword">@RequestMapping</span>(<span className="code-str">"/api/v1/cohorts"</span>)<br />
@@ -249,7 +329,7 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* LeetCode-style Execution Simulator */}
+                    {/* Execution Simulator */}
                     <div className="showcase-runtime-card">
                       <div className="runtime-terminal-head">
                         <span className="terminal-dot red"></span>
@@ -286,12 +366,20 @@ export default function Home() {
                             Connecting to PostgreSQL 16 cluster...
                           </div>
                         )}
-                        {runStatus === 'done' && (
+                        {runStatus === 'done' && runResult === 'success' && (
                           <div className="console-msg done">
                             <span className="console-success">✓ HTTP 200 OK • Latency 8.2ms</span><br />
                             <span className="console-dim">&gt; Content-Type: application/json; charset=UTF-8</span><br />
                             <span className="console-text">&gt; Payload: [&#123;&quot;track&quot;:&quot;Fullstack&quot;,&quot;seats&quot;:30,&quot;status&quot;:&quot;OPEN&quot;&#125;]</span><br />
                             <span className="console-metric">&gt; Connection Pool: 24 active • 0 errors</span>
+                          </div>
+                        )}
+                        {runStatus === 'done' && runResult === 'error' && (
+                          <div className="console-msg done">
+                            <span className="console-error">Build Failure: Spring Boot Compilation Error</span><br />
+                            <span className="console-dim">&gt; [ERROR] CohortController.java: Method signature or endpoint mapping mismatch</span><br />
+                            <span className="console-text">&gt; HTTP 500 Internal Server Error &bull; DispatcherServlet route unresolved</span><br />
+                            <span className="console-metric">&gt; Process exited with status 1</span>
                           </div>
                         )}
                       </div>
@@ -333,7 +421,13 @@ export default function Home() {
                       </button>
 
                       {showCode && (
-                        <div className="showcase-code-box">
+                        <div 
+                          className="showcase-code-box"
+                          contentEditable={true}
+                          suppressContentEditableWarning={true}
+                          onInput={(e) => handleInput('dsa', e)}
+                          spellCheck={false}
+                        >
                           <span className="code-comment">// C++20 Dijkstra Shortest Path with STL Min-Heap</span><br />
                           <span className="code-keyword">priority_queue</span>&lt;pair&lt;<span className="code-keyword">int</span>, <span className="code-keyword">int</span>&gt;, vector&lt;pair&lt;<span className="code-keyword">int</span>, <span className="code-keyword">int</span>&gt;&gt;, greater&lt;&gt;&gt; pq;<br />
                           dist[src] = <span className="code-metric">0</span>;<br />
@@ -351,7 +445,7 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* LeetCode-style Execution Simulator */}
+                    {/* Execution Simulator */}
                     <div className="showcase-runtime-card">
                       <div className="runtime-terminal-head">
                         <span className="terminal-dot red"></span>
@@ -388,12 +482,20 @@ export default function Home() {
                             Executing against 48 testcases (including stress tests)...
                           </div>
                         )}
-                        {runStatus === 'done' && (
+                        {runStatus === 'done' && runResult === 'success' && (
                           <div className="console-msg done">
                             <span className="console-success">✓ Accepted • 48 / 48 Testcases Passed</span><br />
                             <span className="console-dim">&gt; Runtime: 0 ms • Beats 100.00% of C++ submissions</span><br />
                             <span className="console-text">&gt; Memory: 14.2 MB • Beats 94.8%</span><br />
                             <span className="console-metric">&gt; Complexity: O((V + E) log V) optimal</span>
+                          </div>
+                        )}
+                        {runStatus === 'done' && runResult === 'error' && (
+                          <div className="console-msg done">
+                            <span className="console-error">Wrong Answer / Logic Error on Testcase 3/48</span><br />
+                            <span className="console-dim">&gt; In Dijkstra relaxation loop: shortest path deviation detected</span><br />
+                            <span className="console-text">&gt; Testcase 3: Output [dist=18], Expected [dist=14]</span><br />
+                            <span className="console-metric">&gt; Evaluation completed with status: WA</span>
                           </div>
                         )}
                       </div>

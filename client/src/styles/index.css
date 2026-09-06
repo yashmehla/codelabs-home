@@ -954,6 +954,8 @@ body {
   border-top: 1px solid #282825;
   word-break: break-word;
   box-sizing: border-box;
+  outline: none;
+  cursor: text;
 }
 
 .code-comment { color: #85837a; }
@@ -1083,6 +1085,11 @@ body {
 
 .console-success {
   color: #4ade80;
+  font-weight: 600;
+}
+
+.console-error {
+  color: #f87171;
   font-weight: 600;
 }
 
