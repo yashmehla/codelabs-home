@@ -492,10 +492,10 @@ export default function Home() {
                         )}
                         {runStatus === 'done' && runResult === 'error' && (
                           <div className="console-msg done">
-                            <span className="console-error">Wrong Answer / Logic Error on Testcase 3/48</span><br />
-                            <span className="console-dim">&gt; In Dijkstra relaxation loop: shortest path deviation detected</span><br />
-                            <span className="console-text">&gt; Testcase 3: Output [dist=18], Expected [dist=14]</span><br />
-                            <span className="console-metric">&gt; Evaluation completed with status: WA</span>
+                            <span className="console-error">Compilation Error: Syntax error in C++20 source</span><br />
+                            <span className="console-dim">&gt; g++ -O3 -std=c++20: syntax deviation or invalid token</span><br />
+                            <span className="console-text">&gt; solution.cpp:8: error: expected &lsquo;;&rsquo; before end of statement</span><br />
+                            <span className="console-metric">&gt; Compilation failed with exit status 1 • 0/48 testcases run</span>
                           </div>
                         )}
                       </div>
