@@ -304,13 +304,13 @@ body {
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.38rem;
   text-decoration: none;
   line-height: 1;
 }
 
 .brand-logo-img {
-  height: 30px;
+  height: 36px;
   width: auto;
   border-radius: 4px;
   display: block;
@@ -322,6 +322,7 @@ body {
   align-items: baseline;
   gap: 1px;
   line-height: 1;
+  transform: translateY(2px);
 }
 
 .brand-code {

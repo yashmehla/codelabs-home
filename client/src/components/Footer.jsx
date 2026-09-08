@@ -16,7 +16,6 @@ export default function Footer() {
                 src="/assets/logo.png" 
                 alt="CodeLABS Logo" 
                 className="brand-logo-img" 
-                style={{ height: '32px' }}
               />
               <span className="brand-wordmark">
                 <span className="brand-code">Code</span>
