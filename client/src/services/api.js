@@ -86,11 +86,11 @@ export const deleteArticle = async (id, adminKey) => {
 };
 
 // Members API with cache
-export const getMembers = async (domain = 'all') => {
+export const getMembers = async (domain = 'all', bypassCache = false) => {
   const cacheKey = `members_${domain}`;
   const cached = memoryCache.get(cacheKey);
 
-  if (cached && Date.now() - cached.timestamp < 120000) {
+  if (!bypassCache && cached && Date.now() - cached.timestamp < 120000) {
     return cached.data;
   }
 
@@ -99,16 +99,103 @@ export const getMembers = async (domain = 'all') => {
   return res.data;
 };
 
+export const createMember = async (memberData, adminKey) => {
+  memoryCache.clear();
+  const res = await api.post('/members', memberData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const updateMember = async (id, memberData, adminKey) => {
+  memoryCache.clear();
+  const res = await api.put(`/members/${id}`, memberData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const deleteMember = async (id, adminKey) => {
+  memoryCache.clear();
+  const res = await api.delete(`/members/${id}`, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 // Events API with cache
-export const getEvents = async () => {
+export const getEvents = async (bypassCache = false) => {
   const cacheKey = 'events_all';
   const cached = memoryCache.get(cacheKey);
 
-  if (cached && Date.now() - cached.timestamp < 120000) {
+  if (!bypassCache && cached && Date.now() - cached.timestamp < 60000) {
     return cached.data;
   }
 
   const res = await api.get('/events');
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+  return res.data;
+};
+
+export const createEvent = async (eventData, adminKey) => {
+  memoryCache.clear();
+  const res = await api.post('/events', eventData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const updateEvent = async (id, eventData, adminKey) => {
+  memoryCache.clear();
+  const res = await api.put(`/events/${id}`, eventData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const deleteEvent = async (id, adminKey) => {
+  memoryCache.clear();
+  const res = await api.delete(`/events/${id}`, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+// Certificates API
+export const verifyCertificate = async (certId) => {
+  const res = await api.get(`/certificates/${encodeURIComponent(certId)}`);
+  return res.data;
+};
+
+export const getCertificates = async (search = '', track = 'all', adminKey) => {
+  const params = {};
+  if (search) params.search = search;
+  if (track && track !== 'all') params.track = track;
+
+  const res = await api.get('/certificates', {
+    params,
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const createCertificate = async (certData, adminKey) => {
+  const res = await api.post('/certificates', certData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const updateCertificate = async (id, certData, adminKey) => {
+  const res = await api.put(`/certificates/${id}`, certData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const deleteCertificate = async (id, adminKey) => {
+  const res = await api.delete(`/certificates/${id}`, {
+    headers: { 'x-admin-key': adminKey }
+  });
   return res.data;
 };

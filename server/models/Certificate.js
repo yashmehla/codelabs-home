@@ -1,0 +1,58 @@
+const mongoose = require('mongoose');
+
+const certificateSchema = new mongoose.Schema({
+  certificateId: {
+    type: String,
+    required: true,
+    unique: true,
+    trim: true,
+    uppercase: true,
+    index: true
+  },
+  studentName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  rollNumber: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  eventOrDomain: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  roleOrRank: {
+    type: String,
+    default: 'Participant',
+    trim: true
+  },
+  track: {
+    type: String,
+    enum: ['AI & ML', 'Fullstack Systems', 'Technical DSA', 'General / Club Event'],
+    default: 'General / Club Event'
+  },
+  issueDate: {
+    type: Date,
+    default: Date.now
+  },
+  issuer: {
+    type: String,
+    default: 'CodeLABS Executive Council • JMIT Radaur'
+  },
+  isActive: {
+    type: Boolean,
+    default: true
+  },
+  metadata: {
+    type: Map,
+    of: String,
+    default: {}
+  }
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model('Certificate', certificateSchema);

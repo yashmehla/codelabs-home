@@ -1,12 +1,98 @@
 const express = require('express');
 const router = express.Router();
 const Event = require('../models/Event');
+const authenticateAdmin = require('../middleware/auth');
 
 // GET /api/events - List club events
 router.get('/', async (req, res) => {
   try {
     const events = await Event.find().sort({ createdAt: -1 });
-    res.json({ success: true, data: events });
+    res.json({ success: true, count: events.length, data: events });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/events/:id - Get single event
+router.get('/:id', async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) {
+      return res.status(404).json({ success: false, message: 'Event not found.' });
+    }
+    res.json({ success: true, data: event });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/events - Create new event (Admin Protected)
+router.post('/', authenticateAdmin, async (req, res) => {
+  try {
+    const { title, category, description, status, date, location, registrationUrl } = req.body;
+
+    if (!title || !description) {
+      return res.status(400).json({
+        success: false,
+        message: 'Event title and description are required.'
+      });
+    }
+
+    const event = await Event.create({
+      title,
+      category: category || 'WORKSHOP',
+      description,
+      status: status || 'Coming Soon',
+      date: date || 'September 2026',
+      location: location || 'CSE Department Labs, JMIT Radaur',
+      registrationUrl: registrationUrl || ''
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Event created successfully.',
+      data: event
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PUT /api/events/:id - Update event (Admin Protected)
+router.put('/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const updated = await Event.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Event not found.' });
+    }
+
+    res.json({
+      success: true,
+      message: 'Event updated successfully.',
+      data: updated
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// DELETE /api/events/:id - Delete event (Admin Protected)
+router.delete('/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const deleted = await Event.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Event not found.' });
+    }
+
+    res.json({
+      success: true,
+      message: 'Event deleted successfully.'
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

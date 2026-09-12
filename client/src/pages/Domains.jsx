@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
+import DomainMatcher from '../components/DomainMatcher';
 
 export default function Domains() {
   const { hash } = useLocation();
@@ -44,7 +45,10 @@ export default function Domains() {
         </div>
       </header>
 
-      <section className="section" style={{ paddingTop: '1.5rem' }}>
+      {/* Interactive Domain Matcher Assessment */}
+      <DomainMatcher />
+
+      <section className="section" style={{ paddingTop: '2.5rem' }}>
         <div className="container">
           {/* =================================================================
              DOMAIN 1: AI & MACHINE LEARNING

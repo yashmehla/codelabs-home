@@ -1,6 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getArticles, createArticle, updateArticle, deleteArticle, verifyAdmin } from '../services/api';
+import {
+  getArticles,
+  createArticle,
+  updateArticle,
+  deleteArticle,
+  verifyAdmin,
+  getEvents,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+  getCertificates,
+  createCertificate,
+  updateCertificate,
+  deleteCertificate,
+  getMembers,
+  createMember,
+  updateMember,
+  deleteMember
+} from '../services/api';
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
 const ADMIN_PASS_STORAGE_KEY = "codelabs_admin_secret_pass";
@@ -28,14 +46,16 @@ export default function AdminDashboard() {
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
+  const [activeTab, setActiveTab] = useState('news'); // 'news' | 'events' | 'certificates' | 'members'
 
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Common Feedback Message
   const [message, setMessage] = useState({ text: '', type: '' });
 
-  // Form State
-  const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState({
+  // 1. Articles State
+  const [articles, setArticles] = useState([]);
+  const [articlesLoading, setArticlesLoading] = useState(false);
+  const [editingArticleId, setEditingArticleId] = useState(null);
+  const [articleForm, setArticleForm] = useState({
     title: '',
     slug: '',
     category: 'ANNOUNCEMENT',
@@ -45,21 +65,69 @@ export default function AdminDashboard() {
     content: ''
   });
 
+  // 2. Events State
+  const [events, setEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(false);
+  const [editingEventId, setEditingEventId] = useState(null);
+  const [eventForm, setEventForm] = useState({
+    title: '',
+    category: 'WORKSHOP',
+    date: '',
+    time: '2:00 PM - 4:00 PM',
+    venue: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT',
+    mode: 'In-Person',
+    speaker: '',
+    registrationLink: '',
+    description: '',
+    status: 'UPCOMING'
+  });
+
+  // 3. Certificates State
+  const [certificates, setCertificates] = useState([]);
+  const [certificatesLoading, setCertificatesLoading] = useState(false);
+  const [certSearch, setCertSearch] = useState('');
+  const [editingCertId, setEditingCertId] = useState(null);
+  const [certForm, setCertForm] = useState({
+    certificateId: '',
+    studentName: '',
+    rollNumber: '',
+    eventOrDomain: 'Full Stack Web Development Track',
+    roleOrRank: 'Certificate of Excellence',
+    track: 'Web Engineering',
+    issueDate: new Date().toISOString().split('T')[0]
+  });
+
+  // 4. Members State
+  const [members, setMembers] = useState([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [editingMemberId, setEditingMemberId] = useState(null);
+  const [memberForm, setMemberForm] = useState({
+    name: '',
+    role: '',
+    department: 'B.Tech CSE • JMIT Radaur',
+    tier: 'exec',
+    domain: 'General',
+    bio: '',
+    avatar: '/assets/avatar-placeholder.png',
+    github: '',
+    linkedin: '',
+    email: '',
+    order: 10
+  });
+
   useEffect(() => {
     const savedPass = localStorage.getItem(ADMIN_PASS_STORAGE_KEY);
     if (savedPass) {
-      // Re-verify stored secret against environment secret
       verifyAdmin(savedPass)
         .then(() => {
           setIsAuthenticated(true);
-          fetchArticles();
+          loadAllData(savedPass);
         })
         .catch(() => {
-          // In case of backend offline, check VITE_ADMIN_SECRET_KEY fallback if defined
           const viteSecret = import.meta.env.VITE_ADMIN_SECRET_KEY;
           if (viteSecret && savedPass === viteSecret) {
             setIsAuthenticated(true);
-            fetchArticles();
+            loadAllData(savedPass);
           } else {
             localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
             localStorage.removeItem(ADMIN_STORAGE_KEY);
@@ -69,6 +137,18 @@ export default function AdminDashboard() {
     }
   }, []);
 
+  const getStoredKey = () => {
+    return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || passcode || '';
+  };
+
+  const loadAllData = (key) => {
+    const adminKey = key || getStoredKey();
+    fetchArticlesList();
+    fetchEventsList();
+    fetchCertificatesList(adminKey);
+    fetchMembersList();
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setAuthError('');
@@ -77,20 +157,18 @@ export default function AdminDashboard() {
     const cleanPasscode = passcode.trim();
 
     try {
-      // 1. Verify against backend which strictly validates process.env.ADMIN_SECRET_KEY
       await verifyAdmin(cleanPasscode);
       localStorage.setItem(ADMIN_STORAGE_KEY, "granted");
       localStorage.setItem(ADMIN_PASS_STORAGE_KEY, cleanPasscode);
       setIsAuthenticated(true);
-      fetchArticles();
+      loadAllData(cleanPasscode);
     } catch (err) {
-      // Check Vite client environment variable fallback
       const viteSecret = import.meta.env.VITE_ADMIN_SECRET_KEY;
       if (viteSecret && cleanPasscode === viteSecret) {
         localStorage.setItem(ADMIN_STORAGE_KEY, "granted");
         localStorage.setItem(ADMIN_PASS_STORAGE_KEY, cleanPasscode);
         setIsAuthenticated(true);
-        fetchArticles();
+        loadAllData(cleanPasscode);
       } else {
         setAuthError(err.response?.data?.message || 'Invalid Admin Secret Key. Access denied.');
       }
@@ -106,12 +184,11 @@ export default function AdminDashboard() {
     setPasscode('');
   };
 
-  const getStoredKey = () => {
-    return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || passcode || '';
-  };
-
-  const fetchArticles = () => {
-    setLoading(true);
+  /* ==========================================================================
+     1. ARTICLES HANDLERS
+     ========================================================================== */
+  const fetchArticlesList = () => {
+    setArticlesLoading(true);
     getArticles(1, '', 50, true)
       .then(res => {
         if (res) {
@@ -119,86 +196,90 @@ export default function AdminDashboard() {
           setArticles(list);
         }
       })
-      .catch(err => {
-        console.error('Failed to load articles:', err);
-      })
-      .finally(() => setLoading(false));
+      .catch(err => console.error('Failed to load articles:', err))
+      .finally(() => setArticlesLoading(false));
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-      ...(name === 'title' && !editingId ? {
-        slug: value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-      } : {})
-    }));
-  };
-
-  const insertFormatting = (prefix, suffix = '') => {
-    const textarea = document.getElementById('article-content-area');
-    if (!textarea) return;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selected = formData.content.substring(start, end);
-    const replacement = `${prefix}${selected || 'text'}${suffix}`;
-    const newContent = formData.content.substring(0, start) + replacement + formData.content.substring(end);
-    setFormData(prev => ({ ...prev, content: newContent }));
-  };
-
-  const handleSubmit = async (e) => {
+  const handleArticleSubmit = async (e) => {
     e.preventDefault();
     setMessage({ text: '', type: '' });
 
-    if (!formData.title || !formData.content) {
-      setMessage({ text: 'Title and content are required.', type: 'error' });
+    if (!articleForm.title || !articleForm.content) {
+      setMessage({ text: 'Title and content are required for articles.', type: 'error' });
       return;
     }
 
     const adminKey = getStoredKey();
     const payload = {
-      ...formData,
-      image: formData.image || '',
-      coverImage: formData.image || '',
-      tags: [formData.category, 'CodeLABS', 'JMIT']
+      ...articleForm,
+      image: articleForm.image || '',
+      coverImage: articleForm.image || '',
+      tags: [articleForm.category, 'CodeLABS', 'JMIT']
     };
 
     try {
-      if (editingId) {
-        await updateArticle(editingId, payload, adminKey);
+      if (editingArticleId) {
+        await updateArticle(editingArticleId, payload, adminKey);
         setMessage({ text: 'Article updated successfully!', type: 'success' });
       } else {
         await createArticle(payload, adminKey);
         setMessage({ text: 'Article published successfully!', type: 'success' });
       }
-      resetForm();
-      fetchArticles();
+      resetArticleForm();
+      fetchArticlesList();
     } catch (err) {
       setMessage({ text: err.response?.data?.message || 'Failed to save article.', type: 'error' });
     }
   };
 
-  const handleEdit = (article) => {
-    setEditingId(article._id || article.customId);
-    setFormData({
-      title: article.title || '',
-      slug: article.slug || article.customId || '',
-      category: getArticleTag(article),
-      author: article.author || 'Executive Council',
-      summary: article.summary || '',
-      image: article.image || article.coverImage || '',
-      content: article.content || ''
+  const handleEditArticle = (art) => {
+    setEditingArticleId(art._id || art.customId);
+    setArticleForm({
+      title: art.title || '',
+      slug: art.slug || art.customId || '',
+      category: getArticleTag(art),
+      author: art.author || 'Executive Council',
+      summary: art.summary || '',
+      image: art.image || art.coverImage || '',
+      content: art.content || ''
     });
-    window.scrollTo({ top: 200, behavior: 'smooth' });
+    window.scrollTo({ top: 150, behavior: 'smooth' });
   };
 
-  const handleFileUpload = (e) => {
+  const handleDeleteArticle = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this article?')) return;
+    const adminKey = getStoredKey();
+    setArticles(prev => prev.filter(a => a._id !== id && a.customId !== id));
+
+    try {
+      await deleteArticle(id, adminKey);
+      setMessage({ text: 'Article deleted successfully.', type: 'success' });
+      fetchArticlesList();
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to delete article.', type: 'error' });
+      fetchArticlesList();
+    }
+  };
+
+  const resetArticleForm = () => {
+    setEditingArticleId(null);
+    setArticleForm({
+      title: '',
+      slug: '',
+      category: 'ANNOUNCEMENT',
+      author: 'Executive Council',
+      summary: '',
+      image: '',
+      content: ''
+    });
+  };
+
+  const handleBannerFileUpload = (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setMessage({ text: 'Please select a valid image file (PNG, JPG, WebP, etc.)', type: 'error' });
+      setMessage({ text: 'Please select a valid image file.', type: 'error' });
       return;
     }
 
@@ -206,7 +287,6 @@ export default function AdminDashboard() {
     reader.onload = (event) => {
       const img = new Image();
       img.onload = () => {
-        // High-quality client-side optimization to avoid huge payloads
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
@@ -226,48 +306,285 @@ export default function AdminDashboard() {
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
-        const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-
-        setFormData(prev => ({ ...prev, image: optimizedDataUrl }));
-        setMessage({ text: `Banner image "${file.name}" uploaded successfully!`, type: 'success' });
+        const optimized = canvas.toDataURL('image/jpeg', 0.88);
+        setArticleForm(prev => ({ ...prev, image: optimized }));
+        setMessage({ text: `Image "${file.name}" attached successfully!`, type: 'success' });
       };
       img.src = event.target.result;
     };
     reader.readAsDataURL(file);
   };
 
-  const removeBannerImage = () => {
-    setFormData(prev => ({ ...prev, image: '' }));
+  /* ==========================================================================
+     2. EVENTS HANDLERS
+     ========================================================================== */
+  const fetchEventsList = () => {
+    setEventsLoading(true);
+    getEvents(true)
+      .then(res => {
+        if (res && res.data) {
+          const list = Array.isArray(res.data) ? res.data : (res.data.events || []);
+          setEvents(list);
+        }
+      })
+      .catch(err => console.error('Failed to load events:', err))
+      .finally(() => setEventsLoading(false));
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this article?')) return;
-    const adminKey = getStoredKey();
-    
-    // 1. Optimistically update local state immediately so published list refreshes instantly
-    setArticles(prev => prev.filter(a => a._id !== id && a.customId !== id));
+  const handleEventSubmit = async (e) => {
+    e.preventDefault();
+    setMessage({ text: '', type: '' });
 
+    if (!eventForm.title || !eventForm.description) {
+      setMessage({ text: 'Event title and description are required.', type: 'error' });
+      return;
+    }
+
+    const adminKey = getStoredKey();
     try {
-      await deleteArticle(id, adminKey);
-      setMessage({ text: 'Article deleted and published list refreshed successfully.', type: 'success' });
-      // 2. Fetch fresh published records from database to ensure exact sync
-      fetchArticles();
+      if (editingEventId) {
+        await updateEvent(editingEventId, eventForm, adminKey);
+        setMessage({ text: 'Event updated successfully!', type: 'success' });
+      } else {
+        await createEvent(eventForm, adminKey);
+        setMessage({ text: 'Event created and scheduled successfully!', type: 'success' });
+      }
+      resetEventForm();
+      fetchEventsList();
     } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to delete article.', type: 'error' });
-      fetchArticles();
+      setMessage({ text: err.response?.data?.message || 'Failed to save event.', type: 'error' });
     }
   };
 
-  const resetForm = () => {
-    setEditingId(null);
-    setFormData({
+  const handleEditEvent = (evt) => {
+    setEditingEventId(evt._id);
+    setEventForm({
+      title: evt.title || '',
+      category: evt.category || 'WORKSHOP',
+      date: evt.date ? new Date(evt.date).toISOString().split('T')[0] : '',
+      time: evt.time || '',
+      venue: evt.venue || '',
+      mode: evt.mode || 'In-Person',
+      speaker: evt.speaker || '',
+      registrationLink: evt.registrationLink || '',
+      description: evt.description || '',
+      status: evt.status || 'UPCOMING'
+    });
+    window.scrollTo({ top: 150, behavior: 'smooth' });
+  };
+
+  const handleDeleteEvent = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this event?')) return;
+    const adminKey = getStoredKey();
+    setEvents(prev => prev.filter(e => e._id !== id));
+
+    try {
+      await deleteEvent(id, adminKey);
+      setMessage({ text: 'Event removed successfully.', type: 'success' });
+      fetchEventsList();
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to delete event.', type: 'error' });
+      fetchEventsList();
+    }
+  };
+
+  const resetEventForm = () => {
+    setEditingEventId(null);
+    setEventForm({
       title: '',
-      slug: '',
-      category: 'ANNOUNCEMENT',
-      author: 'Executive Council',
-      summary: '',
-      image: '',
-      content: ''
+      category: 'WORKSHOP',
+      date: '',
+      time: '2:00 PM - 4:00 PM',
+      venue: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT',
+      mode: 'In-Person',
+      speaker: '',
+      registrationLink: '',
+      description: '',
+      status: 'UPCOMING'
+    });
+  };
+
+  /* ==========================================================================
+     3. CERTIFICATES HANDLERS
+     ========================================================================== */
+  const fetchCertificatesList = (key) => {
+    const adminKey = key || getStoredKey();
+    if (!adminKey) return;
+
+    setCertificatesLoading(true);
+    getCertificates('', 'all', adminKey)
+      .then(res => {
+        if (res && res.data) {
+          const list = Array.isArray(res.data) ? res.data : (res.data.certificates || []);
+          setCertificates(list);
+        }
+      })
+      .catch(err => console.error('Failed to load certificates:', err))
+      .finally(() => setCertificatesLoading(false));
+  };
+
+  const generateAutoCertId = () => {
+    const year = new Date().getFullYear();
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    const newId = `CL-${year}-CERT-${rand}`;
+    setCertForm(prev => ({ ...prev, certificateId: newId }));
+  };
+
+  const handleCertSubmit = async (e) => {
+    e.preventDefault();
+    setMessage({ text: '', type: '' });
+
+    if (!certForm.certificateId || !certForm.studentName || !certForm.eventOrDomain) {
+      setMessage({ text: 'Certificate ID, Student Name, and Event are required.', type: 'error' });
+      return;
+    }
+
+    const adminKey = getStoredKey();
+    try {
+      if (editingCertId) {
+        await updateCertificate(editingCertId, certForm, adminKey);
+        setMessage({ text: 'Certificate updated successfully!', type: 'success' });
+      } else {
+        await createCertificate(certForm, adminKey);
+        setMessage({ text: `Certificate ${certForm.certificateId} issued successfully!`, type: 'success' });
+      }
+      resetCertForm();
+      fetchCertificatesList(adminKey);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to issue certificate.', type: 'error' });
+    }
+  };
+
+  const handleEditCert = (cert) => {
+    setEditingCertId(cert._id);
+    setCertForm({
+      certificateId: cert.certificateId || '',
+      studentName: cert.studentName || '',
+      rollNumber: cert.rollNumber || '',
+      eventOrDomain: cert.eventOrDomain || '',
+      roleOrRank: cert.roleOrRank || 'Certificate of Excellence',
+      track: cert.track || '',
+      issueDate: cert.issueDate ? new Date(cert.issueDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
+    });
+    window.scrollTo({ top: 150, behavior: 'smooth' });
+  };
+
+  const handleDeleteCert = async (id) => {
+    if (!window.confirm('Are you sure you want to revoke/delete this certificate?')) return;
+    const adminKey = getStoredKey();
+    setCertificates(prev => prev.filter(c => c._id !== id));
+
+    try {
+      await deleteCertificate(id, adminKey);
+      setMessage({ text: 'Certificate revoked and deleted.', type: 'success' });
+      fetchCertificatesList(adminKey);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to delete certificate.', type: 'error' });
+      fetchCertificatesList(adminKey);
+    }
+  };
+
+  const resetCertForm = () => {
+    setEditingCertId(null);
+    setCertForm({
+      certificateId: '',
+      studentName: '',
+      rollNumber: '',
+      eventOrDomain: 'Full Stack Web Development Track',
+      roleOrRank: 'Certificate of Excellence',
+      track: 'Web Engineering',
+      issueDate: new Date().toISOString().split('T')[0]
+    });
+  };
+
+  /* ==========================================================================
+     4. MEMBERS & ROSTER HANDLERS
+     ========================================================================== */
+  const fetchMembersList = () => {
+    setMembersLoading(true);
+    getMembers('all', true)
+      .then(res => {
+        if (res && res.data) {
+          const list = Array.isArray(res.data) ? res.data : (res.data.members || []);
+          setMembers(list);
+        }
+      })
+      .catch(err => console.error('Failed to load members in admin:', err))
+      .finally(() => setMembersLoading(false));
+  };
+
+  const handleMemberSubmit = async (e) => {
+    e.preventDefault();
+    setMessage({ text: '', type: '' });
+
+    if (!memberForm.name || !memberForm.role) {
+      setMessage({ text: 'Member name and role are required.', type: 'error' });
+      return;
+    }
+
+    const adminKey = getStoredKey();
+    try {
+      if (editingMemberId) {
+        await updateMember(editingMemberId, memberForm, adminKey);
+        setMessage({ text: 'Member profile updated successfully!', type: 'success' });
+      } else {
+        await createMember(memberForm, adminKey);
+        setMessage({ text: `Member "${memberForm.name}" added to roster!`, type: 'success' });
+      }
+      resetMemberForm();
+      fetchMembersList();
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to save member profile.', type: 'error' });
+    }
+  };
+
+  const handleEditMember = (mem) => {
+    setEditingMemberId(mem._id);
+    setMemberForm({
+      name: mem.name || '',
+      role: mem.role || '',
+      department: mem.department || 'B.Tech CSE • JMIT Radaur',
+      tier: mem.tier || 'exec',
+      domain: mem.domain || 'General',
+      bio: mem.bio || '',
+      avatar: mem.avatar || '/assets/avatar-placeholder.png',
+      github: mem.github || '',
+      linkedin: mem.linkedin || '',
+      email: mem.email || '',
+      order: mem.order !== undefined ? mem.order : 10
+    });
+    window.scrollTo({ top: 150, behavior: 'smooth' });
+  };
+
+  const handleDeleteMember = async (id) => {
+    if (!window.confirm('Are you sure you want to remove this member profile?')) return;
+    const adminKey = getStoredKey();
+    setMembers(prev => prev.filter(m => m._id !== id));
+
+    try {
+      await deleteMember(id, adminKey);
+      setMessage({ text: 'Member removed from roster.', type: 'success' });
+      fetchMembersList();
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to remove member.', type: 'error' });
+      fetchMembersList();
+    }
+  };
+
+  const resetMemberForm = () => {
+    setEditingMemberId(null);
+    setMemberForm({
+      name: '',
+      role: '',
+      department: 'B.Tech CSE • JMIT Radaur',
+      tier: 'exec',
+      domain: 'General',
+      bio: '',
+      avatar: '/assets/avatar-placeholder.png',
+      github: '',
+      linkedin: '',
+      email: '',
+      order: 10
     });
   };
 
@@ -286,7 +603,7 @@ export default function AdminDashboard() {
             </h1>
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '1.75rem', lineHeight: 1.55 }}>
-              Enter the <code>ADMIN_SECRET_KEY</code> environment secret to manage news dispatches and editorial releases.
+              Enter the <code>ADMIN_SECRET_KEY</code> environment secret to manage news dispatches, events calendar, member roster, and certificate verification.
             </p>
 
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -336,27 +653,27 @@ export default function AdminDashboard() {
     );
   }
 
-  // 2. Authenticated Editorial Studio
+  // 2. Authenticated Multi-Module Studio
   return (
-    <main className="section" style={{ paddingTop: '3.5rem' }}>
+    <main className="section" style={{ paddingTop: '3.5rem', paddingBottom: '4.5rem' }}>
       <div className="container">
         {/* Studio Top Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
-              VERIFIED EDITORIAL STUDIO
+              VERIFIED EXECUTIVE STUDIO
             </span>
             <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 400, color: '#faf9f5', margin: '0.25rem 0' }}>
-              Newsroom Manager
+              CodeLABS Management Suite
             </h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-              Manage official club dispatches, roadmaps, and announcements.
+              Unified governance for Articles, Events Calendar, Member Roster, and Public Credential Verification.
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: '0.65rem' }}>
-            <Link to="/news" className="btn-outline btn-sm">
-              View Public Newsroom &rarr;
+            <Link to="/verify" className="btn-outline btn-sm">
+              Verify Portal &rarr;
             </Link>
             <button type="button" onClick={handleLogout} className="btn-outline btn-sm" style={{ color: 'var(--accent-red-bright)' }}>
               Lock Studio
@@ -364,6 +681,97 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Tab Selector Navigation */}
+        <div style={{
+          display: 'flex',
+          gap: '0.5rem',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+          paddingBottom: '0.75rem',
+          marginBottom: '2rem',
+          overflowX: 'auto'
+        }}>
+          <button
+            type="button"
+            onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
+            style={{
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-pill)',
+              border: activeTab === 'news' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
+              background: activeTab === 'news' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+              color: activeTab === 'news' ? '#ffffff' : 'var(--text-secondary)',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem'
+            }}
+          >
+            News &amp; Dispatches ({articles.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
+            style={{
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-pill)',
+              border: activeTab === 'events' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
+              background: activeTab === 'events' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+              color: activeTab === 'events' ? '#ffffff' : 'var(--text-secondary)',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem'
+            }}
+          >
+            Events &amp; Sprints ({events.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
+            style={{
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-pill)',
+              border: activeTab === 'members' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
+              background: activeTab === 'members' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+              color: activeTab === 'members' ? '#ffffff' : 'var(--text-secondary)',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem'
+            }}
+          >
+            Members &amp; Roster ({members.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
+            style={{
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-pill)',
+              border: activeTab === 'certificates' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
+              background: activeTab === 'certificates' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+              color: activeTab === 'certificates' ? '#ffffff' : 'var(--text-secondary)',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem'
+            }}
+          >
+            Certificates &amp; Credentials ({certificates.length})
+          </button>
+        </div>
+
+        {/* Global Feedback Alert */}
         {message.text && (
           <div style={{
             padding: '0.85rem 1.25rem',
@@ -378,345 +786,764 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
-          {/* Article Form */}
-          <div className="claude-card" style={{ padding: '2rem' }}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
-              {editingId ? 'Edit Article' : 'Draft New Dispatch'}
-            </h2>
+        {/* ====================================================================
+            TAB 1: NEWS & DISPATCHES
+            ==================================================================== */}
+        {activeTab === 'news' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
+                {editingArticleId ? 'Edit Article' : 'Draft New Dispatch'}
+              </h2>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                  ARTICLE TITLE *
-                </label>
-                <input 
-                  type="text" 
-                  name="title" 
-                  value={formData.title} 
-                  onChange={handleInputChange} 
-                  placeholder="e.g. Fall 2026 Cohort Kickoff Announcement"
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 1rem',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: 'var(--border-subtle)',
-                    borderRadius: 'var(--radius-card-sm)',
-                    color: '#faf9f5',
-                    fontSize: '0.92rem',
-                    outline: 'none'
-                  }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <form onSubmit={handleArticleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    CATEGORY
-                  </label>
-                  <select 
-                    name="category" 
-                    value={formData.category} 
-                    onChange={handleInputChange}
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 1rem',
-                      background: '#1c1c1a',
-                      border: 'var(--border-subtle)',
-                      borderRadius: 'var(--radius-card-sm)',
-                      color: '#faf9f5',
-                      fontSize: '0.88rem',
-                      outline: 'none'
-                    }}
-                  >
-                    <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
-                    <option value="RECRUITMENT">RECRUITMENT</option>
-                    <option value="ENGINEERING">ENGINEERING</option>
-                    <option value="EVENT">EVENT</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    AUTHOR
+                    ARTICLE TITLE *
                   </label>
                   <input 
                     type="text" 
-                    name="author" 
-                    value={formData.author} 
-                    onChange={handleInputChange} 
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 1rem',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: 'var(--border-subtle)',
-                      borderRadius: 'var(--radius-card-sm)',
-                      color: '#faf9f5',
-                      fontSize: '0.88rem',
-                      outline: 'none'
-                    }}
+                    value={articleForm.title} 
+                    onChange={e => setArticleForm(p => ({
+                      ...p,
+                      title: e.target.value,
+                      ...(!editingArticleId ? { slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') } : {})
+                    }))} 
+                    placeholder="e.g. Fall 2026 Cohort Kickoff Announcement"
+                    required
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
                   />
                 </div>
-              </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                  ARTICLE BANNER IMAGE
-                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      CATEGORY
+                    </label>
+                    <select 
+                      value={articleForm.category} 
+                      onChange={e => setArticleForm(p => ({ ...p, category: e.target.value }))}
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    >
+                      <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
+                      <option value="RECRUITMENT">RECRUITMENT</option>
+                      <option value="ENGINEERING">ENGINEERING</option>
+                      <option value="EVENT">EVENT</option>
+                    </select>
+                  </div>
 
-                {formData.image ? (
-                  <div style={{
-                    position: 'relative',
-                    borderRadius: 'var(--radius-card-sm)',
-                    overflow: 'hidden',
-                    border: 'var(--border-subtle)',
-                    background: '#141413',
-                    marginBottom: '0.5rem'
-                  }}>
-                    <img 
-                      src={formData.image} 
-                      alt="Banner Preview" 
-                      style={{ width: '100%', maxHeight: '180px', objectFit: 'cover', display: 'block' }}
-                      onError={(e) => { e.target.src = '/assets/banner.png'; }}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      AUTHOR
+                    </label>
+                    <input 
+                      type="text" 
+                      value={articleForm.author} 
+                      onChange={e => setArticleForm(p => ({ ...p, author: e.target.value }))} 
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
                     />
-                    <div style={{
-                      position: 'absolute',
-                      top: '8px',
-                      right: '8px',
-                      display: 'flex',
-                      gap: '6px'
-                    }}>
-                      <label 
-                        htmlFor="banner-file-input" 
-                        className="btn-white btn-sm"
-                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.72rem', cursor: 'pointer' }}
-                      >
-                        Change Image
-                      </label>
-                      <button 
-                        type="button" 
-                        onClick={removeBannerImage}
-                        className="btn-outline btn-sm"
-                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.72rem', background: 'rgba(20,20,19,0.85)', color: 'var(--accent-red-bright)' }}
-                      >
+                  </div>
+                </div>
+
+                {/* Banner Upload */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    BANNER IMAGE
+                  </label>
+                  {articleForm.image ? (
+                    <div style={{ position: 'relative', borderRadius: 'var(--radius-card-sm)', overflow: 'hidden', border: 'var(--border-subtle)', background: '#141413' }}>
+                      <img src={articleForm.image} alt="Preview" style={{ width: '100%', maxHeight: '160px', objectFit: 'cover', display: 'block' }} onError={(e) => { e.target.src = '/assets/banner.png'; }} />
+                      <button type="button" onClick={() => setArticleForm(p => ({ ...p, image: '' }))} className="btn-outline btn-sm" style={{ position: 'absolute', top: '8px', right: '8px', color: 'var(--accent-red-bright)', background: 'rgba(20,20,19,0.85)' }}>
                         Remove
                       </button>
                     </div>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                    <label 
-                      htmlFor="banner-file-input"
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '1.25rem',
-                        background: 'rgba(255, 255, 255, 0.03)',
-                        border: '1px dashed rgba(255, 255, 255, 0.2)',
-                        borderRadius: 'var(--radius-card-sm)',
-                        cursor: 'pointer',
-                        transition: 'all 0.18s ease',
-                        textAlign: 'center'
-                      }}
-                      onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--accent-red-bright)'}
-                      onMouseOut={(e) => e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'}
-                    >
-                      <span style={{ fontSize: '1.4rem', marginBottom: '0.25rem' }}>📁</span>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#faf9f5' }}>
-                        Click to Upload Banner from Device
-                      </span>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        Supports PNG, JPG, JPEG, WebP, GIF (auto-optimized)
-                      </span>
-                    </label>
-
-                    {/* Fallback Direct URL Input */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span className="mono text-muted" style={{ fontSize: '0.7rem', flexShrink: 0 }}>OR URL:</span>
-                      <input 
-                        type="text" 
-                        name="image" 
-                        value={formData.image} 
-                        onChange={handleInputChange} 
-                        placeholder="Paste image URL (https://... or /assets/banner.png)"
-                        style={{
-                          flex: 1,
-                          padding: '0.55rem 0.85rem',
-                          background: 'rgba(255, 255, 255, 0.02)',
-                          border: 'var(--border-subtle)',
-                          borderRadius: 'var(--radius-card-sm)',
-                          color: '#faf9f5',
-                          fontSize: '0.82rem',
-                          outline: 'none'
-                        }}
-                      />
+                  ) : (
+                    <div>
+                      <label htmlFor="article-banner-input" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', border: '1px dashed rgba(255, 255, 255, 0.2)', borderRadius: 'var(--radius-card-sm)', cursor: 'pointer', textAlign: 'center' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#faf9f5' }}>Upload Banner from Device</span>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>PNG, JPG, WebP auto-optimized</span>
+                      </label>
+                      <input type="file" id="article-banner-input" accept="image/*" style={{ display: 'none' }} onChange={handleBannerFileUpload} />
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
 
-                <input 
-                  type="file" 
-                  id="banner-file-input" 
-                  accept="image/*" 
-                  style={{ display: 'none' }} 
-                  onChange={handleFileUpload}
-                />
-              </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    SUMMARY
+                  </label>
+                  <textarea 
+                    value={articleForm.summary} 
+                    onChange={e => setArticleForm(p => ({ ...p, summary: e.target.value }))} 
+                    rows="2"
+                    placeholder="Brief 1-2 sentence lead overview..."
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                  />
+                </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                  SUMMARY
-                </label>
-                <textarea 
-                  name="summary" 
-                  value={formData.summary} 
-                  onChange={handleInputChange} 
-                  rows="2"
-                  placeholder="Brief 1-2 sentence lead overview..."
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 1rem',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: 'var(--border-subtle)',
-                    borderRadius: 'var(--radius-card-sm)',
-                    color: '#faf9f5',
-                    fontSize: '0.88rem',
-                    outline: 'none'
-                  }}
-                />
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                  <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
                     CONTENT (MARKDOWN) *
                   </label>
-                  <div style={{ display: 'flex', gap: '0.35rem' }}>
-                    <button type="button" onClick={() => insertFormatting('## ')} className="dark-pill" style={{ cursor: 'pointer' }}>H2</button>
-                    <button type="button" onClick={() => insertFormatting('### ')} className="dark-pill" style={{ cursor: 'pointer' }}>H3</button>
-                    <button type="button" onClick={() => insertFormatting('**', '**')} className="dark-pill" style={{ cursor: 'pointer' }}>B</button>
-                    <button type="button" onClick={() => insertFormatting('- ')} className="dark-pill" style={{ cursor: 'pointer' }}>List</button>
-                  </div>
+                  <textarea 
+                    value={articleForm.content} 
+                    onChange={e => setArticleForm(p => ({ ...p, content: e.target.value }))} 
+                    rows="9"
+                    required
+                    placeholder="Draft your dispatch in Markdown..."
+                    style={{ width: '100%', padding: '0.85rem 1rem', background: '#121211', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', fontFamily: 'var(--font-mono)', lineHeight: 1.6, outline: 'none' }}
+                  />
                 </div>
-                <textarea 
-                  id="article-content-area"
-                  name="content" 
-                  value={formData.content} 
-                  onChange={handleInputChange} 
-                  rows="10"
-                  required
-                  placeholder="Draft your dispatch here..."
-                  style={{
-                    width: '100%',
-                    padding: '0.85rem 1rem',
-                    background: '#121211',
-                    border: 'var(--border-subtle)',
-                    borderRadius: 'var(--radius-card-sm)',
-                    color: '#faf9f5',
-                    fontSize: '0.88rem',
-                    fontFamily: 'var(--font-mono)',
-                    lineHeight: 1.6,
-                    outline: 'none'
-                  }}
-                />
-              </div>
 
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
-                  {editingId ? 'Update Article' : 'Publish Dispatch'} &rarr;
-                </button>
-                {editingId && (
-                  <button type="button" onClick={resetForm} className="btn-outline">
-                    Cancel
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
+                    {editingArticleId ? 'Update Article' : 'Publish Dispatch'} &rarr;
                   </button>
-                )}
-              </div>
-            </form>
-          </div>
-
-          {/* Published Articles List */}
-          <div className="claude-card" style={{ padding: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
-                Published ({articles.length})
-              </h2>
-              <button type="button" onClick={fetchArticles} className="dark-pill" style={{ cursor: 'pointer' }}>
-                Refresh
-              </button>
+                  {editingArticleId && (
+                    <button type="button" onClick={resetArticleForm} className="btn-outline">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
             </div>
 
-            {loading ? (
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>
-                Loading records...
+            {/* Published Articles */}
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
+                  Published Dispatches ({articles.length})
+                </h2>
+                <button type="button" onClick={fetchArticlesList} className="dark-pill" style={{ cursor: 'pointer' }}>
+                  Refresh
+                </button>
               </div>
-            ) : articles.length === 0 ? (
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>
-                No published articles yet.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
-                {articles.map(art => (
-                  <div 
-                    key={art._id || art.customId} 
-                    style={{
-                      padding: '1rem',
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: 'var(--border-subtle)',
-                      borderRadius: 'var(--radius-card-sm)',
-                      display: 'flex',
-                      gap: '0.85rem',
-                      alignItems: 'flex-start'
-                    }}
-                  >
-                    {(art.image || art.coverImage) && (
-                      <div style={{ width: '60px', height: '48px', borderRadius: '6px', overflow: 'hidden', flexShrink: 0, background: '#141413', border: '1px solid rgba(255,255,255,0.08)' }}>
-                        <img 
-                          src={art.image || art.coverImage} 
-                          alt={art.title} 
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          onError={(e) => { e.target.src = '/assets/banner.png'; }}
-                        />
-                      </div>
-                    )}
 
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3 }}>
-                          {art.title}
-                        </h4>
-                        <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
-                          {getArticleTag(art)}
-                        </span>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.15rem' }}>
-                        <button 
-                          type="button" 
-                          onClick={() => handleEdit(art)} 
-                          className="btn-outline btn-sm"
-                          style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem' }}
-                        >
-                          Edit
-                        </button>
-                        <button 
-                          type="button" 
-                          onClick={() => handleDelete(art._id || art.customId)} 
-                          className="btn-outline btn-sm"
-                          style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', color: 'var(--accent-red-bright)' }}
-                        >
-                          Delete
-                        </button>
+              {articlesLoading ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading...</div>
+              ) : articles.length === 0 ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>No published articles yet.</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
+                  {articles.map(art => (
+                    <div key={art._id || art.customId} style={{ padding: '1rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3 }}>
+                            {art.title}
+                          </h4>
+                          <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
+                            {getArticleTag(art)}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.2rem' }}>
+                          <button type="button" onClick={() => handleEditArticle(art)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem' }}>Edit</button>
+                          <button type="button" onClick={() => handleDeleteArticle(art._id || art.customId)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', color: 'var(--accent-red-bright)' }}>Delete</button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* ====================================================================
+            TAB 2: EVENTS & SPRINTS
+            ==================================================================== */}
+        {activeTab === 'events' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
+                {editingEventId ? 'Edit Event' : 'Schedule New Event / Sprint'}
+              </h2>
+
+              <form onSubmit={handleEventSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    EVENT TITLE *
+                  </label>
+                  <input 
+                    type="text" 
+                    value={eventForm.title} 
+                    onChange={e => setEventForm(p => ({ ...p, title: e.target.value }))} 
+                    placeholder="e.g. CodeWars: Engineering Day Coding Competition"
+                    required
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      CATEGORY
+                    </label>
+                    <select 
+                      value={eventForm.category} 
+                      onChange={e => setEventForm(p => ({ ...p, category: e.target.value }))}
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    >
+                      <option value="WORKSHOP">WORKSHOP</option>
+                      <option value="HACKATHON">HACKATHON</option>
+                      <option value="COMPETITION">COMPETITION</option>
+                      <option value="TECH TALK">TECH TALK</option>
+                      <option value="BOOTCAMP">BOOTCAMP</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      STATUS
+                    </label>
+                    <select 
+                      value={eventForm.status} 
+                      onChange={e => setEventForm(p => ({ ...p, status: e.target.value }))}
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    >
+                      <option value="UPCOMING">UPCOMING</option>
+                      <option value="REGISTRATION OPEN">REGISTRATION OPEN</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                      <option value="POSTPONED">POSTPONED</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      EVENT DATE
+                    </label>
+                    <input 
+                      type="date" 
+                      value={eventForm.date} 
+                      onChange={e => setEventForm(p => ({ ...p, date: e.target.value }))} 
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      TIME / DURATION
+                    </label>
+                    <input 
+                      type="text" 
+                      value={eventForm.time} 
+                      onChange={e => setEventForm(p => ({ ...p, time: e.target.value }))} 
+                      placeholder="e.g. 2:00 PM - 4:00 PM"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      VENUE / LOCATION
+                    </label>
+                    <input 
+                      type="text" 
+                      value={eventForm.venue} 
+                      onChange={e => setEventForm(p => ({ ...p, venue: e.target.value }))} 
+                      placeholder="317, Top Floor, CSE Deptt., JMIT"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      SPEAKER / HOST
+                    </label>
+                    <input 
+                      type="text" 
+                      value={eventForm.speaker} 
+                      onChange={e => setEventForm(p => ({ ...p, speaker: e.target.value }))} 
+                      placeholder="e.g. CodeLABS Leads / Guest Mentor"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    REGISTRATION LINK (OPTIONAL)
+                  </label>
+                  <input 
+                    type="url" 
+                    value={eventForm.registrationLink} 
+                    onChange={e => setEventForm(p => ({ ...p, registrationLink: e.target.value }))} 
+                    placeholder="https://forms.gle/..."
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    EVENT DESCRIPTION *
+                  </label>
+                  <textarea 
+                    value={eventForm.description} 
+                    onChange={e => setEventForm(p => ({ ...p, description: e.target.value }))} 
+                    rows="4"
+                    required
+                    placeholder="Detailed agenda, requirements, and key takeaways..."
+                    style={{ width: '100%', padding: '0.85rem 1rem', background: '#121211', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', lineHeight: 1.5, outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
+                    {editingEventId ? 'Update Event' : 'Publish & Schedule Event'} &rarr;
+                  </button>
+                  {editingEventId && (
+                    <button type="button" onClick={resetEventForm} className="btn-outline">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* Scheduled Events List */}
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
+                  Scheduled Events ({events.length})
+                </h2>
+                <button type="button" onClick={fetchEventsList} className="dark-pill" style={{ cursor: 'pointer' }}>
+                  Refresh
+                </button>
+              </div>
+
+              {eventsLoading ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading...</div>
+              ) : events.length === 0 ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>
+                  No published events. Public events page will display "Events Calendar Under Planning".
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
+                  {events.map(evt => (
+                    <div key={evt._id} style={{ padding: '1rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 400, color: '#faf9f5' }}>
+                          {evt.title}
+                        </h4>
+                        <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
+                          {evt.category}
+                        </span>
+                      </div>
+                      <div className="mono text-muted" style={{ fontSize: '0.75rem' }}>
+                        {evt.date ? new Date(evt.date).toLocaleDateString() : 'Date TBA'} &bull; {evt.venue || 'CSE Deptt.'}
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.35rem' }}>
+                        <button type="button" onClick={() => handleEditEvent(evt)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem' }}>Edit</button>
+                        <button type="button" onClick={() => handleDeleteEvent(evt._id)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', color: 'var(--accent-red-bright)' }}>Delete</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ====================================================================
+            TAB 3: MEMBERS & ROSTER
+            ==================================================================== */}
+        {activeTab === 'members' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
+                {editingMemberId ? 'Edit Member Profile' : 'Add New Member to Roster'}
+              </h2>
+
+              <form onSubmit={handleMemberSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      FULL NAME *
+                    </label>
+                    <input 
+                      type="text" 
+                      value={memberForm.name} 
+                      onChange={e => setMemberForm(p => ({ ...p, name: e.target.value }))} 
+                      placeholder="e.g. Sourav Dhiman"
+                      required
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      TIER / CATEGORY
+                    </label>
+                    <select 
+                      value={memberForm.tier} 
+                      onChange={e => setMemberForm(p => ({ ...p, tier: e.target.value }))}
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    >
+                      <option value="mentor">Faculty Advisor / Mentor</option>
+                      <option value="exec">Executive Council</option>
+                      <option value="lead">Domain Lead</option>
+                      <option value="member">Core Member</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    ROLE / TITLE *
+                  </label>
+                  <input 
+                    type="text" 
+                    value={memberForm.role} 
+                    onChange={e => setMemberForm(p => ({ ...p, role: e.target.value }))} 
+                    placeholder="e.g. President, Co-Founder & Head of Domain: Full Stack"
+                    required
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      DEPARTMENT / YEAR
+                    </label>
+                    <input 
+                      type="text" 
+                      value={memberForm.department} 
+                      onChange={e => setMemberForm(p => ({ ...p, department: e.target.value }))} 
+                      placeholder="e.g. B.Tech CSE • 3rd Year"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      DISPLAY ORDER
+                    </label>
+                    <input 
+                      type="number" 
+                      value={memberForm.order} 
+                      onChange={e => setMemberForm(p => ({ ...p, order: Number(e.target.value) }))} 
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    BIO / DIRECTIVE
+                  </label>
+                  <textarea 
+                    value={memberForm.bio} 
+                    onChange={e => setMemberForm(p => ({ ...p, bio: e.target.value }))} 
+                    rows="3"
+                    placeholder="Brief description of responsibilities and technical focus..."
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      AVATAR IMAGE URL
+                    </label>
+                    <input 
+                      type="text" 
+                      value={memberForm.avatar} 
+                      onChange={e => setMemberForm(p => ({ ...p, avatar: e.target.value }))} 
+                      placeholder="/assets/sourav-dhiman.png"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      GITHUB PROFILE URL
+                    </label>
+                    <input 
+                      type="text" 
+                      value={memberForm.github} 
+                      onChange={e => setMemberForm(p => ({ ...p, github: e.target.value }))} 
+                      placeholder="https://github.com/..."
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    LINKEDIN PROFILE URL
+                  </label>
+                  <input 
+                    type="text" 
+                    value={memberForm.linkedin} 
+                    onChange={e => setMemberForm(p => ({ ...p, linkedin: e.target.value }))} 
+                    placeholder="https://www.linkedin.com/in/..."
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
+                    {editingMemberId ? 'Update Member' : 'Add to Member Roster'} &rarr;
+                  </button>
+                  {editingMemberId && (
+                    <button type="button" onClick={resetMemberForm} className="btn-outline">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* Members Roster List */}
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
+                  Current Roster ({members.length})
+                </h2>
+                <button type="button" onClick={fetchMembersList} className="dark-pill" style={{ cursor: 'pointer' }}>
+                  Refresh
+                </button>
+              </div>
+
+              {membersLoading ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading roster...</div>
+              ) : members.length === 0 ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>No members registered yet.</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
+                  {members.map(mem => (
+                    <div key={mem._id} style={{ padding: '0.9rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
+                      <div style={{ width: '42px', height: '42px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1c1c1a', border: '1px solid rgba(255,255,255,0.1)' }}>
+                        <img 
+                          src={mem.avatar || "/assets/avatar-placeholder.png"} 
+                          alt={mem.name} 
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(mem.name) + "&background=1e1e1c&color=faf9f5"; }}
+                        />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <h4 style={{ color: '#faf9f5', fontSize: '0.95rem', fontWeight: 600 }}>{mem.name}</h4>
+                          <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
+                            {mem.tier?.toUpperCase()}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                          {mem.role}
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem' }}>
+                          <button type="button" onClick={() => handleEditMember(mem)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>Edit</button>
+                          <button type="button" onClick={() => handleDeleteMember(mem._id)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem', color: 'var(--accent-red-bright)' }}>Remove</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ====================================================================
+            TAB 4: CERTIFICATES & CREDENTIALS
+            ==================================================================== */}
+        {activeTab === 'certificates' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
+                {editingCertId ? 'Edit Certificate Record' : 'Issue Verified Certificate'}
+              </h2>
+
+              <form onSubmit={handleCertSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                    <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
+                      CERTIFICATE ID *
+                    </label>
+                    <button type="button" onClick={generateAutoCertId} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                      Auto-Generate ID
+                    </button>
+                  </div>
+                  <input 
+                    type="text" 
+                    value={certForm.certificateId} 
+                    onChange={e => setCertForm(p => ({ ...p, certificateId: e.target.value }))} 
+                    placeholder="e.g. CL-2026-FSD-042"
+                    required
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontFamily: 'var(--font-mono)', fontSize: '0.9rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      STUDENT NAME *
+                    </label>
+                    <input 
+                      type="text" 
+                      value={certForm.studentName} 
+                      onChange={e => setCertForm(p => ({ ...p, studentName: e.target.value }))} 
+                      placeholder="e.g. John Doe"
+                      required
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      ROLL NUMBER / ID
+                    </label>
+                    <input 
+                      type="text" 
+                      value={certForm.rollNumber} 
+                      onChange={e => setCertForm(p => ({ ...p, rollNumber: e.target.value }))} 
+                      placeholder="e.g. 1221045"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    EVENT OR DOMAIN *
+                  </label>
+                  <input 
+                    type="text" 
+                    value={certForm.eventOrDomain} 
+                    onChange={e => setCertForm(p => ({ ...p, eventOrDomain: e.target.value }))} 
+                    placeholder="e.g. CodeWars 2026 / Full Stack Web Track"
+                    required
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      RECOGNITION / ROLE
+                    </label>
+                    <input 
+                      type="text" 
+                      value={certForm.roleOrRank} 
+                      onChange={e => setCertForm(p => ({ ...p, roleOrRank: e.target.value }))} 
+                      placeholder="e.g. Winner / 1st Runner Up / Participant"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                      SPECIALIZATION / TRACK
+                    </label>
+                    <input 
+                      type="text" 
+                      value={certForm.track} 
+                      onChange={e => setCertForm(p => ({ ...p, track: e.target.value }))} 
+                      placeholder="e.g. Web Engineering / AI-ML"
+                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                    ISSUE DATE
+                  </label>
+                  <input 
+                    type="date" 
+                    value={certForm.issueDate} 
+                    onChange={e => setCertForm(p => ({ ...p, issueDate: e.target.value }))} 
+                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
+                    {editingCertId ? 'Update Record' : 'Issue Verified Credential'} &rarr;
+                  </button>
+                  {editingCertId && (
+                    <button type="button" onClick={resetCertForm} className="btn-outline">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* Issued Certificates List */}
+            <div className="claude-card" style={{ padding: '2rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
+                  Issued Records ({certificates.length})
+                </h2>
+                <button type="button" onClick={() => fetchCertificatesList()} className="dark-pill" style={{ cursor: 'pointer' }}>
+                  Refresh
+                </button>
+              </div>
+
+              {/* Search Filter */}
+              <input 
+                type="text" 
+                placeholder="Filter by name or certificate ID..." 
+                value={certSearch}
+                onChange={e => setCertSearch(e.target.value)}
+                style={{ width: '100%', padding: '0.6rem 0.85rem', marginBottom: '1rem', background: 'rgba(255, 255, 255, 0.03)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-pill)', color: '#ffffff', fontSize: '0.82rem', outline: 'none' }}
+              />
+
+              {certificatesLoading ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading records...</div>
+              ) : certificates.length === 0 ? (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>No certificates issued yet.</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '520px', overflowY: 'auto' }}>
+                  {certificates
+                    .filter(c => {
+                      const q = certSearch.toLowerCase();
+                      return !q || c.studentName?.toLowerCase().includes(q) || c.certificateId?.toLowerCase().includes(q);
+                    })
+                    .map(cert => (
+                      <div key={cert._id} style={{ padding: '0.9rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                          <div>
+                            <div style={{ color: '#faf9f5', fontWeight: 600, fontSize: '0.95rem' }}>
+                              {cert.studentName}
+                            </div>
+                            <div className="mono text-muted" style={{ fontSize: '0.72rem' }}>
+                              ID: {cert.certificateId} {cert.rollNumber ? `• Roll: ${cert.rollNumber}` : ''}
+                            </div>
+                          </div>
+                          <span className="mono" style={{ fontSize: '0.68rem', color: '#4ade80', background: 'rgba(34, 197, 94, 0.12)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
+                            VERIFIED
+                          </span>
+                        </div>
+
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                          {cert.eventOrDomain} &bull; <span style={{ color: 'var(--accent-red-bright)' }}>{cert.roleOrRank}</span>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.35rem' }}>
+                          <Link to={`/verify/${cert.certificateId}`} target="_blank" className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>
+                            View Badge &rarr;
+                          </Link>
+                          <button type="button" onClick={() => handleEditCert(cert)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>
+                            Edit
+                          </button>
+                          <button type="button" onClick={() => handleDeleteCert(cert._id)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem', color: 'var(--accent-red-bright)' }}>
+                            Revoke
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );

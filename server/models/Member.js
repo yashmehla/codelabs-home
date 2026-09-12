@@ -8,32 +8,49 @@ const memberSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    required: true
+    required: true,
+    trim: true
   },
-  badge: {
+  department: {
     type: String,
-    required: true
+    default: 'B.Tech CSE • JMIT Radaur'
+  },
+  tier: {
+    type: String,
+    enum: ['mentor', 'exec', 'lead', 'member'],
+    default: 'exec'
   },
   domain: {
     type: String,
-    enum: ['mentors', 'convenors', 'dev', 'ai', 'dsa', 'members'],
-    required: true
-  },
-  avatar: {
-    type: String,
-    default: '/assets/avatars/avatar-placeholder.png'
+    default: 'General'
   },
   bio: {
     type: String,
     default: ''
   },
-  socials: {
-    github: { type: String, default: 'https://github.com/codelabs-club' },
-    linkedin: { type: String, default: 'https://linkedin.com' }
+  avatar: {
+    type: String,
+    default: '/assets/avatar-placeholder.png'
+  },
+  github: {
+    type: String,
+    default: ''
+  },
+  linkedin: {
+    type: String,
+    default: ''
+  },
+  email: {
+    type: String,
+    default: ''
   },
   order: {
     type: Number,
     default: 0
+  },
+  isActive: {
+    type: Boolean,
+    default: true
   }
 }, {
   timestamps: true

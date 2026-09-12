@@ -1,18 +1,162 @@
 const express = require('express');
 const router = express.Router();
 const Member = require('../models/Member');
+const authenticateAdmin = require('../middleware/auth');
 
-// GET /api/members - Get all team members grouped or sorted
+const INITIAL_MEMBERS = [
+  {
+    name: "Er. Kamal Gupta",
+    role: "Club Faculty Mentor",
+    department: "Department of Computer Science & Engineering",
+    tier: "mentor",
+    domain: "Faculty Mentorship",
+    bio: "Guiding the institutional vision, faculty mentorship, and academic excellence for CodeLABS at JMIT Radaur.",
+    linkedin: "https://www.linkedin.com/in/kamalgupta123/",
+    avatar: "/assets/kamal-gupta.png",
+    order: 1
+  },
+  {
+    name: "Sourav Dhiman",
+    role: "President, Co-Founder & Head of Domain: Full Stack",
+    department: "B.Tech CSE • 3rd Year",
+    tier: "exec",
+    domain: "Full Stack Development",
+    bio: "Architecting fullstack enterprise systems and distributed engineering curricula. Leading the Fullstack Development track.",
+    github: "https://github.com/xevesklabs",
+    avatar: "/assets/sourav-dhiman.png",
+    order: 2
+  },
+  {
+    name: "Yash Mehla",
+    role: "Vice-President, Co-Founder & Head of Domain: AI/ML",
+    department: "B.Tech CSE • 2nd Year",
+    tier: "exec",
+    domain: "AI & Machine Learning",
+    bio: "Leading machine learning research, neural architectures, and edge computer vision pipelines for student cohorts.",
+    github: "https://github.com/yashmehla",
+    linkedin: "https://www.linkedin.com/in/mehla/",
+    avatar: "/assets/yash-mehla.png",
+    order: 3
+  },
+  {
+    name: "Arush Panjeta",
+    role: "Secretary",
+    department: "B.Tech CSE • 2nd Year",
+    tier: "exec",
+    domain: "Executive Operations",
+    bio: "Coordinating club administration, cohort operations, speaker sessions, and inter-domain communications.",
+    linkedin: "https://www.linkedin.com/in/arush-panjeta-6494bb379/",
+    avatar: "/assets/arush-panjeta.png",
+    order: 4
+  },
+  {
+    name: "Vriddhi Sharma",
+    role: "Spokesperson",
+    department: "B.Tech CSE • 3rd Year",
+    tier: "exec",
+    domain: "Public Relations",
+    bio: "Official spokesperson for CodeLABS. Leading public communications, media relations, and student outreach at JMIT Radaur.",
+    linkedin: "https://www.linkedin.com/in/vriddhi-sharma-2917a12b9/",
+    avatar: "/assets/vriddhi-sharma.png",
+    order: 5
+  },
+  {
+    name: "Udayveer Hora",
+    role: "Head of Domain: Technical DSA & CP",
+    department: "B.Tech CSE • 2nd Year",
+    tier: "lead",
+    domain: "Data Structures & Algorithms",
+    bio: "Directing competitive programming sprints, algorithmic workshops, and weekly timed contests on LeetCode and Codeforces.",
+    github: "https://github.com/udayveerhora",
+    linkedin: "https://www.linkedin.com/in/udayveer-hora-06a210358/",
+    avatar: "/assets/udayveer-hora.png",
+    order: 6
+  }
+];
+
+// Helper to seed members idempotently without duplication
+async function ensureMembersSeeded() {
+  try {
+    for (const mem of INITIAL_MEMBERS) {
+      await Member.findOneAndUpdate(
+        { name: mem.name },
+        { $setOnInsert: mem },
+        { upsert: true, new: true }
+      );
+    }
+  } catch (err) {
+    console.warn('Member seeding notice:', err.message);
+  }
+}
+
+// GET /api/members - List all members
 router.get('/', async (req, res) => {
   try {
-    const domain = req.query.domain;
-    let query = {};
-    if (domain && domain !== 'all') {
-      query.domain = domain;
+    await ensureMembersSeeded();
+    const members = await Member.find({ isActive: { $ne: false } }).sort({ order: 1, createdAt: 1 });
+    res.json({ success: true, count: members.length, data: members });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/members - Create new member (Admin Protected)
+router.post('/', authenticateAdmin, async (req, res) => {
+  try {
+    const { name, role, department, tier, domain, bio, avatar, github, linkedin, email, order } = req.body;
+
+    if (!name || !role) {
+      return res.status(400).json({ success: false, message: 'Name and role are required.' });
     }
 
-    const members = await Member.find(query).sort({ order: 1, createdAt: 1 });
-    res.json({ success: true, data: members });
+    const member = await Member.create({
+      name: name.trim(),
+      role: role.trim(),
+      department: department || 'B.Tech CSE • JMIT Radaur',
+      tier: tier || 'exec',
+      domain: domain || 'General',
+      bio: bio || '',
+      avatar: avatar || '/assets/avatar-placeholder.png',
+      github: github || '',
+      linkedin: linkedin || '',
+      email: email || '',
+      order: Number(order) || 10,
+      isActive: true
+    });
+
+    res.status(201).json({ success: true, message: 'Member profile added.', data: member });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PUT /api/members/:id - Update member (Admin Protected)
+router.put('/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const updated = await Member.findByIdAndUpdate(
+      req.params.id,
+      { $set: req.body },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Member not found.' });
+    }
+
+    res.json({ success: true, message: 'Member profile updated.', data: updated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// DELETE /api/members/:id - Delete member (Admin Protected)
+router.delete('/:id', authenticateAdmin, async (req, res) => {
+  try {
+    const deleted = await Member.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Member not found.' });
+    }
+    res.json({ success: true, message: 'Member removed from roster.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

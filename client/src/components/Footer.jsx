@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 
-const GITHUB_ORG = "https://github.com/codelabs-club";
+const GITHUB_ORG = "https://github.com/thecodelabsorg";
 
 export default function Footer() {
   const applyUrl = getApplyUrl();
@@ -11,7 +11,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-main-grid">
           <div>
-            <div className="brand-link" style={{ marginBottom: '1.25rem' }}>
+            <div className="brand-link" style={{ marginBottom: '1rem' }}>
               <img 
                 src="/assets/logo.png" 
                 alt="CodeLABS Logo" 
@@ -22,10 +22,10 @@ export default function Footer() {
                 <span className="brand-labs">LABS</span>
               </span>
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.65, maxWidth: '360px', marginBottom: '0.65rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.6, maxWidth: '340px', marginBottom: '0.5rem' }}>
               Official Technical &amp; Computing Club of <strong>Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT)</strong>, Radaur, Haryana.
             </p>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
               Contact us at <a href="mailto:codelabs@jmit.ac.in" style={{ color: 'var(--accent-red-bright)', textDecoration: 'none' }}>codelabs@jmit.ac.in</a>
             </p>
           </div>
@@ -38,6 +38,7 @@ export default function Footer() {
               <li><NavLink to="/members">Members &amp; Leads</NavLink></li>
               <li><NavLink to="/events">Events Pipeline</NavLink></li>
               <li><NavLink to="/news">Official Newsroom</NavLink></li>
+              <li><NavLink to="/verify">Verify Credentials</NavLink></li>
               <li><a href={applyUrl} target="_blank" rel="noopener noreferrer">Candidate Intake</a></li>
             </ul>
           </div>
@@ -52,18 +53,23 @@ export default function Footer() {
           </div>
 
           <div>
-            <div className="footer-head">Community &amp; Campus</div>
+            <div className="footer-head">Community &amp; Governance</div>
             <ul className="footer-nav-list">
               <li><a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">GitHub Organization</a></li>
               <li><a href="https://www.linkedin.com/company/thecodelabsorg/" target="_blank" rel="noopener noreferrer">LinkedIn Page</a></li>
-              <li><a href="https://jmit.ac.in" target="_blank" rel="noopener noreferrer">JMIT Official Website</a></li>
+              <li><a href="https://jmit.ac.in/" target="_blank" rel="noopener noreferrer">JMIT Official Page</a></li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom-line">
           <div>&copy; 2026 CodeLABS JMIT Radaur. All rights reserved.</div>
-          <div>Student Computing &amp; Engineering Community • JMIT Radaur</div>
+          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
+            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
+              Press <kbd style={{ padding: '2px 5px', background: 'rgba(255,255,255,0.06)', borderRadius: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>Ctrl+K</kbd> / <kbd style={{ padding: '2px 5px', background: 'rgba(255,255,255,0.06)', borderRadius: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>⌘K</kbd> for quick jump
+            </span>
+            <span>Student Computing &amp; Engineering Community • JMIT Radaur</span>
+          </div>
         </div>
       </div>
     </footer>

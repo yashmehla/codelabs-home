@@ -76,8 +76,11 @@ export default function Members() {
     let isMounted = true;
     getMembers()
       .then(res => {
-        if (isMounted && res.data && res.data.length > 0) {
-          setMembers(res.data);
+        if (isMounted && res) {
+          const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : (res.data?.members || []));
+          if (list && list.length > 0) {
+            setMembers(list);
+          }
         }
       })
       .catch(err => {
