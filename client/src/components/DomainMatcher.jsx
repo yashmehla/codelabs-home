@@ -54,7 +54,7 @@ const DOMAIN_PROFILES = {
     id: 'ai',
     title: "Artificial Intelligence & Machine Learning",
     trackNumber: "01",
-    badge: "RECOMMENDED SPECIALIZATION • AI & ML",
+    badge: "RECOMMENDED TRACK • AI & ML",
     anchor: "#domain-ai",
     summary: "Your engineering inclination leans strongly toward machine intelligence, tensor operations, computer vision, and modern NLP. In this track, you will master neural network architectures, real-time edge vision pipelines, and production MLOps deployment.",
     coreTech: ["Python", "PyTorch", "TensorFlow", "OpenCV", "Hugging Face", "Vector DBs & RAG"]
@@ -63,7 +63,7 @@ const DOMAIN_PROFILES = {
     id: 'dev',
     title: "Fullstack Development (MERN & Java 21)",
     trackNumber: "02",
-    badge: "RECOMMENDED SPECIALIZATION • FULLSTACK DEV",
+    badge: "RECOMMENDED TRACK • FULLSTACK DEV",
     anchor: "#domain-dev",
     summary: "Your interests align with building robust production software, scalable backend architectures, distributed data layers, and clean UI engineering. In this track, you will architect fullstack web platforms from ground zero.",
     coreTech: ["React 19", "Node.js", "Express", "MongoDB", "Java 21", "REST APIs", "Docker"]
@@ -72,7 +72,7 @@ const DOMAIN_PROFILES = {
     id: 'dsa',
     title: "Technical DSA (C++20 & Java)",
     trackNumber: "03",
-    badge: "RECOMMENDED SPECIALIZATION • TECHNICAL DSA",
+    badge: "RECOMMENDED TRACK • TECHNICAL DSA",
     anchor: "#domain-dsa",
     summary: "Your engineering mindset excels at rigorous analytical problem solving, discrete math, and algorithmic efficiency. In this track, you will systematically master canonical patterns and prepare for competitive rounds and top-tier technical interviews.",
     coreTech: ["C++20 STL", "Java Collections", "Binary Trees & BSTs", "Graphs & Shortest Paths", "Dynamic Programming", "300+ LeetCode Sprint"]
@@ -133,158 +133,137 @@ export default function DomainMatcher() {
     }
   };
 
+  const progressPercent = Math.round(((currentStep) / QUESTIONS.length) * 100);
+
   return (
-    <section className="section" style={{ padding: '2.5rem 0', borderTop: 'var(--border-subtle)', borderBottom: 'var(--border-subtle)', background: 'rgba(255, 255, 255, 0.015)' }}>
-      <div className="container" style={{ maxWidth: '820px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <span className="section-eyebrow">DIAGNOSTIC ADVISOR</span>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.85rem, 4vw, 2.5rem)', color: '#faf9f5', margin: '0.25rem 0 0.5rem' }}>
+    <section className="quiz-section">
+      <div className="quiz-container">
+        <div className="quiz-header">
+          <span className="section-eyebrow" style={{ fontSize: '0.68rem', marginBottom: '0.2rem' }}>
+            DIAGNOSTIC ADVISOR
+          </span>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.3rem, 3.2vw, 1.75rem)', color: '#faf9f5', margin: '0.15rem 0 0.35rem', lineHeight: 1.25 }}>
             Which engineering track suits you best?
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '580px', margin: '0 auto' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem', maxWidth: '520px', margin: '0 auto', lineHeight: 1.4 }}>
             Take our 5-question diagnostic assessment to discover your optimal engineering specialization at CodeLABS.
           </p>
         </div>
 
         {!result ? (
-          <div className="claude-card" style={{ padding: '2.5rem 2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
+          <div className="quiz-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
                 QUESTION {currentStep + 1} OF {QUESTIONS.length}
               </span>
-              <span className="mono text-muted" style={{ fontSize: '0.75rem' }}>
-                Progress: {Math.round(((currentStep) / QUESTIONS.length) * 100)}%
+              <span className="mono text-muted" style={{ fontSize: '0.72rem' }}>
+                {progressPercent}% Complete
               </span>
             </div>
 
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, lineHeight: 1.4, marginBottom: '1.75rem' }}>
+            <div className="quiz-progress-track">
+              <div 
+                className="quiz-progress-fill" 
+                style={{ width: `${Math.max(8, progressPercent)}%` }}
+              />
+            </div>
+
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.05rem, 2.4vw, 1.22rem)', color: '#faf9f5', fontWeight: 500, lineHeight: 1.35, marginBottom: '0.95rem' }}>
               {QUESTIONS[currentStep].question}
             </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {QUESTIONS[currentStep].options.map((opt, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleSelectOption(opt.domain)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '1.1rem 1.35rem',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: 'var(--border-subtle)',
-                    borderRadius: 'var(--radius-card-sm)',
-                    color: '#faf9f5',
-                    fontSize: '0.92rem',
-                    lineHeight: 1.5,
-                    cursor: 'pointer',
-                    transition: 'all 0.16s ease',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '1rem'
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.background = 'rgba(188, 54, 62, 0.12)';
-                    e.currentTarget.style.borderColor = 'rgba(188, 54, 62, 0.4)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-                  }}
+                  className="quiz-opt-btn"
                 >
-                  <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 600 }}>
+                  <span className="quiz-opt-num">
                     0{idx + 1}
                   </span>
-                  <span>{opt.text}</span>
+                  <span style={{ flex: 1 }}>{opt.text}</span>
                 </button>
               ))}
             </div>
           </div>
         ) : (
-          <div className="claude-card" style={{ padding: '2.5rem 2rem', background: 'linear-gradient(180deg, #1c1c1a 0%, #151514 100%)', border: '1px solid rgba(188, 54, 62, 0.35)' }}>
-            <div style={{ marginBottom: '1rem' }}>
-              <span className="dark-pill" style={{ color: 'var(--accent-red-bright)', borderColor: 'rgba(188, 54, 62, 0.4)' }}>
+          <div className="quiz-card-result">
+            <div style={{ marginBottom: '0.65rem' }}>
+              <span className="quiz-badge">
                 {result.badge}
               </span>
             </div>
 
-            <span className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+            <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
               {result.trackNumber} / TRACK
             </span>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', color: '#faf9f5', fontWeight: 500, margin: '0.2rem 0 0.85rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.25rem, 3.2vw, 1.6rem)', color: '#faf9f5', fontWeight: 500, margin: '0.15rem 0 0.5rem' }}>
               {result.title}
             </h3>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.65, marginBottom: '1.5rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
               {result.summary}
             </p>
 
             {/* Diagnostic Match Breakdown Grid */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '0.85rem',
-              background: 'rgba(0, 0, 0, 0.25)',
-              padding: '1.25rem',
-              borderRadius: 'var(--radius-card-sm)',
-              border: 'var(--border-subtle)',
-              marginBottom: '1.75rem'
-            }}>
-              <div>
-                <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block' }}>TRACK 01: AI &amp; ML</span>
-                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '1.1rem', marginTop: '0.15rem' }}>
+            <div className="quiz-scores-grid">
+              <div className="quiz-score-item">
+                <span className="mono text-muted" style={{ fontSize: '0.65rem', display: 'block' }}>TRACK 01: AI &amp; ML</span>
+                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.ai}% Match
                 </div>
               </div>
 
-              <div>
-                <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block' }}>TRACK 02: FULLSTACK DEV</span>
-                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '1.1rem', marginTop: '0.15rem' }}>
+              <div className="quiz-score-item">
+                <span className="mono text-muted" style={{ fontSize: '0.65rem', display: 'block' }}>TRACK 02: FULLSTACK</span>
+                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.dev}% Match
                 </div>
               </div>
 
-              <div>
-                <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block' }}>TRACK 03: TECHNICAL DSA</span>
-                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '1.1rem', marginTop: '0.15rem' }}>
+              <div className="quiz-score-item">
+                <span className="mono text-muted" style={{ fontSize: '0.65rem', display: 'block' }}>TRACK 03: TECHNICAL DSA</span>
+                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.dsa}% Match
                 </div>
               </div>
             </div>
 
-            <div style={{ marginBottom: '2rem' }}>
-              <span className="mono text-muted" style={{ fontSize: '0.75rem', display: 'block', marginBottom: '0.5rem' }}>
+            <div style={{ marginBottom: '0.85rem' }}>
+              <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: '0.35rem' }}>
                 PRIMARY TECHNOLOGIES COVERED:
               </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                 {result.coreTech.map((tech, i) => (
-                  <span key={i} className="dark-pill" style={{ fontSize: '0.78rem' }}>
+                  <span key={i} className="dark-pill" style={{ fontSize: '0.72rem', padding: '0.18rem 0.55rem' }}>
                     {tech}
                   </span>
                 ))}
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+            <div className="quiz-action-bar">
               <button
                 type="button"
                 onClick={() => scrollToDomain(result.anchor)}
-                className="btn-white"
+                className="btn-white btn-sm"
               >
-                Inspect Curriculum Details &darr;
+                Inspect Curriculum &darr;
               </button>
               <a
                 href={applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-outline external-apply-btn"
+                className="btn-outline btn-sm external-apply-btn"
               >
                 Apply for Intake &rarr;
               </a>
               <button
                 type="button"
                 onClick={handleReset}
-                className="btn-outline btn-sm"
-                style={{ marginLeft: 'auto' }}
+                className="btn-outline btn-sm btn-retake"
               >
                 Retake Diagnostic
               </button>
@@ -295,3 +274,4 @@ export default function DomainMatcher() {
     </section>
   );
 }
+
