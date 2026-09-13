@@ -122,7 +122,7 @@ export default function Events() {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const res = await getEvents(true);
+      const res = await getEvents();
       if (res && res.data) {
         const list = Array.isArray(res.data) ? res.data : (res.data.events || []);
         setEvents(list);

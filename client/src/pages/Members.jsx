@@ -74,7 +74,7 @@ export default function Members() {
 
   useEffect(() => {
     let isMounted = true;
-    getMembers('all', true)
+    getMembers('all')
       .then(res => {
         if (isMounted && res) {
           const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : (res.data?.members || []));

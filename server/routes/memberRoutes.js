@@ -74,26 +74,38 @@ const INITIAL_MEMBERS = [
   }
 ];
 
-// Helper to seed members idempotently without duplication
+let membersSeeded = false;
+
+// Helper to seed members idempotently only when collection is empty
 async function ensureMembersSeeded() {
+  if (membersSeeded) return;
   try {
-    for (const mem of INITIAL_MEMBERS) {
-      await Member.findOneAndUpdate(
-        { name: mem.name },
-        { $setOnInsert: mem },
-        { upsert: true, new: true }
-      );
+    const count = await Member.countDocuments();
+    if (count === 0) {
+      for (const mem of INITIAL_MEMBERS) {
+        await Member.findOneAndUpdate(
+          { name: mem.name },
+          { $setOnInsert: mem },
+          { upsert: true, new: true }
+        );
+      }
     }
+    membersSeeded = true;
   } catch (err) {
     console.warn('Member seeding notice:', err.message);
   }
 }
 
-// GET /api/members - List all members
+// GET /api/members - List all members with Lean Query & CDN Caching
 router.get('/', async (req, res) => {
   try {
     await ensureMembersSeeded();
-    const members = await Member.find({ isActive: { $ne: false } }).sort({ order: 1, createdAt: 1 });
+    const members = await Member.find({ isActive: { $ne: false } })
+      .select('name role department tier domain bio avatar github linkedin email order isActive')
+      .sort({ order: 1, createdAt: 1 })
+      .lean();
+
+    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
     res.json({ success: true, count: members.length, data: members });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

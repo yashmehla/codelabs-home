@@ -47,13 +47,17 @@ const connectDB = async () => {
   if (!cached.promise) {
     const opts = {
       maxPoolSize: 10,
+      minPoolSize: 2,
       serverSelectionTimeoutMS: 5000,
-      socketTimeoutMS: 45000
+      socketTimeoutMS: 45000,
+      connectTimeoutMS: 10000,
+      family: 4 // Force IPv4 to eliminate slow IPv6 DNS resolution
     };
 
     cached.promise = mongoose.connect(mongoUri, opts).then(async (mongooseInstance) => {
       console.log(`[MongoDB Atlas] Connected to Cluster Host: ${mongooseInstance.connection.host}`);
 
+      // Non-blocking auto-seed check
       try {
         const count = await Article.countDocuments();
         if (count === 0) {

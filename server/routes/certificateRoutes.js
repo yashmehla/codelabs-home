@@ -91,7 +91,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
 router.get('/verify/:certId', async (req, res) => {
   try {
     const rawId = decodeURIComponent(req.params.certId).trim().toUpperCase();
-    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true });
+    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true }).lean();
     
     if (!certificate) {
       return res.status(404).json({
@@ -100,6 +100,7 @@ router.get('/verify/:certId', async (req, res) => {
       });
     }
 
+    res.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1200');
     res.json({
       success: true,
       data: certificate
@@ -113,7 +114,7 @@ router.get('/verify/:certId', async (req, res) => {
 router.get('/:certId', async (req, res) => {
   try {
     const rawId = decodeURIComponent(req.params.certId).trim().toUpperCase();
-    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true });
+    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true }).lean();
     
     if (!certificate) {
       return res.status(404).json({
@@ -122,6 +123,7 @@ router.get('/:certId', async (req, res) => {
       });
     }
 
+    res.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1200');
     res.json({
       success: true,
       data: certificate

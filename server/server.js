@@ -25,11 +25,26 @@ app.use('/api/members', require('./routes/memberRoutes'));
 app.use('/api/events', require('./routes/eventRoutes'));
 app.use('/api/certificates', require('./routes/certificateRoutes'));
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
+// Health check endpoint (Used by UptimeRobot to keep server & Atlas connection alive)
+app.get('/api/health', async (req, res) => {
+  let dbStatus = 'disconnected';
+  try {
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.db.admin().ping();
+      dbStatus = 'connected';
+    } else if (mongoose.connection.readyState === 2) {
+      dbStatus = 'connecting';
+    }
+  } catch (e) {
+    dbStatus = `error: ${e.message}`;
+  }
+
+  res.status(dbStatus === 'connected' ? 200 : 200).json({
     status: 'online',
+    database: dbStatus,
     timestamp: new Date().toISOString(),
+    uptime: Math.floor(process.uptime()),
     service: 'CodeLABS JMIT API',
     githubOrg: process.env.GITHUB_ORG_URL || 'https://github.com/codelabs-club'
   });

@@ -64,4 +64,7 @@ articleSchema.virtual('readingTime').get(function() {
   return Math.max(1, Math.ceil(words / 200));
 });
 
+articleSchema.index({ date: -1, createdAt: -1 });
+articleSchema.index({ category: 1, date: -1 });
+
 module.exports = mongoose.model('Article', articleSchema);

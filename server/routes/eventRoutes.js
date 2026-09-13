@@ -3,10 +3,11 @@ const router = express.Router();
 const Event = require('../models/Event');
 const authenticateAdmin = require('../middleware/auth');
 
-// GET /api/events - List club events
+// GET /api/events - List club events with Lean Query & CDN Caching
 router.get('/', async (req, res) => {
   try {
-    const events = await Event.find().sort({ createdAt: -1 });
+    const events = await Event.find().sort({ createdAt: -1 }).lean();
+    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
     res.json({ success: true, count: events.length, data: events });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -16,10 +17,11 @@ router.get('/', async (req, res) => {
 // GET /api/events/:id - Get single event
 router.get('/:id', async (req, res) => {
   try {
-    const event = await Event.findById(req.params.id);
+    const event = await Event.findById(req.params.id).lean();
     if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found.' });
     }
+    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
     res.json({ success: true, data: event });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
