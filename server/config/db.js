@@ -40,35 +40,20 @@ const connectDB = async () => {
     return null;
   }
 
-  if (cached.conn) {
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
   }
 
   if (!cached.promise) {
     const opts = {
       maxPoolSize: 10,
-      minPoolSize: 2,
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 8000,
       socketTimeoutMS: 45000,
-      connectTimeoutMS: 10000,
-      family: 4 // Force IPv4 to eliminate slow IPv6 DNS resolution
+      connectTimeoutMS: 10000
     };
 
-    cached.promise = mongoose.connect(mongoUri, opts).then(async (mongooseInstance) => {
+    cached.promise = mongoose.connect(mongoUri, opts).then((mongooseInstance) => {
       console.log(`[MongoDB Atlas] Connected to Cluster Host: ${mongooseInstance.connection.host}`);
-
-      // Non-blocking auto-seed check
-      try {
-        const count = await Article.countDocuments();
-        if (count === 0) {
-          console.log('[MongoDB Auto-Seed] Initializing 3 founding dispatches...');
-          await Article.insertMany(initialArticles);
-          console.log('[MongoDB Auto-Seed] Database populated successfully.');
-        }
-      } catch (e) {
-        console.warn('[MongoDB Auto-Seed Notice]', e.message);
-      }
-
       return mongooseInstance;
     });
   }
@@ -77,6 +62,7 @@ const connectDB = async () => {
     cached.conn = await cached.promise;
   } catch (e) {
     cached.promise = null;
+    cached.conn = null;
     console.error('[MongoDB Error] Connection Failed:', e.message);
     throw e;
   }

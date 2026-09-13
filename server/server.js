@@ -29,9 +29,9 @@ app.use('/api/certificates', require('./routes/certificateRoutes'));
 app.get('/api/health', async (req, res) => {
   let dbStatus = 'disconnected';
   try {
+    await connectDB();
     const mongoose = require('mongoose');
     if (mongoose.connection.readyState === 1) {
-      await mongoose.connection.db.admin().ping();
       dbStatus = 'connected';
     } else if (mongoose.connection.readyState === 2) {
       dbStatus = 'connecting';
@@ -46,12 +46,12 @@ app.get('/api/health', async (req, res) => {
     timestamp: new Date().toISOString(),
     uptime: Math.floor(process.uptime()),
     service: 'CodeLABS JMIT API',
-    githubOrg: process.env.GITHUB_ORG_URL || 'https://github.com/codelabs-club'
+    githubOrg: process.env.GITHUB_ORG_URL || 'https://github.com/thecodelabsorg'
   });
 });
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`[CodeLABS Server] Express running on port ${PORT}`);
-  console.log(`[CodeLABS Server] GitHub Org: ${process.env.GITHUB_ORG_URL || 'https://github.com/codelabs-club'}`);
+  console.log(`[CodeLABS Server] GitHub Org: ${process.env.GITHUB_ORG_URL || 'https://github.com/thecodelabsorg'}`);
 });
