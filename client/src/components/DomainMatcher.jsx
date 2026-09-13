@@ -168,7 +168,7 @@ export default function DomainMatcher() {
               />
             </div>
 
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.05rem, 2.4vw, 1.25rem)', color: '#141413', fontWeight: 500, lineHeight: 1.35, marginBottom: '0.95rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.15rem, 2.5vw, 1.35rem)', color: '#141413', fontWeight: 400, lineHeight: 1.3, letterSpacing: '-0.01em', marginBottom: '1rem' }}>
               {QUESTIONS[currentStep].question}
             </h3>
 
@@ -183,7 +183,7 @@ export default function DomainMatcher() {
                   <span className="quiz-opt-num">
                     0{idx + 1}
                   </span>
-                  <span style={{ flex: 1 }}>{opt.text}</span>
+                  <span style={{ flex: 1, fontFamily: 'var(--font-sans)', fontSize: '0.88rem', letterSpacing: '-0.005em' }}>{opt.text}</span>
                 </button>
               ))}
             </div>
@@ -199,7 +199,7 @@ export default function DomainMatcher() {
             <span className="mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-red)' }}>
               {result.trackNumber} / TRACK
             </span>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.25rem, 3.2vw, 1.6rem)', color: '#141413', fontWeight: 500, margin: '0.15rem 0 0.5rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.3rem, 3.2vw, 1.65rem)', color: '#141413', fontWeight: 400, letterSpacing: '-0.01em', margin: '0.15rem 0 0.5rem' }}>
               {result.title}
             </h3>
 

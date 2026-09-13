@@ -46,7 +46,7 @@ export default function AdminDashboard() {
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
-  const [activeTab, setActiveTab] = useState('news'); // 'news' | 'events' | 'certificates' | 'members'
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'news' | 'events' | 'certificates' | 'members'
 
   // Common Feedback Message
   const [message, setMessage] = useState({ text: '', type: '' });
@@ -692,6 +692,26 @@ export default function AdminDashboard() {
         }}>
           <button
             type="button"
+            onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
+            style={{
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-pill)',
+              border: activeTab === 'home' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
+              background: activeTab === 'home' ? 'rgba(188, 54, 62, 0.18)' : 'rgba(255, 255, 255, 0.03)',
+              color: activeTab === 'home' ? '#ffffff' : 'var(--text-secondary)',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem'
+            }}
+          >
+            Studio Overview
+          </button>
+
+          <button
+            type="button"
             onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
             style={{
               padding: '0.6rem 1.25rem',
@@ -787,10 +807,178 @@ export default function AdminDashboard() {
         )}
 
         {/* ====================================================================
+            TAB 0: STUDIO OVERVIEW / HOME HUB
+            ==================================================================== */}
+        {activeTab === 'home' && (
+          <div>
+            {/* Welcome Hero Panel */}
+            <div className="claude-card" style={{ padding: '2.5rem 2rem', marginBottom: '2rem', background: 'linear-gradient(180deg, rgba(28,28,26,0.9) 0%, rgba(20,20,19,0.95) 100%)', border: '1px solid rgba(188, 54, 62, 0.25)' }}>
+              <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
+                EXECUTIVE CONTROL CENTER
+              </span>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.75rem, 3.5vw, 2.3rem)', color: '#faf9f5', margin: '0.35rem 0 0.75rem', fontWeight: 400 }}>
+                Welcome to CodeLABS Studio
+              </h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '680px', lineHeight: 1.6, margin: 0 }}>
+                Select an operational domain below to publish official news dispatches, schedule engineering events, update the member roster, or issue verified credentials.
+              </p>
+            </div>
+
+            {/* 4-Module Management Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '1.5rem', marginBottom: '2.25rem' }}>
+              
+              {/* Module 1: Newsroom */}
+              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                      01 / NEWSROOM
+                    </span>
+                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                      {articles.length} Articles
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
+                    Official Newsroom &amp; Articles
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
+                    Draft, edit, publish, or remove community announcements, cohort recruitment notifications, and technical dispatches.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
+                  className="btn-white"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  Manage Newsroom &rarr;
+                </button>
+              </div>
+
+              {/* Module 2: Events */}
+              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                      02 / EVENTS
+                    </span>
+                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                      {events.length} Events
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
+                    Events, Workshops &amp; Sprints
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
+                    Schedule competitions, bootcamps, and technical workshops with live venue details and Google Form registration links.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
+                  className="btn-white"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  Manage Events &rarr;
+                </button>
+              </div>
+
+              {/* Module 3: Members */}
+              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                      03 / ROSTER
+                    </span>
+                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                      {members.length} Members
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
+                    Leadership &amp; Member Roster
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
+                    Update faculty advisors, executive council officers, and domain leads with real-time MongoDB database persistence.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
+                  className="btn-white"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  Manage Members &rarr;
+                </button>
+              </div>
+
+              {/* Module 4: Certificates */}
+              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                      04 / CREDENTIALS
+                    </span>
+                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                      {certificates.length} Records
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
+                    Certificate Verification &amp; Issuance
+                  </h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
+                    Issue cryptographically referenceable completion certificates and verify credentials live via the public verification portal.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
+                  className="btn-white"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  Manage Certificates &rarr;
+                </button>
+              </div>
+
+            </div>
+
+            {/* Quick System Footnote */}
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', background: 'rgba(255,255,255,0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)' }}>
+              <div className="mono text-muted" style={{ fontSize: '0.78rem' }}>
+                Database: Connected to MongoDB Atlas &bull; JMIT Radaur
+              </div>
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                <span className="mono" style={{ fontSize: '0.75rem', color: '#4ade80' }}>
+                  &bull; Systems Operational
+                </span>
+                <Link to="/verify" target="_blank" className="btn-outline btn-sm" style={{ fontSize: '0.72rem', padding: '0.25rem 0.6rem' }}>
+                  Public Verify Portal &rarr;
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ====================================================================
             TAB 1: NEWS & DISPATCHES
             ==================================================================== */}
         {activeTab === 'news' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
+              <button
+                type="button"
+                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
+                className="btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
+              >
+                &larr; Studio Overview
+              </button>
+              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
+              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
+                Newsroom &amp; Dispatches
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
             <div className="claude-card" style={{ padding: '2rem' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
                 {editingArticleId ? 'Edit Article' : 'Draft New Dispatch'}
@@ -947,13 +1135,30 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
+          </div>
         )}
 
         {/* ====================================================================
             TAB 2: EVENTS & SPRINTS
             ==================================================================== */}
         {activeTab === 'events' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
+              <button
+                type="button"
+                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
+                className="btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
+              >
+                &larr; Studio Overview
+              </button>
+              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
+              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
+                Events &amp; Sprints
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
             <div className="claude-card" style={{ padding: '2rem' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
                 {editingEventId ? 'Edit Event' : 'Schedule New Event / Sprint'}
@@ -1152,7 +1357,23 @@ export default function AdminDashboard() {
             TAB 3: MEMBERS & ROSTER
             ==================================================================== */}
         {activeTab === 'members' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
+              <button
+                type="button"
+                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
+                className="btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
+              >
+                &larr; Studio Overview
+              </button>
+              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
+              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
+                Leadership &amp; Member Roster
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
             <div className="claude-card" style={{ padding: '2rem' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
                 {editingMemberId ? 'Edit Member Profile' : 'Add New Member to Roster'}
@@ -1347,13 +1568,30 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
+          </div>
         )}
 
         {/* ====================================================================
             TAB 4: CERTIFICATES & CREDENTIALS
             ==================================================================== */}
         {activeTab === 'certificates' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
+              <button
+                type="button"
+                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
+                className="btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
+              >
+                &larr; Studio Overview
+              </button>
+              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
+              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
+                Certificates &amp; Credentials
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
             <div className="claude-card" style={{ padding: '2rem' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
                 {editingCertId ? 'Edit Certificate Record' : 'Issue Verified Certificate'}
@@ -1542,6 +1780,7 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
+          </div>
           </div>
         )}
       </div>

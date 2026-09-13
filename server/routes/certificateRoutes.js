@@ -3,28 +3,6 @@ const router = express.Router();
 const Certificate = require('../models/Certificate');
 const authenticateAdmin = require('../middleware/auth');
 
-// Public Certificate Verification by ID
-router.get('/:certId', async (req, res) => {
-  try {
-    const rawId = req.params.certId.trim().toUpperCase();
-    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true });
-    
-    if (!certificate) {
-      return res.status(404).json({
-        success: false,
-        message: `Certificate with reference ID "${rawId}" not found or has been revoked.`
-      });
-    }
-
-    res.json({
-      success: true,
-      data: certificate
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
 // Admin: List all certificates
 router.get('/', authenticateAdmin, async (req, res) => {
   try {
@@ -89,13 +67,13 @@ router.post('/', authenticateAdmin, async (req, res) => {
 
     const newCertificate = await Certificate.create({
       certificateId: finalCertId,
-      studentName,
-      rollNumber: rollNumber || '',
-      eventOrDomain,
-      roleOrRank: roleOrRank || 'Participant',
-      track: track || 'General / Club Event',
-      issueDate: issueDate || new Date(),
-      issuer: issuer || 'CodeLABS Executive Council • JMIT Radaur',
+      studentName: studentName.trim(),
+      rollNumber: rollNumber ? rollNumber.trim() : '',
+      eventOrDomain: eventOrDomain.trim(),
+      roleOrRank: roleOrRank ? roleOrRank.trim() : 'Participant',
+      track: track ? track.trim() : 'General / Club Event',
+      issueDate: issueDate ? new Date(issueDate) : new Date(),
+      issuer: issuer ? issuer.trim() : 'CodeLABS Executive Council • JMIT Radaur',
       metadata: metadata || {}
     });
 
@@ -103,6 +81,50 @@ router.post('/', authenticateAdmin, async (req, res) => {
       success: true,
       message: 'Certificate issued successfully.',
       data: newCertificate
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Explicit Public Verification Route: /api/certificates/verify/:certId
+router.get('/verify/:certId', async (req, res) => {
+  try {
+    const rawId = decodeURIComponent(req.params.certId).trim().toUpperCase();
+    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true });
+    
+    if (!certificate) {
+      return res.status(404).json({
+        success: false,
+        message: `Certificate with reference ID "${rawId}" not found or has been revoked.`
+      });
+    }
+
+    res.json({
+      success: true,
+      data: certificate
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Fallback Public Verification Route: /api/certificates/:certId
+router.get('/:certId', async (req, res) => {
+  try {
+    const rawId = decodeURIComponent(req.params.certId).trim().toUpperCase();
+    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true });
+    
+    if (!certificate) {
+      return res.status(404).json({
+        success: false,
+        message: `Certificate with reference ID "${rawId}" not found or has been revoked.`
+      });
+    }
+
+    res.json({
+      success: true,
+      data: certificate
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -150,3 +172,4 @@ router.delete('/:id', authenticateAdmin, async (req, res) => {
 });
 
 module.exports = router;
+

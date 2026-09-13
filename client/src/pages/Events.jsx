@@ -3,6 +3,112 @@ import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 import { getEvents } from '../services/api';
 
+/**
+ * Robust date parser that prevents UTC-offset shifts and formats cleanly
+ */
+function parseEventDate(dateStr) {
+  if (!dateStr || String(dateStr).trim() === '') {
+    return { month: 'TBA', day: '--', year: '2026', weekday: 'TBA', formatted: 'Date to be announced' };
+  }
+
+  const raw = String(dateStr).trim();
+
+  // 1. Matches YYYY-MM-DD format directly from datepickers
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [y, m, d] = raw.split('-').map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const fullMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return {
+      month: monthNames[m - 1] || 'TBA',
+      day: String(d),
+      year: String(y),
+      weekday: weekdays[dateObj.getDay()] || 'TBA',
+      formatted: `${weekdays[dateObj.getDay()]}, ${fullMonths[m - 1]} ${d}, ${y}`
+    };
+  }
+
+  // 2. Fallback for ISO strings or date strings
+  const parsed = new Date(raw);
+  if (!isNaN(parsed.getTime())) {
+    const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return {
+      month: monthNames[parsed.getMonth()],
+      day: String(parsed.getDate()),
+      year: String(parsed.getFullYear()),
+      weekday: weekdays[parsed.getDay()],
+      formatted: parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    };
+  }
+
+  // 3. Fallback for strings like "September 2026"
+  return {
+    month: raw.substring(0, 3).toUpperCase(),
+    day: '•',
+    year: '2026',
+    weekday: 'TBA',
+    formatted: raw
+  };
+}
+
+/**
+ * Generate a direct Google Calendar add event URL
+ */
+function createGoogleCalendarUrl(evt) {
+  const title = encodeURIComponent(evt.title || 'CodeLABS Technical Event');
+  const details = encodeURIComponent(
+    `${evt.description || ''}\n\nOrganized by CodeLABS • JMIT Radaur\nOfficial Portal: https://thecodelabs.org`
+  );
+  const location = encodeURIComponent(evt.venue || evt.location || 'CSE Dept., JMIT Radaur');
+
+  let start = '20260925T083000Z';
+  let end = '20260925T103000Z';
+
+  if (evt.date && /^\d{4}-\d{2}-\d{2}$/.test(evt.date.trim())) {
+    const cleanDate = evt.date.trim().replace(/-/g, '');
+    start = `${cleanDate}T083000Z`;
+    end = `${cleanDate}T103000Z`;
+  }
+
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}`;
+}
+
+/**
+ * Download a standard .ics file for Apple Calendar, Outlook, and mobile apps
+ */
+function downloadIcsFile(evt) {
+  const cleanDate = evt.date && /^\d{4}-\d{2}-\d{2}$/.test(evt.date.trim())
+    ? evt.date.trim().replace(/-/g, '')
+    : '20260925';
+
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//CodeLABS//Event Calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `SUMMARY:${evt.title || 'CodeLABS Technical Event'}`,
+    `DESCRIPTION:${(evt.description || '').replace(/\n/g, '\\n')}`,
+    `LOCATION:${evt.venue || evt.location || 'CSE Department, JMIT Radaur'}`,
+    `DTSTART:${cleanDate}T083000Z`,
+    `DTEND:${cleanDate}T103000Z`,
+    'STATUS:CONFIRMED',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.setAttribute('download', `${(evt.title || 'codelabs-event').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 export default function Events() {
   const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
   const [events, setEvents] = useState([]);
@@ -34,12 +140,12 @@ export default function Events() {
       <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-            <span className="section-eyebrow">EVENT ROADMAP • PLANNING IN PROGRESS</span>
+            <span className="section-eyebrow">EVENT ROADMAP • TECHNICAL SESSIONS</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
               Events &amp; Sprints
             </h1>
             <p className="section-lead mx-auto">
-              The CodeLABS event calendar is currently under internal formulation and planning by the core committee. <strong>No proposals or schedules have been disclosed or confirmed yet.</strong>
+              Explore scheduled workshops, coding competitions, hackathons, and guest engineering sessions hosted by CodeLABS at JMIT Radaur.
             </p>
 
             <div style={{ marginTop: '1.5rem', display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -56,98 +162,146 @@ export default function Events() {
 
       <section className="section" style={{ paddingTop: '1.5rem', paddingBottom: '4.5rem' }}>
         <div className="container" style={{ maxWidth: '880px' }}>
-          {/* Dynamic Events List or Authentic In-Planning Notice */}
+          
+          {/* State 1: Active Scheduled Events List (Rendered with Claude Warm White Theme) */}
           {!loading && events.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <span className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-                  CONFIRMED &amp; SCHEDULED GATHERINGS
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
+                  CONFIRMED GATHERINGS ({events.length})
                 </span>
-                <Link to="/verify" className="mono text-muted" style={{ fontSize: '0.75rem', textDecoration: 'none' }}>
-                  Have an event certificate? <span style={{ color: 'var(--accent-red-bright)', textDecoration: 'underline' }}>Verify here &rarr;</span>
-                </Link>
+                <span className="mono text-muted" style={{ fontSize: '0.72rem' }}>
+                  Live Schedule
+                </span>
               </div>
 
-              {events.map((evt) => (
-                <div
-                  key={evt._id}
-                  className="claude-card"
-                  style={{
-                    padding: '2rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '1.25rem'
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
-                    <div>
-                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.35rem' }}>
-                        <span className="dark-pill" style={{ fontSize: '0.68rem' }}>
+              {events.map((evt) => {
+                const dateInfo = parseEventDate(evt.date);
+                const regLink = evt.registrationLink || evt.registrationUrl || '';
+
+                return (
+                  <article key={evt._id} className="event-card-modern">
+                    {/* Visual Date Badge / Calendar Chip */}
+                    <div className="event-date-badge">
+                      <span className="event-date-month">{dateInfo.month}</span>
+                      <span className="event-date-day">{dateInfo.day}</span>
+                      <span className="event-date-weekday">{dateInfo.weekday}</span>
+                    </div>
+
+                    {/* Main Event Information */}
+                    <div className="event-content-main">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', flexWrap: 'wrap' }}>
+                        <span className="dark-pill" style={{ fontSize: '0.68rem', padding: '0.15rem 0.55rem', background: '#eeece5', color: '#141413', border: '1px solid rgba(0,0,0,0.08)' }}>
                           {evt.category || 'WORKSHOP'}
                         </span>
-                        <span className="mono" style={{ fontSize: '0.75rem', color: evt.status === 'UPCOMING' ? '#4ade80' : 'var(--text-muted)' }}>
+                        <span className="mono" style={{ fontSize: '0.72rem', color: evt.status === 'UPCOMING' ? '#16a34a' : '#6a6861', fontWeight: 600 }}>
                           ● {evt.status || 'UPCOMING'}
                         </span>
                       </div>
-                      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.65rem', fontWeight: 500, color: '#faf9f5' }}>
+
+                      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.35rem, 2.8vw, 1.75rem)', fontWeight: 400, color: '#141413', margin: '0.2rem 0 0.5rem', lineHeight: 1.25 }}>
                         {evt.title}
                       </h2>
+
+                      <p style={{ color: '#52504a', fontSize: '0.88rem', lineHeight: 1.55, marginBottom: '1rem' }}>
+                        {evt.description}
+                      </p>
+
+                      {/* Event Metadata Chips (Clean SVG Icons, Zero Emojis) */}
+                      <div className="event-meta-chips">
+                        <div className="event-meta-item">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                          </svg>
+                          <span>{evt.time || '2:00 PM - 4:00 PM'}</span>
+                        </div>
+
+                        <div className="event-meta-item">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          <span>{evt.venue || evt.location || 'Seminar Hall 317, JMIT'}</span>
+                        </div>
+
+                        {evt.mode && (
+                          <div className="event-meta-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                              <line x1="8" y1="21" x2="16" y2="21"></line>
+                              <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            <span>{evt.mode}</span>
+                          </div>
+                        )}
+
+                        {evt.speaker && (
+                          <div className="event-meta-item">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                              <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>{evt.speaker}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Action Bar with Registration & Calendar Synchronization */}
+                      <div className="event-action-bar">
+                        {regLink && (
+                          <a
+                            href={regLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="quiz-btn-dark"
+                            style={{ padding: '0.5rem 1rem', fontSize: '0.82rem' }}
+                          >
+                            Register for Event &rarr;
+                          </a>
+                        )}
+
+                        {/* Direct Google Calendar Link */}
+                        <a
+                          href={createGoogleCalendarUrl(evt)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="event-cal-btn"
+                          title="Add this event to your Google Calendar"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                            <line x1="12" y1="14" x2="12" y2="18"></line>
+                            <line x1="10" y1="16" x2="14" y2="16"></line>
+                          </svg>
+                          <span>+ Google Calendar</span>
+                        </a>
+
+                        {/* Apple / iCal (.ics) Downloader */}
+                        <button
+                          type="button"
+                          onClick={() => downloadIcsFile(evt)}
+                          className="event-cal-btn"
+                          title="Download Apple / iCal .ics calendar file"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                          </svg>
+                          <span>+ Apple / iCal</span>
+                        </button>
+                      </div>
                     </div>
-
-                    <div className="mono" style={{ textAlign: 'right', fontSize: '0.85rem', color: 'var(--accent-red-bright)', background: 'rgba(188, 54, 62, 0.08)', padding: '0.5rem 0.85rem', borderRadius: '8px', border: 'var(--border-subtle)' }}>
-                      <div>{evt.date ? new Date(evt.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date TBA'}</div>
-                      {evt.time && <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{evt.time}</div>}
-                    </div>
-                  </div>
-
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.6 }}>
-                    {evt.description}
-                  </p>
-
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.06)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    {evt.venue && (
-                      <div>
-                        <span className="mono" style={{ color: 'var(--text-secondary)' }}>Venue: </span>
-                        {evt.venue}
-                      </div>
-                    )}
-                    {evt.mode && (
-                      <div>
-                        <span className="mono" style={{ color: 'var(--text-secondary)' }}>Mode: </span>
-                        {evt.mode}
-                      </div>
-                    )}
-                    {evt.speaker && (
-                      <div>
-                        <span className="mono" style={{ color: 'var(--text-secondary)' }}>Speaker: </span>
-                        {evt.speaker}
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-                    {evt.registrationLink && (
-                      <a
-                        href={evt.registrationLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-white btn-sm"
-                      >
-                        Register for Event &rarr;
-                      </a>
-                    )}
-                    <Link
-                      to="/verify"
-                      className="btn-outline btn-sm"
-                    >
-                      Verify Event Certificate &rarr;
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           ) : (
-            /* Calm In-Planning Notice Card (Default State) */
+            /* State 2: Authentic In-Planning Notice Card (When no events exist) */
             <div className="coming-soon-block">
               <span className="coming-soon-badge">STATUS: UNDER COMMITTEE FORMULATION</span>
               <h2 className="coming-soon-title">Events Calendar Under Planning</h2>
