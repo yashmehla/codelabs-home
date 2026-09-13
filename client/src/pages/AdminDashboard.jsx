@@ -655,303 +655,232 @@ export default function AdminDashboard() {
 
   // 2. Authenticated Multi-Module Studio
   return (
-    <main className="section" style={{ paddingTop: '3.5rem', paddingBottom: '4.5rem' }}>
-      <div className="container">
-        {/* Studio Top Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
-              VERIFIED EXECUTIVE STUDIO
-            </span>
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 400, color: '#faf9f5', margin: '0.25rem 0' }}>
-              CodeLABS Management Suite
-            </h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-              Unified governance for Articles, Events Calendar, Member Roster, and Public Credential Verification.
-            </p>
+    <main className="section" style={{ paddingTop: '1.75rem', paddingBottom: '3rem' }}>
+      <div className="container" style={{ maxWidth: '1200px' }}>
+        {/* Studio Top Bar - Compact */}
+        <div className="admin-header-compact">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-red-bright)', boxShadow: '0 0 8px var(--accent-red-bright)' }}></div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 500, color: '#faf9f5', margin: 0, letterSpacing: '-0.01em' }}>
+                  CodeLABS Studio
+                </h1>
+                <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.5rem' }}>
+                  EXECUTIVE SUITE
+                </span>
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', margin: '0.1rem 0 0' }}>
+                Articles, Events Calendar, Member Roster &amp; Credentials
+              </p>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.65rem' }}>
-            <Link to="/verify" className="btn-outline btn-sm">
-              Verify Portal &rarr;
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <Link to="/verify" target="_blank" className="btn-outline btn-sm" style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem' }}>
+              Public Verify &rarr;
             </Link>
-            <button type="button" onClick={handleLogout} className="btn-outline btn-sm" style={{ color: 'var(--accent-red-bright)' }}>
-              Lock Studio
+            <button type="button" onClick={handleLogout} className="btn-outline btn-sm" style={{ color: 'var(--accent-red-bright)', fontSize: '0.75rem', padding: '0.35rem 0.75rem' }}>
+              Lock
             </button>
           </div>
         </div>
 
-        {/* Tab Selector Navigation */}
-        <div style={{
-          display: 'flex',
-          gap: '0.5rem',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-          paddingBottom: '0.75rem',
-          marginBottom: '2rem',
-          overflowX: 'auto'
-        }}>
+        {/* Tab Selector Navigation - Compact Pill Bar */}
+        <div className="admin-tabs-nav">
           <button
             type="button"
             onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
-            style={{
-              padding: '0.6rem 1.25rem',
-              borderRadius: 'var(--radius-pill)',
-              border: activeTab === 'home' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
-              background: activeTab === 'home' ? 'rgba(188, 54, 62, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-              color: activeTab === 'home' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: 600,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem'
-            }}
+            className={`admin-tab-btn ${activeTab === 'home' ? 'active' : ''}`}
           >
-            Studio Overview
+            Overview
           </button>
 
           <button
             type="button"
             onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
-            style={{
-              padding: '0.6rem 1.25rem',
-              borderRadius: 'var(--radius-pill)',
-              border: activeTab === 'news' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
-              background: activeTab === 'news' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-              color: activeTab === 'news' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: 600,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem'
-            }}
+            className={`admin-tab-btn ${activeTab === 'news' ? 'active' : ''}`}
           >
-            News &amp; Dispatches ({articles.length})
+            News &amp; Dispatches <span className="admin-tab-count">{articles.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
-            style={{
-              padding: '0.6rem 1.25rem',
-              borderRadius: 'var(--radius-pill)',
-              border: activeTab === 'events' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
-              background: activeTab === 'events' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-              color: activeTab === 'events' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: 600,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem'
-            }}
+            className={`admin-tab-btn ${activeTab === 'events' ? 'active' : ''}`}
           >
-            Events &amp; Sprints ({events.length})
+            Events &amp; Sprints <span className="admin-tab-count">{events.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
-            style={{
-              padding: '0.6rem 1.25rem',
-              borderRadius: 'var(--radius-pill)',
-              border: activeTab === 'members' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
-              background: activeTab === 'members' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-              color: activeTab === 'members' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: 600,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem'
-            }}
+            className={`admin-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
           >
-            Members &amp; Roster ({members.length})
+            Members &amp; Roster <span className="admin-tab-count">{members.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
-            style={{
-              padding: '0.6rem 1.25rem',
-              borderRadius: 'var(--radius-pill)',
-              border: activeTab === 'certificates' ? '1px solid var(--accent-red-bright)' : '1px solid transparent',
-              background: activeTab === 'certificates' ? 'rgba(188, 54, 62, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-              color: activeTab === 'certificates' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: 600,
-              fontSize: '0.88rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem'
-            }}
+            className={`admin-tab-btn ${activeTab === 'certificates' ? 'active' : ''}`}
           >
-            Certificates &amp; Credentials ({certificates.length})
+            Certificates <span className="admin-tab-count">{certificates.length}</span>
           </button>
         </div>
 
         {/* Global Feedback Alert */}
         {message.text && (
           <div style={{
-            padding: '0.85rem 1.25rem',
+            padding: '0.65rem 1rem',
             borderRadius: 'var(--radius-card-sm)',
-            marginBottom: '1.75rem',
+            marginBottom: '1.25rem',
             background: message.type === 'success' ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
             border: message.type === 'success' ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid rgba(239, 68, 68, 0.35)',
             color: message.type === 'success' ? '#4ade80' : '#f87171',
-            fontSize: '0.88rem'
+            fontSize: '0.82rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
           }}>
-            {message.text}
+            <span>{message.text}</span>
+            <button type="button" onClick={() => setMessage({ text: '', type: '' })} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '0.9rem' }}>&times;</button>
           </div>
         )}
 
         {/* ====================================================================
-            TAB 0: STUDIO OVERVIEW / HOME HUB
+            TAB 0: STUDIO OVERVIEW / HOME HUB (COMPACT)
             ==================================================================== */}
         {activeTab === 'home' && (
           <div>
-            {/* Welcome Hero Panel */}
-            <div className="claude-card" style={{ padding: '2.5rem 2rem', marginBottom: '2rem', background: 'linear-gradient(180deg, rgba(28,28,26,0.9) 0%, rgba(20,20,19,0.95) 100%)', border: '1px solid rgba(188, 54, 62, 0.25)' }}>
-              <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
-                EXECUTIVE CONTROL CENTER
-              </span>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.75rem, 3.5vw, 2.3rem)', color: '#faf9f5', margin: '0.35rem 0 0.75rem', fontWeight: 400 }}>
-                Welcome to CodeLABS Studio
-              </h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '680px', lineHeight: 1.6, margin: 0 }}>
-                Select an operational domain below to publish official news dispatches, schedule engineering events, update the member roster, or issue verified credentials.
-              </p>
-            </div>
-
-            {/* 4-Module Management Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '1.5rem', marginBottom: '2.25rem' }}>
+            {/* 4-Module Compact Cards Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
               
               {/* Module 1: Newsroom */}
-              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
                       01 / NEWSROOM
                     </span>
-                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
                       {articles.length} Articles
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
-                    Official Newsroom &amp; Articles
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                    Newsroom &amp; Articles
                   </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-                    Draft, edit, publish, or remove community announcements, cohort recruitment notifications, and technical dispatches.
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
+                    Publish announcements, recruitment notices, and technical dispatches.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white"
-                  style={{ width: '100%', justifyContent: 'center' }}
+                  className="btn-white btn-sm"
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
                 >
-                  Manage Newsroom &rarr;
+                  Manage News &rarr;
                 </button>
               </div>
 
               {/* Module 2: Events */}
-              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
                       02 / EVENTS
                     </span>
-                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
                       {events.length} Events
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
-                    Events, Workshops &amp; Sprints
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                    Events &amp; Sprints
                   </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-                    Schedule competitions, bootcamps, and technical workshops with live venue details and Google Form registration links.
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
+                    Schedule competitions, bootcamps, and technical workshops.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white"
-                  style={{ width: '100%', justifyContent: 'center' }}
+                  className="btn-white btn-sm"
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
                 >
                   Manage Events &rarr;
                 </button>
               </div>
 
               {/* Module 3: Members */}
-              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
                       03 / ROSTER
                     </span>
-                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
                       {members.length} Members
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
-                    Leadership &amp; Member Roster
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                    Member Roster
                   </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-                    Update faculty advisors, executive council officers, and domain leads with real-time MongoDB database persistence.
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
+                    Update advisors, council officers, and domain leads in MongoDB.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white"
-                  style={{ width: '100%', justifyContent: 'center' }}
+                  className="btn-white btn-sm"
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
                 >
-                  Manage Members &rarr;
+                  Manage Roster &rarr;
                 </button>
               </div>
 
               {/* Module 4: Certificates */}
-              <div className="claude-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
                       04 / CREDENTIALS
                     </span>
-                    <span className="dark-pill" style={{ fontSize: '0.7rem' }}>
+                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
                       {certificates.length} Records
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.6rem' }}>
-                    Certificate Verification &amp; Issuance
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                    Certificates
                   </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
-                    Issue cryptographically referenceable completion certificates and verify credentials live via the public verification portal.
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
+                    Issue verified credentials and manage public verification IDs.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white"
-                  style={{ width: '100%', justifyContent: 'center' }}
+                  className="btn-white btn-sm"
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
                 >
-                  Manage Certificates &rarr;
+                  Manage Credentials &rarr;
                 </button>
               </div>
 
             </div>
 
-            {/* Quick System Footnote */}
-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', background: 'rgba(255,255,255,0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)' }}>
-              <div className="mono text-muted" style={{ fontSize: '0.78rem' }}>
-                Database: Connected to MongoDB Atlas &bull; JMIT Radaur
+            {/* Compact System Footer Bar */}
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.015)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)' }}>
+              <div className="mono text-muted" style={{ fontSize: '0.74rem' }}>
+                DB: MongoDB Atlas &bull; JMIT Radaur
               </div>
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <span className="mono" style={{ fontSize: '0.75rem', color: '#4ade80' }}>
-                  &bull; Systems Operational
+              <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
+                <span className="mono" style={{ fontSize: '0.72rem', color: '#4ade80' }}>
+                  &bull; Systems Online
                 </span>
-                <Link to="/verify" target="_blank" className="btn-outline btn-sm" style={{ fontSize: '0.72rem', padding: '0.25rem 0.6rem' }}>
-                  Public Verify Portal &rarr;
+                <Link to="/verify" target="_blank" className="btn-outline btn-sm" style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem' }}>
+                  Verification Portal &rarr;
                 </Link>
               </div>
             </div>
@@ -959,36 +888,26 @@ export default function AdminDashboard() {
         )}
 
         {/* ====================================================================
-            TAB 1: NEWS & DISPATCHES
+            TAB 1: NEWS & DISPATCHES (COMPACT)
             ==================================================================== */}
         {activeTab === 'news' && (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
-                className="btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
-              >
-                &larr; Studio Overview
-              </button>
-              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
-              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
-                Newsroom &amp; Dispatches
-              </span>
-            </div>
+          <div className="admin-split-grid">
+            {/* Form */}
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  {editingArticleId ? 'Edit Article' : 'Draft Dispatch'}
+                </h2>
+                {editingArticleId && (
+                  <button type="button" onClick={resetArticleForm} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                    + New
+                  </button>
+                )}
+              </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
-                {editingArticleId ? 'Edit Article' : 'Draft New Dispatch'}
-              </h2>
-
-              <form onSubmit={handleArticleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    ARTICLE TITLE *
-                  </label>
+              <form onSubmit={handleArticleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">ARTICLE TITLE *</label>
                   <input 
                     type="text" 
                     value={articleForm.title} 
@@ -999,19 +918,18 @@ export default function AdminDashboard() {
                     }))} 
                     placeholder="e.g. Fall 2026 Cohort Kickoff Announcement"
                     required
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      CATEGORY
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">CATEGORY</label>
                     <select 
                       value={articleForm.category} 
                       onChange={e => setArticleForm(p => ({ ...p, category: e.target.value }))}
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-select"
+                      style={{ background: '#1c1c1a' }}
                     >
                       <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
                       <option value="RECRUITMENT">RECRUITMENT</option>
@@ -1020,75 +938,67 @@ export default function AdminDashboard() {
                     </select>
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      AUTHOR
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">AUTHOR</label>
                     <input 
                       type="text" 
                       value={articleForm.author} 
                       onChange={e => setArticleForm(p => ({ ...p, author: e.target.value }))} 
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
                 {/* Banner Upload */}
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    BANNER IMAGE
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">BANNER IMAGE</label>
                   {articleForm.image ? (
                     <div style={{ position: 'relative', borderRadius: 'var(--radius-card-sm)', overflow: 'hidden', border: 'var(--border-subtle)', background: '#141413' }}>
-                      <img src={articleForm.image} alt="Preview" style={{ width: '100%', maxHeight: '160px', objectFit: 'cover', display: 'block' }} onError={(e) => { e.target.src = '/assets/banner.png'; }} />
-                      <button type="button" onClick={() => setArticleForm(p => ({ ...p, image: '' }))} className="btn-outline btn-sm" style={{ position: 'absolute', top: '8px', right: '8px', color: 'var(--accent-red-bright)', background: 'rgba(20,20,19,0.85)' }}>
+                      <img src={articleForm.image} alt="Preview" style={{ width: '100%', maxHeight: '110px', objectFit: 'cover', display: 'block' }} onError={(e) => { e.target.src = '/assets/banner.png'; }} />
+                      <button type="button" onClick={() => setArticleForm(p => ({ ...p, image: '' }))} className="btn-outline btn-sm" style={{ position: 'absolute', top: '6px', right: '6px', color: 'var(--accent-red-bright)', background: 'rgba(20,20,19,0.9)', padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
                         Remove
                       </button>
                     </div>
                   ) : (
                     <div>
-                      <label htmlFor="article-banner-input" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', border: '1px dashed rgba(255, 255, 255, 0.2)', borderRadius: 'var(--radius-card-sm)', cursor: 'pointer', textAlign: 'center' }}>
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#faf9f5' }}>Upload Banner from Device</span>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>PNG, JPG, WebP auto-optimized</span>
+                      <label htmlFor="article-banner-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.65rem', background: 'rgba(255, 255, 255, 0.025)', border: '1px dashed rgba(255, 255, 255, 0.18)', borderRadius: 'var(--radius-card-sm)', cursor: 'pointer', textAlign: 'center' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 500, color: '#faf9f5' }}>Upload Banner (PNG, JPG, WebP)</span>
                       </label>
                       <input type="file" id="article-banner-input" accept="image/*" style={{ display: 'none' }} onChange={handleBannerFileUpload} />
                     </div>
                   )}
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    SUMMARY
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">SUMMARY</label>
                   <textarea 
                     value={articleForm.summary} 
                     onChange={e => setArticleForm(p => ({ ...p, summary: e.target.value }))} 
                     rows="2"
                     placeholder="Brief 1-2 sentence lead overview..."
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    className="admin-textarea"
                   />
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    CONTENT (MARKDOWN) *
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">CONTENT (MARKDOWN) *</label>
                   <textarea 
                     value={articleForm.content} 
                     onChange={e => setArticleForm(p => ({ ...p, content: e.target.value }))} 
-                    rows="9"
+                    rows="7"
                     required
                     placeholder="Draft your dispatch in Markdown..."
-                    style={{ width: '100%', padding: '0.85rem 1rem', background: '#121211', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', fontFamily: 'var(--font-mono)', lineHeight: 1.6, outline: 'none' }}
+                    className="admin-textarea"
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', lineHeight: 1.5 }}
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
                     {editingArticleId ? 'Update Article' : 'Publish Dispatch'} &rarr;
                   </button>
                   {editingArticleId && (
-                    <button type="button" onClick={resetArticleForm} className="btn-outline">
+                    <button type="button" onClick={resetArticleForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
                       Cancel
                     </button>
                   )}
@@ -1096,100 +1006,84 @@ export default function AdminDashboard() {
               </form>
             </div>
 
-            {/* Published Articles */}
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
-                  Published Dispatches ({articles.length})
-                </h2>
-                <button type="button" onClick={fetchArticlesList} className="dark-pill" style={{ cursor: 'pointer' }}>
+            {/* Published Articles List */}
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  Published ({articles.length})
+                </h3>
+                <button type="button" onClick={fetchArticlesList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
                   Refresh
                 </button>
               </div>
 
               {articlesLoading ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading...</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading...</div>
               ) : articles.length === 0 ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>No published articles yet.</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>No articles published yet.</div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
+                <div className="admin-list-container">
                   {articles.map(art => (
-                    <div key={art._id || art.customId} style={{ padding: '1rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-                          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3 }}>
-                            {art.title}
-                          </h4>
-                          <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
-                            {getArticleTag(art)}
-                          </span>
-                        </div>
-                        <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.2rem' }}>
-                          <button type="button" onClick={() => handleEditArticle(art)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem' }}>Edit</button>
-                          <button type="button" onClick={() => handleDeleteArticle(art._id || art.customId)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', color: 'var(--accent-red-bright)' }}>Delete</button>
-                        </div>
+                    <div key={art._id || art.customId} className="admin-item-card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.94rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3, margin: 0 }}>
+                          {art.title}
+                        </h4>
+                        <span className="dark-pill" style={{ fontSize: '0.6rem', padding: '0.1rem 0.35rem', flexShrink: 0 }}>
+                          {getArticleTag(art)}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.45rem' }}>
+                        <button type="button" onClick={() => handleEditArticle(art)} className="btn-outline btn-sm" style={{ padding: '0.18rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
+                        <button type="button" onClick={() => handleDeleteArticle(art._id || art.customId)} className="btn-outline btn-sm" style={{ padding: '0.18rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>Delete</button>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
-            </div>
           </div>
         )}
 
-
-
         {/* ====================================================================
-            TAB 2: EVENTS & SPRINTS
+            TAB 2: EVENTS & SPRINTS (COMPACT)
             ==================================================================== */}
         {activeTab === 'events' && (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
-                className="btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
-              >
-                &larr; Studio Overview
-              </button>
-              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
-              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
-                Events &amp; Sprints
-              </span>
-            </div>
+          <div className="admin-split-grid">
+            {/* Form */}
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  {editingEventId ? 'Edit Event' : 'Schedule Event / Sprint'}
+                </h2>
+                {editingEventId && (
+                  <button type="button" onClick={resetEventForm} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                    + New
+                  </button>
+                )}
+              </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
-                {editingEventId ? 'Edit Event' : 'Schedule New Event / Sprint'}
-              </h2>
-
-              <form onSubmit={handleEventSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    EVENT TITLE *
-                  </label>
+              <form onSubmit={handleEventSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">EVENT TITLE *</label>
                   <input 
                     type="text" 
                     value={eventForm.title} 
                     onChange={e => setEventForm(p => ({ ...p, title: e.target.value }))} 
                     placeholder="e.g. CodeWars: Engineering Day Coding Competition"
                     required
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      CATEGORY
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">CATEGORY</label>
                     <select 
                       value={eventForm.category} 
                       onChange={e => setEventForm(p => ({ ...p, category: e.target.value }))}
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-select"
+                      style={{ background: '#1c1c1a' }}
                     >
                       <option value="WORKSHOP">WORKSHOP</option>
                       <option value="HACKATHON">HACKATHON</option>
@@ -1199,14 +1093,13 @@ export default function AdminDashboard() {
                     </select>
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      STATUS
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">STATUS</label>
                     <select 
                       value={eventForm.status} 
                       onChange={e => setEventForm(p => ({ ...p, status: e.target.value }))}
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-select"
+                      style={{ background: '#1c1c1a' }}
                     >
                       <option value="UPCOMING">UPCOMING</option>
                       <option value="REGISTRATION OPEN">REGISTRATION OPEN</option>
@@ -1216,94 +1109,83 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      EVENT DATE
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">EVENT DATE</label>
                     <input 
                       type="date" 
                       value={eventForm.date} 
                       onChange={e => setEventForm(p => ({ ...p, date: e.target.value }))} 
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      TIME / DURATION
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">TIME / DURATION</label>
                     <input 
                       type="text" 
                       value={eventForm.time} 
                       onChange={e => setEventForm(p => ({ ...p, time: e.target.value }))} 
                       placeholder="e.g. 2:00 PM - 4:00 PM"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      VENUE / LOCATION
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">VENUE / LOCATION</label>
                     <input 
                       type="text" 
                       value={eventForm.venue} 
                       onChange={e => setEventForm(p => ({ ...p, venue: e.target.value }))} 
-                      placeholder="317, Top Floor, CSE Deptt., JMIT"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      placeholder="Seminar Hall 317, CSE Deptt."
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      SPEAKER / HOST
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">SPEAKER / HOST</label>
                     <input 
                       type="text" 
                       value={eventForm.speaker} 
                       onChange={e => setEventForm(p => ({ ...p, speaker: e.target.value }))} 
-                      placeholder="e.g. CodeLABS Leads / Guest Mentor"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      placeholder="e.g. CodeLABS Leads"
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    REGISTRATION LINK (OPTIONAL)
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">REGISTRATION LINK (OPTIONAL)</label>
                   <input 
                     type="url" 
                     value={eventForm.registrationLink} 
                     onChange={e => setEventForm(p => ({ ...p, registrationLink: e.target.value }))} 
                     placeholder="https://forms.gle/..."
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    EVENT DESCRIPTION *
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">EVENT DESCRIPTION *</label>
                   <textarea 
                     value={eventForm.description} 
                     onChange={e => setEventForm(p => ({ ...p, description: e.target.value }))} 
-                    rows="4"
+                    rows="3"
                     required
                     placeholder="Detailed agenda, requirements, and key takeaways..."
-                    style={{ width: '100%', padding: '0.85rem 1rem', background: '#121211', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', lineHeight: 1.5, outline: 'none' }}
+                    className="admin-textarea"
+                    style={{ fontSize: '0.82rem', lineHeight: 1.45 }}
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
-                    {editingEventId ? 'Update Event' : 'Publish & Schedule Event'} &rarr;
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
+                    {editingEventId ? 'Update Event' : 'Schedule Event'} &rarr;
                   </button>
                   {editingEventId && (
-                    <button type="button" onClick={resetEventForm} className="btn-outline">
+                    <button type="button" onClick={resetEventForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
                       Cancel
                     </button>
                   )}
@@ -1312,101 +1194,88 @@ export default function AdminDashboard() {
             </div>
 
             {/* Scheduled Events List */}
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
-                  Scheduled Events ({events.length})
-                </h2>
-                <button type="button" onClick={fetchEventsList} className="dark-pill" style={{ cursor: 'pointer' }}>
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  Scheduled ({events.length})
+                </h3>
+                <button type="button" onClick={fetchEventsList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
                   Refresh
                 </button>
               </div>
 
               {eventsLoading ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading...</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading...</div>
               ) : events.length === 0 ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>
-                  No published events. Public events page will display "Events Calendar Under Planning".
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>
+                  No published events yet.
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
+                <div className="admin-list-container">
                   {events.map(evt => (
-                    <div key={evt._id} style={{ padding: '1rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.02rem', fontWeight: 400, color: '#faf9f5' }}>
+                    <div key={evt._id} className="admin-item-card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.94rem', fontWeight: 400, color: '#faf9f5', margin: 0 }}>
                           {evt.title}
                         </h4>
-                        <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
+                        <span className="dark-pill" style={{ fontSize: '0.6rem', padding: '0.1rem 0.35rem', flexShrink: 0 }}>
                           {evt.category}
                         </span>
                       </div>
-                      <div className="mono text-muted" style={{ fontSize: '0.75rem' }}>
+                      <div className="mono text-muted" style={{ fontSize: '0.72rem', marginTop: '0.2rem' }}>
                         {evt.date ? new Date(evt.date).toLocaleDateString() : 'Date TBA'} &bull; {evt.venue || 'CSE Deptt.'}
                       </div>
-                      <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.35rem' }}>
-                        <button type="button" onClick={() => handleEditEvent(evt)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem' }}>Edit</button>
-                        <button type="button" onClick={() => handleDeleteEvent(evt._id)} className="btn-outline btn-sm" style={{ padding: '0.22rem 0.6rem', fontSize: '0.72rem', color: 'var(--accent-red-bright)' }}>Delete</button>
+                      <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.45rem' }}>
+                        <button type="button" onClick={() => handleEditEvent(evt)} className="btn-outline btn-sm" style={{ padding: '0.18rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
+                        <button type="button" onClick={() => handleDeleteEvent(evt._id)} className="btn-outline btn-sm" style={{ padding: '0.18rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>Delete</button>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
-            </div>
           </div>
         )}
 
-
         {/* ====================================================================
-            TAB 3: MEMBERS & ROSTER
+            TAB 3: MEMBERS & ROSTER (COMPACT)
             ==================================================================== */}
         {activeTab === 'members' && (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
-                className="btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
-              >
-                &larr; Studio Overview
-              </button>
-              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
-              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
-                Leadership &amp; Member Roster
-              </span>
-            </div>
+          <div className="admin-split-grid">
+            {/* Form */}
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  {editingMemberId ? 'Edit Member Profile' : 'Add Member to Roster'}
+                </h2>
+                {editingMemberId && (
+                  <button type="button" onClick={resetMemberForm} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                    + New
+                  </button>
+                )}
+              </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
-                {editingMemberId ? 'Edit Member Profile' : 'Add New Member to Roster'}
-              </h2>
-
-              <form onSubmit={handleMemberSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      FULL NAME *
-                    </label>
+              <form onSubmit={handleMemberSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">FULL NAME *</label>
                     <input 
                       type="text" 
                       value={memberForm.name} 
                       onChange={e => setMemberForm(p => ({ ...p, name: e.target.value }))} 
                       placeholder="e.g. Sourav Dhiman"
                       required
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      TIER / CATEGORY
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">TIER / CATEGORY</label>
                     <select 
                       value={memberForm.tier} 
                       onChange={e => setMemberForm(p => ({ ...p, tier: e.target.value }))}
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: '#1c1c1a', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-select"
+                      style={{ background: '#1c1c1a' }}
                     >
                       <option value="mentor">Faculty Advisor / Mentor</option>
                       <option value="exec">Executive Council</option>
@@ -1416,107 +1285,94 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    ROLE / TITLE *
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">ROLE / TITLE *</label>
                   <input 
                     type="text" 
                     value={memberForm.role} 
                     onChange={e => setMemberForm(p => ({ ...p, role: e.target.value }))} 
-                    placeholder="e.g. President, Co-Founder & Head of Domain: Full Stack"
+                    placeholder="e.g. President, Co-Founder & Head of Domain"
                     required
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.92rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      DEPARTMENT / YEAR
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">DEPARTMENT / YEAR</label>
                     <input 
                       type="text" 
                       value={memberForm.department} 
                       onChange={e => setMemberForm(p => ({ ...p, department: e.target.value }))} 
                       placeholder="e.g. B.Tech CSE • 3rd Year"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      DISPLAY ORDER
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">DISPLAY ORDER</label>
                     <input 
                       type="number" 
                       value={memberForm.order} 
                       onChange={e => setMemberForm(p => ({ ...p, order: Number(e.target.value) }))} 
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    BIO / DIRECTIVE
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">BIO / DIRECTIVE</label>
                   <textarea 
                     value={memberForm.bio} 
                     onChange={e => setMemberForm(p => ({ ...p, bio: e.target.value }))} 
-                    rows="3"
+                    rows="2"
                     placeholder="Brief description of responsibilities and technical focus..."
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    className="admin-textarea"
+                    style={{ fontSize: '0.82rem' }}
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      AVATAR IMAGE URL
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">AVATAR URL</label>
                     <input 
                       type="text" 
                       value={memberForm.avatar} 
                       onChange={e => setMemberForm(p => ({ ...p, avatar: e.target.value }))} 
-                      placeholder="/assets/sourav-dhiman.png"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      placeholder="/assets/avatar-placeholder.png"
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      GITHUB PROFILE URL
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">GITHUB URL</label>
                     <input 
                       type="text" 
                       value={memberForm.github} 
                       onChange={e => setMemberForm(p => ({ ...p, github: e.target.value }))} 
                       placeholder="https://github.com/..."
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    LINKEDIN PROFILE URL
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">LINKEDIN URL</label>
                   <input 
                     type="text" 
                     value={memberForm.linkedin} 
                     onChange={e => setMemberForm(p => ({ ...p, linkedin: e.target.value }))} 
                     placeholder="https://www.linkedin.com/in/..."
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
-                    {editingMemberId ? 'Update Member' : 'Add to Member Roster'} &rarr;
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
+                    {editingMemberId ? 'Update Member' : 'Add to Roster'} &rarr;
                   </button>
                   {editingMemberId && (
-                    <button type="button" onClick={resetMemberForm} className="btn-outline">
+                    <button type="button" onClick={resetMemberForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
                       Cancel
                     </button>
                   )}
@@ -1525,25 +1381,25 @@ export default function AdminDashboard() {
             </div>
 
             {/* Members Roster List */}
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
-                  Current Roster ({members.length})
-                </h2>
-                <button type="button" onClick={fetchMembersList} className="dark-pill" style={{ cursor: 'pointer' }}>
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  Roster ({members.length})
+                </h3>
+                <button type="button" onClick={fetchMembersList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
                   Refresh
                 </button>
               </div>
 
               {membersLoading ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading roster...</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading roster...</div>
               ) : members.length === 0 ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>No members registered yet.</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>No members registered yet.</div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '580px', overflowY: 'auto' }}>
+                <div className="admin-list-container">
                   {members.map(mem => (
-                    <div key={mem._id} style={{ padding: '0.9rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
-                      <div style={{ width: '42px', height: '42px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1c1c1a', border: '1px solid rgba(255,255,255,0.1)' }}>
+                    <div key={mem._id} className="admin-item-card" style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
+                      <div style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1c1c1a', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <img 
                           src={mem.avatar || "/assets/avatar-placeholder.png"} 
                           alt={mem.name} 
@@ -1553,17 +1409,17 @@ export default function AdminDashboard() {
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                          <h4 style={{ color: '#faf9f5', fontSize: '0.95rem', fontWeight: 600 }}>{mem.name}</h4>
-                          <span className="dark-pill" style={{ fontSize: '0.62rem', flexShrink: 0 }}>
+                          <h4 style={{ color: '#faf9f5', fontSize: '0.88rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
+                          <span className="dark-pill" style={{ fontSize: '0.58rem', padding: '0.1rem 0.35rem', flexShrink: 0 }}>
                             {mem.tier?.toUpperCase()}
                           </span>
                         </div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {mem.role}
                         </div>
-                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem' }}>
-                          <button type="button" onClick={() => handleEditMember(mem)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>Edit</button>
-                          <button type="button" onClick={() => handleDeleteMember(mem._id)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem', color: 'var(--accent-red-bright)' }}>Remove</button>
+                        <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}>
+                          <button type="button" onClick={() => handleEditMember(mem)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
+                          <button type="button" onClick={() => handleDeleteMember(mem._id)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>Remove</button>
                         </div>
                       </div>
                     </div>
@@ -1571,46 +1427,33 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
-            </div>
           </div>
         )}
 
-
-
         {/* ====================================================================
-            TAB 4: CERTIFICATES & CREDENTIALS
+            TAB 4: CERTIFICATES & CREDENTIALS (COMPACT)
             ==================================================================== */}
         {activeTab === 'certificates' && (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('home'); setMessage({ text: '', type: '' }); }}
-                className="btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem' }}
-              >
-                &larr; Studio Overview
-              </button>
-              <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>/</span>
-              <span className="mono text-muted" style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}>
-                Certificates &amp; Credentials
-              </span>
-            </div>
+          <div className="admin-split-grid">
+            {/* Form */}
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                  {editingCertId ? 'Edit Certificate' : 'Issue Certificate'}
+                </h2>
+                {editingCertId && (
+                  <button type="button" onClick={resetCertForm} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                    + New
+                  </button>
+                )}
+              </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '2.5rem' }}>
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
-                {editingCertId ? 'Edit Certificate Record' : 'Issue Verified Certificate'}
-              </h2>
-
-              <form onSubmit={handleCertSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                    <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
-                      CERTIFICATE ID *
-                    </label>
-                    <button type="button" onClick={generateAutoCertId} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
-                      Auto-Generate ID
+              <form onSubmit={handleCertSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <div className="admin-form-group">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
+                    <label className="admin-label">CERTIFICATE ID *</label>
+                    <button type="button" onClick={generateAutoCertId} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.65rem', padding: '0.1rem 0.45rem' }}>
+                      Auto-Generate
                     </button>
                   </div>
                   <input 
@@ -1619,99 +1462,88 @@ export default function AdminDashboard() {
                     onChange={e => setCertForm(p => ({ ...p, certificateId: e.target.value }))} 
                     placeholder="e.g. CL-2026-FSD-042"
                     required
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontFamily: 'var(--font-mono)', fontSize: '0.9rem', outline: 'none' }}
+                    className="admin-input"
+                    style={{ fontFamily: 'var(--font-mono)' }}
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      STUDENT NAME *
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">STUDENT NAME *</label>
                     <input 
                       type="text" 
                       value={certForm.studentName} 
                       onChange={e => setCertForm(p => ({ ...p, studentName: e.target.value }))} 
                       placeholder="e.g. John Doe"
                       required
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      ROLL NUMBER / ID
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">ROLL NUMBER / ID</label>
                     <input 
                       type="text" 
                       value={certForm.rollNumber} 
                       onChange={e => setCertForm(p => ({ ...p, rollNumber: e.target.value }))} 
                       placeholder="e.g. 1221045"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    EVENT OR DOMAIN *
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">EVENT OR DOMAIN *</label>
                   <input 
                     type="text" 
                     value={certForm.eventOrDomain} 
                     onChange={e => setCertForm(p => ({ ...p, eventOrDomain: e.target.value }))} 
-                    placeholder="e.g. CodeWars 2026 / Full Stack Web Track"
+                    placeholder="e.g. CodeWars 2026 / Full Stack Track"
                     required
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      RECOGNITION / ROLE
-                    </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">RECOGNITION / ROLE</label>
                     <input 
                       type="text" 
                       value={certForm.roleOrRank} 
                       onChange={e => setCertForm(p => ({ ...p, roleOrRank: e.target.value }))} 
-                      placeholder="e.g. Winner / 1st Runner Up / Participant"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      placeholder="e.g. Certificate of Excellence"
+                      className="admin-input"
                     />
                   </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                      SPECIALIZATION / TRACK
-                    </label>
+                  <div className="admin-form-group">
+                    <label className="admin-label">TRACK / SPECIALIZATION</label>
                     <input 
                       type="text" 
                       value={certForm.track} 
                       onChange={e => setCertForm(p => ({ ...p, track: e.target.value }))} 
-                      placeholder="e.g. Web Engineering / AI-ML"
-                      style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                      placeholder="e.g. Web Engineering"
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    ISSUE DATE
-                  </label>
+                <div className="admin-form-group">
+                  <label className="admin-label">ISSUE DATE</label>
                   <input 
                     type="date" 
                     value={certForm.issueDate} 
                     onChange={e => setCertForm(p => ({ ...p, issueDate: e.target.value }))} 
-                    style={{ width: '100%', padding: '0.75rem 1rem', background: 'rgba(255, 255, 255, 0.04)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', color: '#faf9f5', fontSize: '0.88rem', outline: 'none' }}
+                    className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button type="submit" className="btn-white" style={{ flex: 1, justifyContent: 'center' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
                     {editingCertId ? 'Update Record' : 'Issue Verified Credential'} &rarr;
                   </button>
                   {editingCertId && (
-                    <button type="button" onClick={resetCertForm} className="btn-outline">
+                    <button type="button" onClick={resetCertForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
                       Cancel
                     </button>
                   )}
@@ -1720,12 +1552,12 @@ export default function AdminDashboard() {
             </div>
 
             {/* Issued Certificates List */}
-            <div className="claude-card" style={{ padding: '2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', fontWeight: 400, color: '#faf9f5' }}>
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
                   Issued Records ({certificates.length})
-                </h2>
-                <button type="button" onClick={() => fetchCertificatesList()} className="dark-pill" style={{ cursor: 'pointer' }}>
+                </h3>
+                <button type="button" onClick={() => fetchCertificatesList()} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
                   Refresh
                 </button>
               </div>
@@ -1733,51 +1565,52 @@ export default function AdminDashboard() {
               {/* Search Filter */}
               <input 
                 type="text" 
-                placeholder="Filter by name or certificate ID..." 
+                placeholder="Filter by name or ID..." 
                 value={certSearch}
                 onChange={e => setCertSearch(e.target.value)}
-                style={{ width: '100%', padding: '0.6rem 0.85rem', marginBottom: '1rem', background: 'rgba(255, 255, 255, 0.03)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-pill)', color: '#ffffff', fontSize: '0.82rem', outline: 'none' }}
+                className="admin-input"
+                style={{ padding: '0.45rem 0.75rem', marginBottom: '0.75rem', fontSize: '0.8rem', borderRadius: 'var(--radius-pill)' }}
               />
 
               {certificatesLoading ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>Loading records...</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading records...</div>
               ) : certificates.length === 0 ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '2rem 0' }}>No certificates issued yet.</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>No certificates issued yet.</div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '520px', overflowY: 'auto' }}>
+                <div className="admin-list-container">
                   {certificates
                     .filter(c => {
                       const q = certSearch.toLowerCase();
                       return !q || c.studentName?.toLowerCase().includes(q) || c.certificateId?.toLowerCase().includes(q);
                     })
                     .map(cert => (
-                      <div key={cert._id} style={{ padding: '0.9rem', background: 'rgba(255, 255, 255, 0.02)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                      <div key={cert._id} className="admin-item-card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
                           <div>
-                            <div style={{ color: '#faf9f5', fontWeight: 600, fontSize: '0.95rem' }}>
+                            <div style={{ color: '#faf9f5', fontWeight: 600, fontSize: '0.88rem' }}>
                               {cert.studentName}
                             </div>
-                            <div className="mono text-muted" style={{ fontSize: '0.72rem' }}>
-                              ID: {cert.certificateId} {cert.rollNumber ? `• Roll: ${cert.rollNumber}` : ''}
+                            <div className="mono text-muted" style={{ fontSize: '0.7rem' }}>
+                              {cert.certificateId} {cert.rollNumber ? `• ${cert.rollNumber}` : ''}
                             </div>
                           </div>
-                          <span className="mono" style={{ fontSize: '0.68rem', color: '#4ade80', background: 'rgba(34, 197, 94, 0.12)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
+                          <span className="mono" style={{ fontSize: '0.62rem', color: '#4ade80', background: 'rgba(34, 197, 94, 0.12)', padding: '0.15rem 0.4rem', borderRadius: '3px', flexShrink: 0 }}>
                             VERIFIED
                           </span>
                         </div>
 
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
                           {cert.eventOrDomain} &bull; <span style={{ color: 'var(--accent-red-bright)' }}>{cert.roleOrRank}</span>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.35rem' }}>
-                          <Link to={`/verify/${cert.certificateId}`} target="_blank" className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>
+                        <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}>
+                          <Link to={`/verify/${cert.certificateId}`} target="_blank" className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
                             View Badge &rarr;
                           </Link>
-                          <button type="button" onClick={() => handleEditCert(cert)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>
+                          <button type="button" onClick={() => handleEditCert(cert)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
                             Edit
                           </button>
-                          <button type="button" onClick={() => handleDeleteCert(cert._id)} className="btn-outline btn-sm" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem', color: 'var(--accent-red-bright)' }}>
+                          <button type="button" onClick={() => handleDeleteCert(cert._id)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>
                             Revoke
                           </button>
                         </div>
@@ -1785,7 +1618,6 @@ export default function AdminDashboard() {
                     ))}
                 </div>
               )}
-            </div>
             </div>
           </div>
         )}
