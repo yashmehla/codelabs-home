@@ -118,7 +118,7 @@ export default function VerifyCertificate() {
           </form>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.85rem', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.5rem' }}>
             <span>Certificate IDs are case-sensitive and formatted with prefix <code>CL-</code></span>
-            <span>Tamper-evident verification system</span>
+            <span>Official CodeLABS Registry</span>
           </div>
         </div>
 
@@ -127,7 +127,7 @@ export default function VerifyCertificate() {
           <div className="claude-card" style={{ padding: '3rem 2rem', textAlign: 'center' }}>
             <div style={{ display: 'inline-block', width: '36px', height: '36px', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: 'var(--accent-red-bright)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
             <p style={{ marginTop: '1rem', color: 'var(--text-secondary)', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
-              Querying immutable registry records...
+              Querying registry records...
             </p>
           </div>
         )}
@@ -286,25 +286,6 @@ export default function VerifyCertificate() {
             </p>
           </div>
         )}
-
-        {/* Info Explainer Footer */}
-        <div style={{ marginTop: '3.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
-          <div className="pipeline-card">
-            <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>IMMUTABILITY</span>
-            <h4 style={{ marginTop: '0.35rem', color: '#faf9f5' }}>Direct Database Validation</h4>
-            <p className="pipeline-info" style={{ marginTop: '0.35rem' }}>
-              Every certificate record is signed and validated directly against our central registry to prevent forgery.
-            </p>
-          </div>
-
-          <div className="pipeline-card">
-            <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>INSTANT SHARING</span>
-            <h4 style={{ marginTop: '0.35rem', color: '#faf9f5' }}>LinkedIn &amp; Resume Ready</h4>
-            <p className="pipeline-info" style={{ marginTop: '0.35rem' }}>
-              Include the direct verification link in your resume, portfolio, or LinkedIn profile for instant credential proof.
-            </p>
-          </div>
-        </div>
       </div>
     </main>
   );

@@ -173,13 +173,7 @@ export default function Events() {
                 </div>
               </div>
 
-              <div style={{ marginTop: '2.75rem', display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <Link to="/verify" className="btn-outline btn-lg">
-                  Verify Event Certificate &rarr;
-                </Link>
-                <Link to="/news" className="btn-outline btn-lg">
-                  View Newsroom Dispatches &rarr;
-                </Link>
+              <div style={{ marginTop: '2.75rem', display: 'flex', justifyContent: 'center' }}>
                 <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="btn-white btn-lg external-apply-btn">
                   Apply for Intake &rarr;
                 </a>

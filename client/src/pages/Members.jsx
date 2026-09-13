@@ -67,24 +67,27 @@ const DEFAULT_MEMBERS = [
 ];
 
 export default function Members() {
-  const [members, setMembers] = useState(DEFAULT_MEMBERS);
+  const [members, setMembers] = useState([]);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    getMembers()
+    getMembers('all', true)
       .then(res => {
         if (isMounted && res) {
           const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : (res.data?.members || []));
           if (list && list.length > 0) {
             setMembers(list);
+          } else {
+            setMembers(DEFAULT_MEMBERS);
           }
         }
       })
       .catch(err => {
-        console.warn('Using local fallback member roster:', err.message);
+        console.warn('Using fallback member roster:', err.message);
+        if (isMounted) setMembers(DEFAULT_MEMBERS);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -124,7 +127,7 @@ export default function Members() {
         </div>
       </header>
 
-      <section className="section" style={{ paddingTop: '1.5rem' }}>
+      <section className="section" style={{ paddingTop: '1.5rem', paddingBottom: '4.5rem' }}>
         <div className="container">
           {/* Filter and Search Bar */}
           <div className="filter-bar">
@@ -185,18 +188,31 @@ export default function Members() {
             </div>
           </div>
 
-          {/* Members Roster Grid */}
-          <div className="members-roster-grid">
-            {filteredMembers.map((member) => {
-              const tierClass = 
-                member.tier === 'mentor' ? 'badge-mentor' :
-                member.tier === 'exec' ? 'badge-exec' : 'badge-lead';
-
-              const tierLabel = 
-                member.tier === 'mentor' ? 'FACULTY ADVISOR' :
-                member.tier === 'exec' ? 'EXECUTIVE COUNCIL' : 'DOMAIN LEAD';
-
-              return (
+          {/* State: Loading Shimmer Skeleton Cards */}
+          {loading ? (
+            <div className="members-roster-grid">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <article key={n} className="member-pass-card skeleton-card" style={{ padding: '1.75rem 1.5rem', background: 'var(--bg-surface)' }}>
+                  <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center', marginBottom: '1.25rem' }}>
+                    <div className="skeleton-box" style={{ width: '48px', height: '48px', borderRadius: '50%', flexShrink: 0 }} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="skeleton-box" style={{ width: '60%', height: '18px', marginBottom: '6px', borderRadius: '4px' }} />
+                      <div className="skeleton-box" style={{ width: '85%', height: '13px', borderRadius: '4px' }} />
+                    </div>
+                  </div>
+                  <div className="skeleton-box" style={{ width: '100%', height: '14px', marginBottom: '8px', borderRadius: '4px' }} />
+                  <div className="skeleton-box" style={{ width: '92%', height: '14px', marginBottom: '1.5rem', borderRadius: '4px' }} />
+                  <div style={{ display: 'flex', gap: '0.65rem' }}>
+                    <div className="skeleton-box" style={{ width: '65px', height: '22px', borderRadius: 'var(--radius-pill)' }} />
+                    <div className="skeleton-box" style={{ width: '65px', height: '22px', borderRadius: 'var(--radius-pill)' }} />
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            /* Members Roster Grid */
+            <div className="members-roster-grid">
+              {filteredMembers.map((member) => (
                 <article key={member._id} className="member-pass-card">
                   <div className="member-pass-profile">
                     <div className="member-avatar-box">
@@ -233,11 +249,11 @@ export default function Members() {
                     )}
                   </div>
                 </article>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
 
-          {filteredMembers.length === 0 && (
+          {!loading && filteredMembers.length === 0 && (
             <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--bg-surface)', borderRadius: 'var(--radius-card)', border: 'var(--border-subtle)' }}>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: '#faf9f5', marginBottom: '0.45rem' }}>No members matched your search</div>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>Try resetting your search query or selecting "All Members".</p>

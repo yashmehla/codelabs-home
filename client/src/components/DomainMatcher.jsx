@@ -4,54 +4,78 @@ import { getApplyUrl } from '../utils/navigation';
 const QUESTIONS = [
   {
     id: 1,
-    question: "What type of technical engineering problems excite you the most?",
+    question: "What type of technical software challenges excite you the most?",
     options: [
-      { text: "Training deep neural networks, computer vision models, and building LLM/RAG copilots", domain: "ai" },
-      { text: "Architecting end-to-end fullstack platforms, REST APIs, databases, and responsive UI systems", domain: "dev" },
-      { text: "Mastering asymptotic time/space complexities, graph traversals, and dynamic programming", domain: "dsa" }
+      { text: "Training deep neural networks, edge computer vision models, and building LLM/RAG agent systems", domain: "ai" },
+      { text: "Architecting end-to-end fullstack platforms, distributed REST APIs, and reactive frontend interfaces", domain: "dev" },
+      { text: "Solving complex algorithmic problems, dynamic programming, and optimizing runtime time/space complexity", domain: "dsa" }
     ]
   },
   {
     id: 2,
-    question: "What is your preferred core language and technology stack?",
+    question: "Which core programming languages and toolchains do you prefer working with?",
     options: [
-      { text: "Python, PyTorch, OpenCV, NumPy, and Hugging Face Transformers", domain: "ai" },
-      { text: "JavaScript / TypeScript, React, Node.js, Express, MongoDB, and Java 21", domain: "dev" },
-      { text: "Modern C++ (STL) or Core Java for high-speed algorithmic problem solving", domain: "dsa" }
+      { text: "Python, PyTorch, TensorFlow, OpenCV, NumPy, and Hugging Face Transformers", domain: "ai" },
+      { text: "React 19, Node.js, Express, MongoDB, and Java 21 Enterprise systems", domain: "dev" },
+      { text: "Modern C++20 (STL), Java Collections, and competitive online contest judges", domain: "dsa" }
     ]
   },
   {
     id: 3,
-    question: "What major benchmark or capstone do you want to highlight on your resume?",
+    question: "What kind of capstone achievement do you want to feature on your resume?",
     options: [
-      { text: "Production-ready edge computer vision pipeline or domain-specific AI assistant", domain: "ai" },
-      { text: "Enterprise SaaS platform with secure auth, cloud deployment, and relational/NoSQL schemas", domain: "dev" },
-      { text: "300+ LeetCode problems solved with top contest ranking on Codeforces & LeetCode", domain: "dsa" }
+      { text: "Real-time edge vision inference pipeline or specialized domain RAG copilot", domain: "ai" },
+      { text: "Production enterprise SaaS platform with secure auth, cloud hosting, and relational/NoSQL databases", domain: "dev" },
+      { text: "300+ LeetCode problems solved with high competitive rating on Codeforces & LeetCode", domain: "dsa" }
+    ]
+  },
+  {
+    id: 4,
+    question: "When you analyze a system bottleneck or bug, where do you focus first?",
+    options: [
+      { text: "Loss curve convergence, gradient stability, tensor matrix dimensions, and inference latency", domain: "ai" },
+      { text: "Network payload latency, database query indexing, API endpoints, and client-side state lifecycles", domain: "dev" },
+      { text: "Asymptotic Big-O time and space bounds, recursion stack depth, and edge-case invariants", domain: "dsa" }
+    ]
+  },
+  {
+    id: 5,
+    question: "What is your primary long-term engineering career trajectory?",
+    options: [
+      { text: "AI/ML Engineer, Applied Data Scientist, or Computer Vision Researcher", domain: "ai" },
+      { text: "Full Stack Software Engineer, Backend Systems Architect, or Cloud Application Developer", domain: "dev" },
+      { text: "Core SDE at top-tier product companies (FAANG/MAANG) & Competitive Programmer", domain: "dsa" }
     ]
   }
 ];
 
 const DOMAIN_PROFILES = {
   ai: {
-    title: "Track 01: Artificial Intelligence & Machine Learning",
-    badge: "RECOMMENDED TRACK • AI & ML",
+    id: 'ai',
+    title: "Artificial Intelligence & Machine Learning",
+    trackNumber: "01",
+    badge: "RECOMMENDED SPECIALIZATION • AI & ML",
     anchor: "#domain-ai",
-    summary: "Your engineering inclination leans strongly toward machine intelligence, tensor operations, computer vision, and modern NLP. In this track, you'll master neural network architectures and production MLOps pipelines.",
-    coreTech: ["Python", "PyTorch", "OpenCV", "Transformers", "RAG / Vector DBs"]
+    summary: "Your engineering inclination leans strongly toward machine intelligence, tensor operations, computer vision, and modern NLP. In this track, you will master neural network architectures, real-time edge vision pipelines, and production MLOps deployment.",
+    coreTech: ["Python", "PyTorch", "TensorFlow", "OpenCV", "Hugging Face", "Vector DBs & RAG"]
   },
   dev: {
-    title: "Track 02: Fullstack Systems & Cloud Engineering",
-    badge: "RECOMMENDED TRACK • FULLSTACK DEV",
+    id: 'dev',
+    title: "Fullstack Development (MERN & Java 21)",
+    trackNumber: "02",
+    badge: "RECOMMENDED SPECIALIZATION • FULLSTACK DEV",
     anchor: "#domain-dev",
-    summary: "Your interests align with building production software, robust backend architectures, distributed data layers, and clean UI engineering. In this track, you'll build fullstack web platforms from scratch.",
-    coreTech: ["React", "Node.js", "Express", "MongoDB", "Java 21", "REST APIs"]
+    summary: "Your interests align with building robust production software, scalable backend architectures, distributed data layers, and clean UI engineering. In this track, you will architect fullstack web platforms from ground zero.",
+    coreTech: ["React 19", "Node.js", "Express", "MongoDB", "Java 21", "REST APIs", "Docker"]
   },
   dsa: {
-    title: "Track 03: Technical Data Structures & Algorithms",
-    badge: "RECOMMENDED TRACK • ALGORITHMIC DSA",
+    id: 'dsa',
+    title: "Technical DSA (C++20 & Java)",
+    trackNumber: "03",
+    badge: "RECOMMENDED SPECIALIZATION • TECHNICAL DSA",
     anchor: "#domain-dsa",
-    summary: "Your engineering mindset excels at analytical problem solving, discrete math, and algorithmic efficiency. In this track, you'll prepare for high-bar technical interviews and competitive programming rounds.",
-    coreTech: ["C++ (STL)", "Binary Trees", "Graphs & Shortest Paths", "Dynamic Programming", "LeetCode Sprint"]
+    summary: "Your engineering mindset excels at rigorous analytical problem solving, discrete math, and algorithmic efficiency. In this track, you will systematically master canonical patterns and prepare for competitive rounds and top-tier technical interviews.",
+    coreTech: ["C++20 STL", "Java Collections", "Binary Trees & BSTs", "Graphs & Shortest Paths", "Dynamic Programming", "300+ LeetCode Sprint"]
   }
 };
 
@@ -59,6 +83,7 @@ export default function DomainMatcher() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [result, setResult] = useState(null);
+  const [scores, setScores] = useState({ ai: 0, dev: 0, dsa: 0 });
   const applyUrl = getApplyUrl();
 
   const handleSelectOption = (domain) => {
@@ -68,10 +93,19 @@ export default function DomainMatcher() {
     if (currentStep + 1 < QUESTIONS.length) {
       setCurrentStep(currentStep + 1);
     } else {
-      // Calculate highest score
+      // Calculate weighted score percentages
       const counts = { ai: 0, dev: 0, dsa: 0 };
       nextAnswers.forEach(d => { counts[d] = (counts[d] || 0) + 1; });
 
+      const total = nextAnswers.length;
+      const calculatedScores = {
+        ai: Math.round((counts.ai / total) * 100),
+        dev: Math.round((counts.dev / total) * 100),
+        dsa: Math.round((counts.dsa / total) * 100)
+      };
+      setScores(calculatedScores);
+
+      // Determine top matched domain
       let topDomain = 'dev';
       let maxCount = -1;
       Object.entries(counts).forEach(([dom, count]) => {
@@ -89,6 +123,7 @@ export default function DomainMatcher() {
     setCurrentStep(0);
     setAnswers([]);
     setResult(null);
+    setScores({ ai: 0, dev: 0, dsa: 0 });
   };
 
   const scrollToDomain = (anchor) => {
@@ -107,7 +142,7 @@ export default function DomainMatcher() {
             Which engineering track suits you best?
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '580px', margin: '0 auto' }}>
-            Take our 3-question diagnostic assessment to discover your optimal specialization at CodeLABS.
+            Take our 5-question diagnostic assessment to discover your optimal engineering specialization at CodeLABS.
           </p>
         </div>
 
@@ -172,13 +207,49 @@ export default function DomainMatcher() {
               </span>
             </div>
 
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.75rem' }}>
+            <span className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+              {result.trackNumber} / TRACK
+            </span>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', color: '#faf9f5', fontWeight: 500, margin: '0.2rem 0 0.85rem' }}>
               {result.title}
             </h3>
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.65, marginBottom: '1.5rem' }}>
               {result.summary}
             </p>
+
+            {/* Diagnostic Match Breakdown Grid */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: '0.85rem',
+              background: 'rgba(0, 0, 0, 0.25)',
+              padding: '1.25rem',
+              borderRadius: 'var(--radius-card-sm)',
+              border: 'var(--border-subtle)',
+              marginBottom: '1.75rem'
+            }}>
+              <div>
+                <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block' }}>TRACK 01: AI &amp; ML</span>
+                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '1.1rem', marginTop: '0.15rem' }}>
+                  {scores.ai}% Match
+                </div>
+              </div>
+
+              <div>
+                <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block' }}>TRACK 02: FULLSTACK DEV</span>
+                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '1.1rem', marginTop: '0.15rem' }}>
+                  {scores.dev}% Match
+                </div>
+              </div>
+
+              <div>
+                <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block' }}>TRACK 03: TECHNICAL DSA</span>
+                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '1.1rem', marginTop: '0.15rem' }}>
+                  {scores.dsa}% Match
+                </div>
+              </div>
+            </div>
 
             <div style={{ marginBottom: '2rem' }}>
               <span className="mono text-muted" style={{ fontSize: '0.75rem', display: 'block', marginBottom: '0.5rem' }}>
