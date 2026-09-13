@@ -23,6 +23,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/api/articles', require('../server/routes/articleRoutes'));
 app.use('/api/members', require('../server/routes/memberRoutes'));
 app.use('/api/events', require('../server/routes/eventRoutes'));
+app.use('/api/certificates', require('../server/routes/certificateRoutes'));
 
 app.get('/api/health', (req, res) => {
   res.json({

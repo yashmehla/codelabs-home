@@ -743,7 +743,9 @@ export default function Home() {
       <section className="section alt-bg" style={{ padding: '4rem 0 5.5rem' }}>
         <div className="container">
           <div className="claude-cta-card">
-            <h2 className="claude-cta-title">Ready to build with CodeLABS?</h2>
+            <h2 className="claude-cta-title">
+              Ready to build with <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span>?
+            </h2>
             <p className="claude-cta-desc">
               Applications for the inaugural Fall 2026 cohort open in September 2026. Join a community of builders and engineers at JMIT Radaur.
             </p>

@@ -1623,23 +1623,47 @@ body {
 .member-pass-foot {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.95rem;
-  padding-top: 0.85rem;
-  border-top: var(--border-subtle);
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.member-pass-foot a {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.16s ease;
-}
-
-.member-pass-foot a:hover {
+.member-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
   color: #faf9f5;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.member-link-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.member-link-btn svg {
+  color: var(--text-secondary);
+  transition: color 0.16s ease;
+  flex-shrink: 0;
+}
+
+.member-link-btn:hover svg {
+  color: #ffffff;
 }
 
 /* Events Page */
