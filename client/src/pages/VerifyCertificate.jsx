@@ -87,31 +87,19 @@ export default function VerifyCertificate() {
         </div>
 
         {/* Search Bar */}
-        <div className="claude-card" style={{ padding: '1.75rem 2rem', marginBottom: '2.25rem' }}>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div className="claude-card verify-search-card">
+          <form onSubmit={handleSubmit} className="verify-search-form">
             <input
               type="text"
-              placeholder="Enter Certificate ID (e.g. CL-2026-FSD-042 or CL-EVE-9982)..."
+              placeholder="Enter Certificate ID (e.g. CL-2026-FSD-042)..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              style={{
-                flex: 1,
-                minWidth: '240px',
-                padding: '0.85rem 1.25rem',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: 'var(--border-subtle)',
-                borderRadius: 'var(--radius-pill)',
-                color: '#ffffff',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.9rem',
-                outline: 'none'
-              }}
+              className="verify-search-input"
             />
             <button
               type="submit"
-              className="btn-white"
+              className="btn-white verify-submit-btn"
               disabled={loading}
-              style={{ padding: '0.85rem 1.75rem' }}
             >
               {loading ? 'Verifying...' : 'Verify Credential \u2192'}
             </button>
