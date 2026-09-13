@@ -2252,13 +2252,74 @@ body {
   }
 }
 
-.certificate-card {
+/* ==========================================================================
+   VERIFY CERTIFICATE CREDENTIAL PANEL (CLAUDE WARM WHITE THEME)
+   ========================================================================== */
+.verify-cert-panel {
+  background: var(--bg-light-panel);
+  color: var(--text-dark);
+  border: var(--border-light-panel);
+  border-radius: var(--radius-card);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-light-panel);
+  position: relative;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.certificate-card:hover {
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+.verify-cert-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
 }
+
+.verify-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: #e8f7ec;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  color: #15803d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.verify-attr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  background: #f4f2eb;
+  padding: 1.5rem;
+  border-radius: var(--radius-card-sm);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  margin-bottom: 1.75rem;
+}
+
+.verify-seal-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  color: var(--accent-red);
+}
+
+@media (max-width: 640px) {
+  .verify-cert-panel {
+    padding: 1.5rem 1.25rem;
+  }
+  .verify-attr-grid {
+    grid-template-columns: 1fr;
+    padding: 1.15rem;
+    gap: 1rem;
+  }
+}
+
 
 /* ==========================================================================
    DOMAIN MATCHER / DIAGNOSTIC QUIZ (CLAUDE WARM WHITE & MOBILE-OPTIMIZED)
