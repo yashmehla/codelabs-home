@@ -29,7 +29,20 @@ router.get('/:id', async (req, res) => {
 // POST /api/events - Create new event (Admin Protected)
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
-    const { title, category, description, status, date, location, registrationUrl } = req.body;
+    const {
+      title,
+      category,
+      description,
+      status,
+      date,
+      time,
+      venue,
+      location,
+      mode,
+      speaker,
+      registrationLink,
+      registrationUrl
+    } = req.body;
 
     if (!title || !description) {
       return res.status(400).json({
@@ -38,14 +51,22 @@ router.post('/', authenticateAdmin, async (req, res) => {
       });
     }
 
+    const regLink = registrationLink || registrationUrl || '';
+    const loc = venue || location || 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT';
+
     const event = await Event.create({
-      title,
+      title: title.trim(),
       category: category || 'WORKSHOP',
-      description,
-      status: status || 'Coming Soon',
+      description: description.trim(),
+      status: status || 'UPCOMING',
       date: date || 'September 2026',
-      location: location || 'CSE Department Labs, JMIT Radaur',
-      registrationUrl: registrationUrl || ''
+      time: time || '2:00 PM - 4:00 PM',
+      venue: loc,
+      location: loc,
+      mode: mode || 'In-Person',
+      speaker: speaker || '',
+      registrationLink: regLink,
+      registrationUrl: regLink
     });
 
     res.status(201).json({

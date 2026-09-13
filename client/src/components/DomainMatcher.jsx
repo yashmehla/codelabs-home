@@ -153,10 +153,10 @@ export default function DomainMatcher() {
         {!result ? (
           <div className="quiz-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+              <span className="mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-red)' }}>
                 QUESTION {currentStep + 1} OF {QUESTIONS.length}
               </span>
-              <span className="mono text-muted" style={{ fontSize: '0.72rem' }}>
+              <span className="mono" style={{ fontSize: '0.72rem', color: '#6a6861' }}>
                 {progressPercent}% Complete
               </span>
             </div>
@@ -168,7 +168,7 @@ export default function DomainMatcher() {
               />
             </div>
 
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.05rem, 2.4vw, 1.22rem)', color: '#faf9f5', fontWeight: 500, lineHeight: 1.35, marginBottom: '0.95rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.05rem, 2.4vw, 1.25rem)', color: '#141413', fontWeight: 500, lineHeight: 1.35, marginBottom: '0.95rem' }}>
               {QUESTIONS[currentStep].question}
             </h3>
 
@@ -196,48 +196,48 @@ export default function DomainMatcher() {
               </span>
             </div>
 
-            <span className="mono text-accent" style={{ fontSize: '0.72rem', fontWeight: 700 }}>
+            <span className="mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-red)' }}>
               {result.trackNumber} / TRACK
             </span>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.25rem, 3.2vw, 1.6rem)', color: '#faf9f5', fontWeight: 500, margin: '0.15rem 0 0.5rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.25rem, 3.2vw, 1.6rem)', color: '#141413', fontWeight: 500, margin: '0.15rem 0 0.5rem' }}>
               {result.title}
             </h3>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
+            <p style={{ color: '#52504a', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
               {result.summary}
             </p>
 
             {/* Diagnostic Match Breakdown Grid */}
             <div className="quiz-scores-grid">
               <div className="quiz-score-item">
-                <span className="mono text-muted" style={{ fontSize: '0.65rem', display: 'block' }}>TRACK 01: AI &amp; ML</span>
-                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
+                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: '#6a6861' }}>TRACK 01: AI &amp; ML</span>
+                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red)' : '#141413', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.ai}% Match
                 </div>
               </div>
 
               <div className="quiz-score-item">
-                <span className="mono text-muted" style={{ fontSize: '0.65rem', display: 'block' }}>TRACK 02: FULLSTACK</span>
-                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
+                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: '#6a6861' }}>TRACK 02: FULLSTACK</span>
+                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red)' : '#141413', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.dev}% Match
                 </div>
               </div>
 
               <div className="quiz-score-item">
-                <span className="mono text-muted" style={{ fontSize: '0.65rem', display: 'block' }}>TRACK 03: TECHNICAL DSA</span>
-                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red-bright)' : '#faf9f5', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
+                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: '#6a6861' }}>TRACK 03: TECHNICAL DSA</span>
+                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red)' : '#141413', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.dsa}% Match
                 </div>
               </div>
             </div>
 
             <div style={{ marginBottom: '0.85rem' }}>
-              <span className="mono text-muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: '0.35rem' }}>
+              <span className="mono" style={{ fontSize: '0.68rem', display: 'block', marginBottom: '0.35rem', color: '#6a6861' }}>
                 PRIMARY TECHNOLOGIES COVERED:
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                 {result.coreTech.map((tech, i) => (
-                  <span key={i} className="dark-pill" style={{ fontSize: '0.72rem', padding: '0.18rem 0.55rem' }}>
+                  <span key={i} className="quiz-tech-pill">
                     {tech}
                   </span>
                 ))}
@@ -248,7 +248,7 @@ export default function DomainMatcher() {
               <button
                 type="button"
                 onClick={() => scrollToDomain(result.anchor)}
-                className="btn-white btn-sm"
+                className="quiz-btn-dark"
               >
                 Inspect Curriculum &darr;
               </button>
@@ -256,14 +256,14 @@ export default function DomainMatcher() {
                 href={applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-outline btn-sm external-apply-btn"
+                className="quiz-btn-outline external-apply-btn"
               >
                 Apply for Intake &rarr;
               </a>
               <button
                 type="button"
                 onClick={handleReset}
-                className="btn-outline btn-sm btn-retake"
+                className="quiz-btn-retake"
               >
                 Retake Diagnostic
               </button>

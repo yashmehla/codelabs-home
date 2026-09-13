@@ -3,35 +3,59 @@ const mongoose = require('mongoose');
 const eventSchema = new mongoose.Schema({
   title: {
     type: String,
-    required: true
+    required: true,
+    trim: true
   },
   category: {
     type: String,
-    default: 'WORKSHOP'
+    default: 'WORKSHOP',
+    trim: true
   },
   description: {
     type: String,
-    required: true
+    required: true,
+    trim: true
   },
   status: {
     type: String,
-    enum: ['Coming Soon', 'Registration Open', 'Live', 'Completed'],
-    default: 'Coming Soon'
+    default: 'UPCOMING',
+    trim: true
   },
   date: {
     type: String,
     default: 'September 2026'
   },
+  time: {
+    type: String,
+    default: '2:00 PM - 4:00 PM'
+  },
+  venue: {
+    type: String,
+    default: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT'
+  },
   location: {
     type: String,
     default: 'CSE Department Labs, JMIT Radaur'
   },
+  mode: {
+    type: String,
+    default: 'In-Person'
+  },
+  speaker: {
+    type: String,
+    default: ''
+  },
+  registrationLink: {
+    type: String,
+    default: ''
+  },
   registrationUrl: {
     type: String,
-    default: 'https://docs.google.com/forms/d/e/1FAIpQLScCodeLABS2026/viewform'
+    default: ''
   }
 }, {
   timestamps: true
 });
 
 module.exports = mongoose.model('Event', eventSchema);
+

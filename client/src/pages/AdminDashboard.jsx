@@ -352,7 +352,7 @@ export default function AdminDashboard() {
       resetEventForm();
       fetchEventsList();
     } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to save event.', type: 'error' });
+      setMessage({ text: err.response?.data?.message || err.message || 'Failed to save event.', type: 'error' });
     }
   };
 
@@ -361,12 +361,12 @@ export default function AdminDashboard() {
     setEventForm({
       title: evt.title || '',
       category: evt.category || 'WORKSHOP',
-      date: evt.date ? new Date(evt.date).toISOString().split('T')[0] : '',
+      date: evt.date ? (String(evt.date).includes('T') ? new Date(evt.date).toISOString().split('T')[0] : evt.date) : '',
       time: evt.time || '',
-      venue: evt.venue || '',
+      venue: evt.venue || evt.location || '',
       mode: evt.mode || 'In-Person',
       speaker: evt.speaker || '',
-      registrationLink: evt.registrationLink || '',
+      registrationLink: evt.registrationLink || evt.registrationUrl || '',
       description: evt.description || '',
       status: evt.status || 'UPCOMING'
     });
@@ -383,7 +383,7 @@ export default function AdminDashboard() {
       setMessage({ text: 'Event removed successfully.', type: 'success' });
       fetchEventsList();
     } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to delete event.', type: 'error' });
+      setMessage({ text: err.response?.data?.message || err.message || 'Failed to delete event.', type: 'error' });
       fetchEventsList();
     }
   };
@@ -451,7 +451,7 @@ export default function AdminDashboard() {
       resetCertForm();
       fetchCertificatesList(adminKey);
     } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to issue certificate.', type: 'error' });
+      setMessage({ text: err.response?.data?.message || err.message || 'Failed to issue certificate.', type: 'error' });
     }
   };
 

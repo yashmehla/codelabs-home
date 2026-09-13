@@ -31,8 +31,8 @@ const certificateSchema = new mongoose.Schema({
   },
   track: {
     type: String,
-    enum: ['AI & ML', 'Fullstack Systems', 'Technical DSA', 'General / Club Event'],
-    default: 'General / Club Event'
+    default: 'General / Club Event',
+    trim: true
   },
   issueDate: {
     type: Date,
@@ -40,7 +40,8 @@ const certificateSchema = new mongoose.Schema({
   },
   issuer: {
     type: String,
-    default: 'CodeLABS Executive Council • JMIT Radaur'
+    default: 'CodeLABS Executive Council • JMIT Radaur',
+    trim: true
   },
   isActive: {
     type: Boolean,
