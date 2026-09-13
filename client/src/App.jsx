@@ -4,6 +4,7 @@ import CyberLaserCanvas from './components/CyberLaserCanvas';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CommandPalette from './components/CommandPalette';
+import ScrollToTop from './components/ScrollToTop';
 
 import Home from './pages/Home';
 import Domains from './pages/Domains';
@@ -18,6 +19,9 @@ import NotFound from './pages/NotFound';
 export default function App() {
   return (
     <div className="app-layout">
+      {/* Scroll restoration on every navigation */}
+      <ScrollToTop />
+
       {/* 60FPS Cyber Laser Grid Background */}
       <CyberLaserCanvas />
 
