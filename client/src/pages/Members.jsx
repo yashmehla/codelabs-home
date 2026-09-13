@@ -188,23 +188,23 @@ export default function Members() {
             </div>
           </div>
 
-          {/* State: Loading Shimmer Skeleton Cards */}
+          {/* State: Loading Shimmer Skeleton Cards (Warm White Theme) */}
           {loading ? (
             <div className="members-roster-grid">
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <article key={n} className="member-pass-card skeleton-card" style={{ padding: '1.75rem 1.5rem', background: 'var(--bg-surface)' }}>
+                <article key={n} className="member-pass-card" style={{ pointerEvents: 'none' }}>
                   <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <div className="skeleton-box" style={{ width: '48px', height: '48px', borderRadius: '50%', flexShrink: 0 }} />
+                    <div className="skeleton-box-light" style={{ width: '54px', height: '54px', borderRadius: 'var(--radius-pill)', flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="skeleton-box" style={{ width: '60%', height: '18px', marginBottom: '6px', borderRadius: '4px' }} />
-                      <div className="skeleton-box" style={{ width: '85%', height: '13px', borderRadius: '4px' }} />
+                      <div className="skeleton-box-light" style={{ width: '60%', height: '18px', marginBottom: '6px', borderRadius: '4px' }} />
+                      <div className="skeleton-box-light" style={{ width: '85%', height: '13px', borderRadius: '3px' }} />
                     </div>
                   </div>
-                  <div className="skeleton-box" style={{ width: '100%', height: '14px', marginBottom: '8px', borderRadius: '4px' }} />
-                  <div className="skeleton-box" style={{ width: '92%', height: '14px', marginBottom: '1.5rem', borderRadius: '4px' }} />
+                  <div className="skeleton-box-light" style={{ width: '100%', height: '14px', marginBottom: '6px', borderRadius: '3px' }} />
+                  <div className="skeleton-box-light" style={{ width: '92%', height: '14px', marginBottom: '1.5rem', borderRadius: '3px' }} />
                   <div style={{ display: 'flex', gap: '0.65rem' }}>
-                    <div className="skeleton-box" style={{ width: '65px', height: '22px', borderRadius: 'var(--radius-pill)' }} />
-                    <div className="skeleton-box" style={{ width: '65px', height: '22px', borderRadius: 'var(--radius-pill)' }} />
+                    <div className="skeleton-box-light" style={{ width: '75px', height: '28px', borderRadius: 'var(--radius-pill)' }} />
+                    <div className="skeleton-box-light" style={{ width: '80px', height: '28px', borderRadius: 'var(--radius-pill)' }} />
                   </div>
                 </article>
               ))}

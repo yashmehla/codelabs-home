@@ -1551,17 +1551,20 @@ body {
 }
 
 .member-pass-card {
-  background: var(--bg-surface);
-  border: var(--border-subtle);
+  background: var(--bg-light-panel);
+  color: var(--text-dark);
+  border: var(--border-light-panel);
   border-radius: var(--radius-card);
-  padding: 1.75rem;
+  padding: 1.85rem;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-light-panel);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .member-pass-card:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.28);
 }
 
 .member-pass-profile {
@@ -1576,8 +1579,8 @@ body {
   height: 54px;
   border-radius: var(--radius-pill);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #f0eee6;
   flex-shrink: 0;
 }
 
@@ -1591,21 +1594,21 @@ body {
   font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 400;
-  color: #faf9f5;
+  color: #141413;
   line-height: 1.2;
 }
 
 .member-pass-role {
   font-size: 0.8rem;
-  color: var(--accent-red-bright);
-  font-weight: 500;
+  color: var(--accent-red);
+  font-weight: 600;
   margin-top: 2px;
 }
 
 .member-dept-text {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: var(--text-dim);
+  color: #6a6861;
   margin-top: 2px;
 }
 
@@ -1616,7 +1619,7 @@ body {
 
 .member-bio-text {
   font-size: 0.88rem;
-  color: var(--text-secondary);
+  color: #52504a;
   line-height: 1.6;
 }
 
@@ -1627,7 +1630,7 @@ body {
   flex-wrap: wrap;
   gap: 0.65rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .member-link-btn {
@@ -1636,34 +1639,34 @@ body {
   justify-content: center;
   gap: 0.45rem;
   padding: 0.45rem 0.85rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.14);
   border-radius: var(--radius-pill);
-  color: #faf9f5;
+  color: #141413;
   font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.16s ease;
   text-decoration: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .member-link-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  background: #f7f6f2;
+  border-color: rgba(0, 0, 0, 0.3);
+  color: #141413;
   transform: translateY(-1px);
 }
 
 .member-link-btn svg {
-  color: var(--text-secondary);
+  color: #6a6861;
   transition: color 0.16s ease;
   flex-shrink: 0;
 }
 
 .member-link-btn:hover svg {
-  color: #ffffff;
+  color: #141413;
 }
 
 /* Events Page */
@@ -2174,6 +2177,15 @@ body {
   }
 }
 
+@keyframes skeleton-shimmer-light {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .skeleton-box {
   background: linear-gradient(
     90deg,
@@ -2184,6 +2196,19 @@ body {
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.8s ease-in-out infinite;
   border-radius: var(--radius-xs);
+  display: block;
+}
+
+.skeleton-box-light {
+  background: linear-gradient(
+    90deg,
+    #e8e6df 0%,
+    #f3f1ea 50%,
+    #e8e6df 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer-light 1.6s ease-in-out infinite;
+  border-radius: 4px;
   display: block;
 }
 

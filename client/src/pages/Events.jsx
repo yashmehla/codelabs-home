@@ -163,37 +163,47 @@ export default function Events() {
       <section className="section" style={{ paddingTop: '1.5rem', paddingBottom: '4.5rem' }}>
         <div className="container" style={{ maxWidth: '880px' }}>
           
-          {/* State 1: Loading Skeleton Screen */}
+          {/* State 1: Loading Skeleton Screen (Single Warm White Card with Realistic Lines) */}
           {loading ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                <span className="mono text-muted" style={{ fontSize: '0.75rem' }}>
+                <span className="mono text-muted" style={{ fontSize: '0.75rem', letterSpacing: '0.04em' }}>
                   FETCHING SCHEDULE...
                 </span>
               </div>
-              {[1, 2, 3].map((n) => (
-                <article key={n} className="event-card-modern skeleton-card" style={{ padding: '2rem 2.25rem', background: '#fbfaf7', border: '1px solid rgba(0, 0, 0, 0.1)' }}>
-                  <div className="event-date-badge" style={{ background: '#f0eee6', border: '1px solid rgba(0,0,0,0.06)' }}>
-                    <div className="skeleton-box" style={{ width: '36px', height: '12px', margin: '0 auto 6px', borderRadius: '3px' }} />
-                    <div className="skeleton-box" style={{ width: '42px', height: '28px', margin: '0 auto 6px', borderRadius: '4px' }} />
-                    <div className="skeleton-box" style={{ width: '30px', height: '10px', margin: '0 auto', borderRadius: '3px' }} />
+              <article className="event-card-modern" style={{ pointerEvents: 'none' }}>
+                {/* Skeleton Date Badge */}
+                <div className="event-date-badge" style={{ background: '#f5f4ee', border: '1px solid rgba(0,0,0,0.06)' }}>
+                  <div className="skeleton-box-light" style={{ width: '32px', height: '11px', margin: '0 auto 6px', borderRadius: '3px' }} />
+                  <div className="skeleton-box-light" style={{ width: '38px', height: '26px', margin: '0 auto 6px', borderRadius: '4px' }} />
+                  <div className="skeleton-box-light" style={{ width: '28px', height: '9px', margin: '0 auto', borderRadius: '3px' }} />
+                </div>
+
+                {/* Skeleton Content */}
+                <div className="event-content-main">
+                  <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.85rem' }}>
+                    <div className="skeleton-box-light" style={{ width: '85px', height: '20px', borderRadius: 'var(--radius-pill)' }} />
+                    <div className="skeleton-box-light" style={{ width: '95px', height: '20px', borderRadius: 'var(--radius-pill)' }} />
                   </div>
-                  <div className="event-content-main">
-                    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.85rem' }}>
-                      <div className="skeleton-box" style={{ width: '80px', height: '18px', borderRadius: 'var(--radius-pill)' }} />
-                      <div className="skeleton-box" style={{ width: '90px', height: '18px', borderRadius: 'var(--radius-pill)' }} />
-                    </div>
-                    <div className="skeleton-box" style={{ width: '65%', height: '26px', marginBottom: '0.85rem', borderRadius: '4px' }} />
-                    <div className="skeleton-box" style={{ width: '100%', height: '14px', marginBottom: '0.45rem', borderRadius: '4px' }} />
-                    <div className="skeleton-box" style={{ width: '88%', height: '14px', marginBottom: '1.25rem', borderRadius: '4px' }} />
-                    <div className="skeleton-box" style={{ width: '100%', height: '40px', marginBottom: '1rem', borderRadius: 'var(--radius-card-sm)' }} />
-                    <div style={{ display: 'flex', gap: '0.65rem' }}>
-                      <div className="skeleton-box" style={{ width: '130px', height: '32px', borderRadius: 'var(--radius-pill)' }} />
-                      <div className="skeleton-box" style={{ width: '120px', height: '32px', borderRadius: 'var(--radius-pill)' }} />
-                    </div>
+
+                  <div className="skeleton-box-light" style={{ width: '60%', height: '24px', marginBottom: '0.85rem', borderRadius: '4px' }} />
+                  <div className="skeleton-box-light" style={{ width: '100%', height: '14px', marginBottom: '0.45rem', borderRadius: '3px' }} />
+                  <div className="skeleton-box-light" style={{ width: '82%', height: '14px', marginBottom: '1.25rem', borderRadius: '3px' }} />
+
+                  {/* Metadata Chips Skeleton */}
+                  <div className="event-meta-chips" style={{ background: '#f5f4ee' }}>
+                    <div className="skeleton-box-light" style={{ width: '130px', height: '16px', borderRadius: '3px' }} />
+                    <div className="skeleton-box-light" style={{ width: '160px', height: '16px', borderRadius: '3px' }} />
+                    <div className="skeleton-box-light" style={{ width: '90px', height: '16px', borderRadius: '3px' }} />
                   </div>
-                </article>
-              ))}
+
+                  {/* Action Buttons Skeleton */}
+                  <div className="event-action-bar">
+                    <div className="skeleton-box-light" style={{ width: '135px', height: '32px', borderRadius: 'var(--radius-pill)' }} />
+                    <div className="skeleton-box-light" style={{ width: '125px', height: '32px', borderRadius: 'var(--radius-pill)' }} />
+                  </div>
+                </div>
+              </article>
             </div>
           ) : events.length > 0 ? (
             /* State 2: Active Scheduled Events List (Rendered with Claude Warm White Theme) */
