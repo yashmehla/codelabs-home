@@ -1135,8 +1135,8 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
-          </div>
         )}
+
 
         {/* ====================================================================
             TAB 2: EVENTS & SPRINTS
@@ -1568,8 +1568,8 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
-          </div>
         )}
+
 
         {/* ====================================================================
             TAB 4: CERTIFICATES & CREDENTIALS
@@ -1781,9 +1781,9 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
-          </div>
         )}
       </div>
     </main>
   );
 }
+
