@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd
+        http://www.google.com/schemas/sitemap-image/1.1
+        http://www.google.com/schemas/sitemap-image/1.1/sitemap-image.xsd">
+
+  <!-- 1. Home / Overview -->
+  <url>
+    <loc>https://thecodelabs.org/</loc>
+    <lastmod>2026-09-16T20:57:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://thecodelabs.org/assets/logo.png</image:loc>
+      <image:title>CodeLABS Official Logo • JMIT Radaur</image:title>
+      <image:caption>Official Technical &amp; Computing Club at Seth Jai Parkash Mukand Lal Institute of Engineering and Technology</image:caption>
+    </image:image>
+  </url>
+
+  <!-- 2. Curriculum & Specialized Domains -->
+  <url>
+    <loc>https://thecodelabs.org/domains</loc>
+    <lastmod>2026-09-16T20:57:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 3. Members, Leads & Faculty Mentors -->
+  <url>
+    <loc>https://thecodelabs.org/members</loc>
+    <lastmod>2026-09-16T20:57:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 4. Events, Hackathons & Workshops Pipeline -->
+  <url>
+    <loc>https://thecodelabs.org/events</loc>
+    <lastmod>2026-09-16T20:57:00+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 5. Official Newsroom & Announcements Index -->
+  <url>
+    <loc>https://thecodelabs.org/news</loc>
+    <lastmod>2026-09-16T20:57:00+00:00</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 6. Certificate & Credential Verification -->
+  <url>
+    <loc>https://thecodelabs.org/verify</loc>
+    <lastmod>2026-09-16T20:57:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- 7. News Article: CodeLABS Official Launch -->
+  <url>
+    <loc>https://thecodelabs.org/news/codelabs-official-launch-august-2026</loc>
+    <lastmod>2026-08-20T10:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 8. News Article: Fall 2026 Intake Roadmap -->
+  <url>
+    <loc>https://thecodelabs.org/news/fall-2026-intake-roadmap</loc>
+    <lastmod>2026-08-24T14:30:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 9. News Article: Fullstack & Algorithmic Rigor Guide -->
+  <url>
+    <loc>https://thecodelabs.org/news/fullstack-and-algorithmic-rigor-guide</loc>
+    <lastmod>2026-08-28T09:15:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 10. News Article: Foundation Announcement (Custom ID) -->
+  <url>
+    <loc>https://thecodelabs.org/news/article_launch_2026</loc>
+    <lastmod>2026-08-20T10:00:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 11. News Article: Fall Intakes (Custom ID) -->
+  <url>
+    <loc>https://thecodelabs.org/news/article_fall_intakes_2026</loc>
+    <lastmod>2026-08-25T14:30:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 12. News Article: Workshop Roadmap (Custom ID) -->
+  <url>
+    <loc>https://thecodelabs.org/news/article_workshop_preview</loc>
+    <lastmod>2026-08-28T11:15:00+00:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+</urlset>
