@@ -5,6 +5,5 @@ Disallow: /admin
 Disallow: /news/admin
 Disallow: /api/
 
-# Sitemap index & locations
+# Sitemap location
 Sitemap: https://thecodelabs.org/sitemap.xml
-Sitemap: https://thecodelabs.org/assets/sitemap.xml
