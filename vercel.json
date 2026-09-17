@@ -38,7 +38,7 @@
       "handle": "filesystem"
     },
     {
-      "src": "/(.*)",
+      "src": "/((?!assets/|api/|.*\\.[a-zA-Z0-9]+$).*)",
       "dest": "client/index.html"
     }
   ]
