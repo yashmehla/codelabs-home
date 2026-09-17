@@ -5,7 +5,7 @@
       "destination": "https://<your-deployed-backend-url>/api/:path*"
     },
     {
-      "source": "/((?!assets/|api/|.*\\.[a-zA-Z0-9]+$).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
