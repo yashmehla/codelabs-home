@@ -34,8 +34,9 @@ app.use('/api/events', require('../server/routes/eventRoutes'));
 app.use('/api/certificates', require('../server/routes/certificateRoutes'));
 
 // HTML Helper for Social Crawler Open Graph Metatags
-function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.org/assets/logo.png', cardType = 'summary', imageWidth = 300, imageHeight = 300 }) {
+function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.org/assets/favicon-wa.jpg', cardType = 'summary', imageWidth = 120, imageHeight = 120 }) {
   const fullTitle = title.includes('CodeLABS') ? title : `${title} • CodeLABS`;
+  const imageType = image.endsWith('.jpg') || image.endsWith('.jpeg') ? 'image/jpeg' : (image.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,7 +54,7 @@ function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${image}">
   <meta property="og:image:secure_url" content="${image}">
-  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:type" content="${imageType}">
   <meta property="og:image:width" content="${imageWidth}">
   <meta property="og:image:height" content="${imageHeight}">
   <meta property="og:image:alt" content="CodeLABS">
@@ -84,10 +85,10 @@ app.get('/members', (req, res) => {
     title: 'Members, Leadership & Mentors',
     description: 'Meet the executive council, domain leads, and faculty mentors guiding CodeLABS computing club at JMIT Radaur.',
     url: 'https://thecodelabs.org/members',
-    image: 'https://thecodelabs.org/assets/logo.png',
+    image: 'https://thecodelabs.org/assets/favicon-wa.jpg',
     cardType: 'summary',
-    imageWidth: 300,
-    imageHeight: 300
+    imageWidth: 120,
+    imageHeight: 120
   }));
 });
 
@@ -98,10 +99,10 @@ app.get('/domains', (req, res) => {
     title: 'Curriculum & Specialized Domains',
     description: 'Explore CodeLABS engineering tracks: Artificial Intelligence & ML, Fullstack Web Development, and Data Structures & Algorithms at JMIT Radaur.',
     url: 'https://thecodelabs.org/domains',
-    image: 'https://thecodelabs.org/assets/logo.png',
+    image: 'https://thecodelabs.org/assets/favicon-wa.jpg',
     cardType: 'summary',
-    imageWidth: 300,
-    imageHeight: 300
+    imageWidth: 120,
+    imageHeight: 120
   }));
 });
 
@@ -112,10 +113,10 @@ app.get('/events', (req, res) => {
     title: 'Events, Hackathons & Technical Sprints',
     description: 'Explore upcoming workshops, competitive programming contests, hackathons, and guest engineering sessions at CodeLABS JMIT Radaur.',
     url: 'https://thecodelabs.org/events',
-    image: 'https://thecodelabs.org/assets/logo.png',
+    image: 'https://thecodelabs.org/assets/favicon-wa.jpg',
     cardType: 'summary',
-    imageWidth: 300,
-    imageHeight: 300
+    imageWidth: 120,
+    imageHeight: 120
   }));
 });
 
@@ -126,10 +127,10 @@ app.get('/news', (req, res) => {
     title: 'Official Newsroom & Announcements',
     description: 'Latest official notices, engineering updates, cohort roadmaps, and intake announcements from CodeLABS JMIT Radaur.',
     url: 'https://thecodelabs.org/news',
-    image: 'https://thecodelabs.org/assets/logo.png',
+    image: 'https://thecodelabs.org/assets/favicon-wa.jpg',
     cardType: 'summary',
-    imageWidth: 300,
-    imageHeight: 300
+    imageWidth: 120,
+    imageHeight: 120
   }));
 });
 
@@ -181,10 +182,10 @@ app.get(['/verify', '/verify/:certId'], (req, res) => {
     title: 'Certificate & Credential Verification',
     description: 'Official credential verification portal for CodeLABS JMIT Radaur. Verify cohort completion, workshop credentials, and award certificates.',
     url: 'https://thecodelabs.org/verify',
-    image: 'https://thecodelabs.org/assets/logo.png',
+    image: 'https://thecodelabs.org/assets/favicon-wa.jpg',
     cardType: 'summary',
-    imageWidth: 300,
-    imageHeight: 300
+    imageWidth: 120,
+    imageHeight: 120
   }));
 });
 
