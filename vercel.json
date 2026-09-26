@@ -35,6 +35,14 @@
       "dest": "client/robots.txt"
     },
     {
+      "src": "/llms.txt",
+      "dest": "client/llms.txt"
+    },
+    {
+      "src": "/llms-full.txt",
+      "dest": "client/llms-full.txt"
+    },
+    {
       "handle": "filesystem"
     },
     {
