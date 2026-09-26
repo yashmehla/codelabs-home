@@ -43,6 +43,17 @@
       "dest": "client/llms-full.txt"
     },
     {
+      "src": "/(members|domains|events|news|verify)(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Discordbot|Slackbot|SkypeUriPreview|Applebot).*"
+        }
+      ],
+      "dest": "api/index.js"
+    },
+    {
       "handle": "filesystem"
     },
     {
