@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getMembers } from '../services/api';
+import { setPageSEO } from '../utils/seo';
 
 const DEFAULT_MEMBERS = [
   {
@@ -73,6 +74,12 @@ export default function Members() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setPageSEO({
+      title: 'Members, Leadership & Mentors',
+      description: 'Meet the executive council, domain leads, and faculty mentors guiding CodeLABS computing club at JMIT Radaur.',
+      path: '/members'
+    });
+
     let isMounted = true;
     getMembers('all')
       .then(res => {

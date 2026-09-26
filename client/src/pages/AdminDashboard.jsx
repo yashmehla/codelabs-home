@@ -19,6 +19,7 @@ import {
   updateMember,
   deleteMember
 } from '../services/api';
+import { setPageSEO } from '../utils/seo';
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
 const ADMIN_PASS_STORAGE_KEY = "codelabs_admin_secret_pass";
@@ -116,6 +117,12 @@ export default function AdminDashboard() {
   });
 
   useEffect(() => {
+    setPageSEO({
+      title: 'Operations & Administration Portal',
+      description: 'CodeLABS internal management and editorial dashboard.',
+      path: '/admin'
+    });
+
     const savedPass = localStorage.getItem(ADMIN_PASS_STORAGE_KEY);
     if (savedPass) {
       verifyAdmin(savedPass)

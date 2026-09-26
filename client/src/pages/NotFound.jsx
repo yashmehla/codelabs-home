@@ -1,9 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
+import { setPageSEO } from '../utils/seo';
 
 export default function NotFound() {
   const applyUrl = getApplyUrl();
+
+  useEffect(() => {
+    setPageSEO({
+      title: '404 - Page Not Found',
+      description: 'The requested page could not be found on CodeLABS.',
+      path: '/404'
+    });
+  }, []);
 
   return (
     <main className="section" style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

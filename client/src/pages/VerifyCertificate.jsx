@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { verifyCertificate } from '../services/api';
+import { setPageSEO } from '../utils/seo';
 
 export default function VerifyCertificate() {
   const { certId: paramCertId } = useParams();
@@ -26,6 +27,12 @@ export default function VerifyCertificate() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    setPageSEO({
+      title: 'Certificate & Credential Verification',
+      description: 'Official credential verification portal for CodeLABS JMIT Radaur. Verify cohort completion, workshop credentials, and award certificates.',
+      path: '/verify'
+    });
+
     const targetId = paramCertId || queryCertId;
     if (targetId) {
       setSearchInput(targetId);

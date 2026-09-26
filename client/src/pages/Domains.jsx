@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
+import { setPageSEO } from '../utils/seo';
 import DomainMatcher from '../components/DomainMatcher';
 
 export default function Domains() {
@@ -9,6 +10,11 @@ export default function Domains() {
 
   useEffect(() => {
     setApplyUrl(getApplyUrl());
+    setPageSEO({
+      title: 'Curriculum & Specialized Domains',
+      description: 'Explore CodeLABS engineering tracks: Artificial Intelligence & ML, Fullstack Web Development, and Data Structures & Algorithms.',
+      path: '/domains'
+    });
   }, []);
 
   useEffect(() => {

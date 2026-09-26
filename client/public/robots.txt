@@ -1,9 +1,37 @@
-# robots.txt for CodeLABS (JMIT Radaur)
+# robots.txt for CodeLABS • JMIT Radaur
+# https://thecodelabs.org/
+
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /news/admin
 Disallow: /api/
 
-# Sitemap location
+# AI Crawlers & Agents (Full Public Access)
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /news/admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /news/admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /news/admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /news/admin
+Disallow: /api/
+
+# Sitemap & LLMs Knowledge Standard
 Sitemap: https://thecodelabs.org/sitemap.xml
+# LLMs knowledge standard: https://thecodelabs.org/llms.txt

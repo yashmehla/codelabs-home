@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 import { getEvents } from '../services/api';
+import { setPageSEO } from '../utils/seo';
 
 /**
  * Robust date parser that prevents UTC-offset shifts and formats cleanly
@@ -116,6 +117,11 @@ export default function Events() {
 
   useEffect(() => {
     setApplyUrl(getApplyUrl());
+    setPageSEO({
+      title: 'Events, Hackathons & Technical Sprints',
+      description: 'Explore upcoming workshops, competitive programming contests, hackathons, and guest engineering sessions at CodeLABS JMIT Radaur.',
+      path: '/events'
+    });
     fetchEvents();
   }, []);
 

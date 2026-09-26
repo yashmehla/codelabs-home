@@ -1,0 +1,39 @@
+# CodeLABS • JMIT Radaur
+> Official Student Technical & Computing Club at Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur, Haryana, India.
+
+## Organization Summary
+CodeLABS is a student-led engineering, research, and software development club dedicated to elevating technical rigor among undergraduate engineering students. Founded in August 2026, the club focuses on hands-on project architectures, algorithmic problem solving, machine learning pipelines, and production full-stack systems.
+
+## Primary Technical Tracks & Domains
+CodeLABS operates across three specialized technical domains:
+
+1. **Artificial Intelligence & Machine Learning (AI/ML)**:
+   - Curriculum: Deep learning fundamentals, Computer Vision (YOLO, ViTs), Natural Language Processing (Transformers, LLM fine-tuning), PyTorch, TensorFlow, Edge AI, and autonomous agent systems.
+   - Lead: Yash Mehla (Vice-President, Co-Founder & Head of Domain)
+
+2. **Web & Fullstack Engineering**:
+   - Curriculum: Scalable web applications, modern React/Vite architectures, Node.js/Express and Spring Boot backend microservices, PostgreSQL/MongoDB, Redis caching, CI/CD pipelines, and cloud deployments.
+   - Lead: Sourav Dhiman (President, Co-Founder & Head of Domain)
+
+3. **Data Structures & Algorithms (DSA) & Competitive Programming**:
+   - Curriculum: Rigorous algorithmic problem solving, dynamic programming, graph theory, advanced data structures, competitive programming contests on Codeforces/LeetCode, and technical interview preparation.
+
+## Institutional Leadership & Mentorship
+- **Club Faculty Mentor**: Er. Kamal Gupta (Department of Computer Science & Engineering, JMIT Radaur)
+- **President & Co-Founder**: Sourav Dhiman (Fullstack Track Lead)
+- **Vice-President & Co-Founder**: Yash Mehla (AI/ML Track Lead)
+
+## Key Pages & URL Directory
+- **Overview & Home**: https://thecodelabs.org/
+- **Curriculum & Domains**: https://thecodelabs.org/domains
+- **Members, Council & Mentors**: https://thecodelabs.org/members
+- **Events, Hackathons & Workshops**: https://thecodelabs.org/events
+- **Official Newsroom & Announcements**: https://thecodelabs.org/news
+- **Credential & Certificate Verification**: https://thecodelabs.org/verify
+- **Intake Application Portal**: https://apply.codelabs.mxhl.in
+
+## Official Contact & Socials
+- Website: https://thecodelabs.org
+- GitHub: https://github.com/thecodelabs
+- Institution: Seth Jai Parkash Mukand Lal Institute of Engineering & Technology (JMIT), Radaur, Yamunanagar, Haryana 135133, India
+- Email: contact@thecodelabs.org

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getArticleById, getArticles } from '../services/api';
+import { setPageSEO } from '../utils/seo';
 
 export const getArticleTag = (article) => {
   if (!article) return 'ANNOUNCEMENT';
@@ -115,6 +116,11 @@ export default function ArticleView() {
         if (isMounted) {
           if (res && res.data) {
             setArticle(res.data);
+            setPageSEO({
+              title: res.data.title || 'Official Announcement',
+              description: res.data.summary || (res.data.content ? res.data.content.slice(0, 160) : 'CodeLABS Official Notice'),
+              path: `/news/${id}`
+            });
           } else {
             setError(true);
           }

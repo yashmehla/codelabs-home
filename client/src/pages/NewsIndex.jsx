@@ -1,39 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getArticles } from '../services/api';
+import { setPageSEO } from '../utils/seo';
 
-const FALLBACK_ARTICLES = [
-  {
-    _id: "news-01",
-    title: "CodeLABS Official Launch: Establishing JMIT's Premier Technical & Computing Club",
-    slug: "codelabs-official-launch-august-2026",
-    summary: "Founded in August 2026, CodeLABS unites students across AI & Machine Learning, Fullstack MERN & Java, and Data Structures & Algorithms.",
-    category: "ANNOUNCEMENT",
-    coverImage: "/assets/banner.png",
-    author: "Executive Council",
-    createdAt: "2026-08-20T10:00:00.000Z"
-  },
-  {
-    _id: "news-02",
-    title: "Fall 2026 Intake Roadmap: What Every Applicant Needs to Know",
-    slug: "fall-2026-intake-roadmap",
-    summary: "Complete guide to domain selection, screening timelines, and interview preparation for 1st, 2nd, and 3rd year engineering students at JMIT.",
-    category: "RECRUITMENT",
-    coverImage: "/assets/banner.png",
-    author: "Applications Team",
-    createdAt: "2026-08-24T14:30:00.000Z"
-  },
-  {
-    _id: "news-03",
-    title: "Why Modern Software Engineers Need Both Fullstack & Algorithmic Rigor",
-    slug: "fullstack-and-algorithmic-rigor-guide",
-    summary: "An exploration into why CodeLABS pairs practical MERN/Spring Boot development with competitive C++ and Java algorithmic sprints.",
-    category: "ENGINEERING",
-    coverImage: "/assets/banner.png",
-    author: "Technical Mentors",
-    createdAt: "2026-08-28T09:15:00.000Z"
-  }
-];
 
 export const getArticleTag = (article) => {
   if (!article) return 'ANNOUNCEMENT';
@@ -91,28 +60,34 @@ export default function NewsIndex() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setPageSEO({
+      title: 'Official Newsroom & Announcements',
+      description: 'Latest official notices, engineering updates, cohort roadmaps, and intake announcements from CodeLABS JMIT Radaur.',
+      path: '/news'
+    });
+
     let isMounted = true;
     setLoading(true);
     getArticles(page, 6)
       .then(res => {
         if (isMounted) {
           if (res && res.data) {
-            if (Array.isArray(res.data) && res.data.length > 0) {
+            if (Array.isArray(res.data)) {
               setArticles(res.data);
-            } else if (res.data.articles && res.data.articles.length > 0) {
+            } else if (res.data.articles && Array.isArray(res.data.articles)) {
               setArticles(res.data.articles);
               if (res.data.totalPages) setTotalPages(res.data.totalPages);
             } else {
-              setArticles(FALLBACK_ARTICLES);
+              setArticles([]);
             }
           } else {
-            setArticles(FALLBACK_ARTICLES);
+            setArticles([]);
           }
         }
       })
       .catch(err => {
-        console.warn('Using local fallback articles:', err.message);
-        if (isMounted) setArticles(FALLBACK_ARTICLES);
+        console.warn('Failed to load articles from API:', err.message);
+        if (isMounted) setArticles([]);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -151,7 +126,7 @@ export default function NewsIndex() {
         <div className="container">
           {loading ? (
             <NewsGridSkeleton count={6} />
-          ) : (
+          ) : articles.length > 0 ? (
             <>
               <div className="news-grid">
                 {articles.map((article) => {
@@ -217,6 +192,15 @@ export default function NewsIndex() {
                 </div>
               )}
             </>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '4.5rem 1rem', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card)', background: 'var(--card-bg)' }}>
+              <p style={{ fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '0.4rem', fontWeight: 500 }}>
+                No dispatches published yet
+              </p>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                Official notices and engineering articles will appear here once published.
+              </p>
+            </div>
           )}
         </div>
       </section>
