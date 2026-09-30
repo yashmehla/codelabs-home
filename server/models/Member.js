@@ -17,8 +17,12 @@ const memberSchema = new mongoose.Schema({
   },
   tier: {
     type: String,
-    enum: ['mentor', 'exec', 'lead', 'member'],
+    enum: ['mentor', 'exec', 'lead', 'head', 'member'],
     default: 'exec'
+  },
+  tiers: {
+    type: [String],
+    default: []
   },
   domain: {
     type: String,

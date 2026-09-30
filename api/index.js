@@ -82,8 +82,8 @@ function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.
 app.get('/members', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(renderMetaHTML({
-    title: 'Members, Leadership & Mentors',
-    description: 'Meet the executive council, domain leads, and faculty mentors guiding CodeLABS computing club at JMIT Radaur.',
+    title: 'Members, Leadership & Domain Heads',
+    description: 'Meet the executive council, domain heads, and faculty mentors guiding CodeLABS computing club at JMIT Radaur.',
     url: 'https://thecodelabs.org/members',
     image: 'https://thecodelabs.org/assets/favicon-wa.png',
     cardType: 'summary',

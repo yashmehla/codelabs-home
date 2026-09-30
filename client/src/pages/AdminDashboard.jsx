@@ -1286,7 +1286,8 @@ export default function AdminDashboard() {
                     >
                       <option value="mentor">Faculty Advisor / Mentor</option>
                       <option value="exec">Executive Council</option>
-                      <option value="lead">Domain Lead</option>
+                      <option value="head">Domain Head</option>
+                      <option value="lead">Domain Head (Legacy Alias)</option>
                       <option value="member">Core Member</option>
                     </select>
                   </div>

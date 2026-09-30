@@ -9,6 +9,7 @@ const INITIAL_MEMBERS = [
     role: "Club Faculty Mentor",
     department: "Department of Computer Science & Engineering",
     tier: "mentor",
+    tiers: ["mentor"],
     domain: "Faculty Mentorship",
     bio: "Guiding the institutional vision, faculty mentorship, and academic excellence for CodeLABS at JMIT Radaur.",
     linkedin: "https://www.linkedin.com/in/kamalgupta123/",
@@ -20,6 +21,7 @@ const INITIAL_MEMBERS = [
     role: "President, Co-Founder & Head of Domain: Full Stack",
     department: "B.Tech CSE • 3rd Year",
     tier: "exec",
+    tiers: ["exec", "head"],
     domain: "Full Stack Development",
     bio: "Architecting fullstack enterprise systems and distributed engineering curricula. Leading the Fullstack Development track.",
     github: "https://github.com/xevesklabs",
@@ -31,6 +33,7 @@ const INITIAL_MEMBERS = [
     role: "Vice-President, Co-Founder & Head of Domain: AI/ML",
     department: "B.Tech CSE • 2nd Year",
     tier: "exec",
+    tiers: ["exec", "head"],
     domain: "AI & Machine Learning",
     bio: "Leading machine learning research, neural architectures, and edge computer vision pipelines for student cohorts.",
     github: "https://github.com/yashmehla",
@@ -43,6 +46,7 @@ const INITIAL_MEMBERS = [
     role: "Secretary",
     department: "B.Tech CSE • 2nd Year",
     tier: "exec",
+    tiers: ["exec"],
     domain: "Executive Operations",
     bio: "Coordinating club administration, cohort operations, speaker sessions, and inter-domain communications.",
     linkedin: "https://www.linkedin.com/in/arush-panjeta-6494bb379/",
@@ -54,6 +58,7 @@ const INITIAL_MEMBERS = [
     role: "Spokesperson",
     department: "B.Tech CSE • 3rd Year",
     tier: "exec",
+    tiers: ["exec"],
     domain: "Public Relations",
     bio: "Official spokesperson for CodeLABS. Leading public communications, media relations, and student outreach at JMIT Radaur.",
     linkedin: "https://www.linkedin.com/in/vriddhi-sharma-2917a12b9/",
@@ -64,7 +69,8 @@ const INITIAL_MEMBERS = [
     name: "Udayveer Hora",
     role: "Head of Domain: Technical DSA & CP",
     department: "B.Tech CSE • 2nd Year",
-    tier: "lead",
+    tier: "head",
+    tiers: ["head"],
     domain: "Data Structures & Algorithms",
     bio: "Directing competitive programming sprints, algorithmic workshops, and weekly timed contests on LeetCode and Codeforces.",
     github: "https://github.com/udayveerhora",
@@ -101,7 +107,7 @@ router.get('/', async (req, res) => {
   try {
     await ensureMembersSeeded();
     const members = await Member.find({ isActive: { $ne: false } })
-      .select('name role department tier domain bio avatar github linkedin email order isActive')
+      .select('name role department tier tiers domain bio avatar github linkedin email order isActive')
       .sort({ order: 1, createdAt: 1 })
       .lean();
 
@@ -115,7 +121,7 @@ router.get('/', async (req, res) => {
 // POST /api/members - Create new member (Admin Protected)
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
-    const { name, role, department, tier, domain, bio, avatar, github, linkedin, email, order } = req.body;
+    const { name, role, department, tier, tiers, domain, bio, avatar, github, linkedin, email, order } = req.body;
 
     if (!name || !role) {
       return res.status(400).json({ success: false, message: 'Name and role are required.' });
@@ -126,6 +132,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
       role: role.trim(),
       department: department || 'B.Tech CSE • JMIT Radaur',
       tier: tier || 'exec',
+      tiers: Array.isArray(tiers) ? tiers : (tier ? [tier] : ['exec']),
       domain: domain || 'General',
       bio: bio || '',
       avatar: avatar || '/assets/avatar-placeholder.png',

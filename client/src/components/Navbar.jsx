@@ -57,7 +57,7 @@ export default function Navbar() {
               Overview
             </NavLink>
             <NavLink to="/members" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
-              Members &amp; Leads
+              Members &amp; Heads
             </NavLink>
             <NavLink to="/events" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
               Events
@@ -149,8 +149,8 @@ export default function Navbar() {
               className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
               onClick={closeMenu}
             >
-              <div className="mobile-link-title">Members &amp; Leads</div>
-              <div className="mobile-link-sub">Faculty advisors &amp; student roster</div>
+              <div className="mobile-link-title">Members &amp; Heads</div>
+              <div className="mobile-link-sub">Faculty advisors, council &amp; domain heads</div>
             </NavLink>
 
             <NavLink 
