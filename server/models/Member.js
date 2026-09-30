@@ -61,5 +61,6 @@ const memberSchema = new mongoose.Schema({
 });
 
 memberSchema.index({ isActive: 1, order: 1 });
+memberSchema.index({ tier: 1 });
 
 module.exports = mongoose.model('Member', memberSchema);

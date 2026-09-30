@@ -3,6 +3,10 @@ const router = express.Router();
 const Certificate = require('../models/Certificate');
 const authenticateAdmin = require('../middleware/auth');
 
+const escapeRegex = (text) => {
+  return typeof text === 'string' ? text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : '';
+};
+
 // Admin: List all certificates
 router.get('/', authenticateAdmin, async (req, res) => {
   try {
@@ -10,11 +14,12 @@ router.get('/', authenticateAdmin, async (req, res) => {
     let query = {};
 
     if (search) {
+      const safeSearch = escapeRegex(search.trim());
       query.$or = [
-        { certificateId: { $regex: search, $options: 'i' } },
-        { studentName: { $regex: search, $options: 'i' } },
-        { rollNumber: { $regex: search, $options: 'i' } },
-        { eventOrDomain: { $regex: search, $options: 'i' } }
+        { certificateId: { $regex: safeSearch, $options: 'i' } },
+        { studentName: { $regex: safeSearch, $options: 'i' } },
+        { rollNumber: { $regex: safeSearch, $options: 'i' } },
+        { eventOrDomain: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 
@@ -22,7 +27,7 @@ router.get('/', authenticateAdmin, async (req, res) => {
       query.track = track;
     }
 
-    const certificates = await Certificate.find(query).sort({ createdAt: -1 });
+    const certificates = await Certificate.find(query).sort({ createdAt: -1 }).lean();
     res.json({ success: true, count: certificates.length, data: certificates });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

@@ -329,34 +329,10 @@ export default function Members() {
                           }}
                         />
                       </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                      <div>
                         <h2 className="member-pass-name">{member.name}</h2>
                         <div className="member-pass-role">{member.role}</div>
                         <div className="member-dept-text">{member.department}</div>
-                        
-                        {/* Multi-role Tags */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.45rem' }}>
-                          {roles.map((r, i) => (
-                            <span 
-                              key={i} 
-                              style={{ 
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.3rem',
-                                fontSize: '0.64rem',
-                                fontWeight: 600,
-                                padding: '0.12rem 0.45rem',
-                                borderRadius: 'var(--radius-pill)',
-                                background: '#f5f2eb',
-                                color: '#2c2b29',
-                                border: '1px solid rgba(0,0,0,0.1)'
-                              }}
-                            >
-                              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: r.color }}></span>
-                              {r.label}
-                            </span>
-                          ))}
-                        </div>
                       </div>
                     </div>
 

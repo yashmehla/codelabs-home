@@ -3,6 +3,11 @@ const router = express.Router();
 const Article = require('../models/Article');
 const authenticateAdmin = require('../middleware/auth');
 
+// Helper to safely escape special characters in regex search inputs
+const escapeRegex = (text) => {
+  return typeof text === 'string' ? text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : '';
+};
+
 // Helper to resolve tag/category accurately from any document structure
 const resolveCategory = (doc) => {
   if (!doc) return 'ANNOUNCEMENT';
@@ -18,7 +23,7 @@ const resolveCategory = (doc) => {
   return 'ANNOUNCEMENT';
 };
 
-// GET /api/articles - Public feed with Edge CDN Caching
+// GET /api/articles - Public feed with Edge CDN Caching & Lean Field Projection
 router.get('/', async (req, res) => {
   try {
     const page = parseInt(req.query.page, 10) || 1;
@@ -27,18 +32,21 @@ router.get('/', async (req, res) => {
 
     let query = {};
     if (search) {
+      const safeSearch = escapeRegex(search);
       query = {
         $or: [
-          { title: { $regex: search, $options: 'i' } },
-          { content: { $regex: search, $options: 'i' } },
-          { tags: { $regex: search, $options: 'i' } },
-          { category: { $regex: search, $options: 'i' } }
+          { title: { $regex: safeSearch, $options: 'i' } },
+          { summary: { $regex: safeSearch, $options: 'i' } },
+          { content: { $regex: safeSearch, $options: 'i' } },
+          { tags: { $regex: safeSearch, $options: 'i' } },
+          { category: { $regex: safeSearch, $options: 'i' } }
         ]
       };
     }
 
     const total = await Article.countDocuments(query);
     const rawArticles = await Article.find(query)
+      .select('title summary customId image category date tags author createdAt')
       .sort({ date: -1, createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
