@@ -1306,62 +1306,37 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="admin-form-group">
-                    <label className="admin-label">PRIMARY DOMAIN TRACK</label>
-                    <input 
-                      type="text" 
-                      value={memberForm.domain} 
-                      onChange={e => setMemberForm(p => ({ ...p, domain: e.target.value }))} 
-                      placeholder="e.g. Full Stack, AI/ML, DSA"
-                      className="admin-input"
-                    />
-                  </div>
-                </div>
-
-                {/* Multi-Role / Multi-Tag Selector */}
-                <div className="admin-form-group">
-                  <label className="admin-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>ROLES &amp; CLASSIFICATION TAGS (SELECT ALL THAT APPLY) *</span>
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 400 }}>Can select multiple</span>
-                  </label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.25rem' }}>
-                    {[
-                      { id: 'exec', label: 'Executive Council', color: '#d97757' },
-                      { id: 'head', label: 'Domain Head', color: '#e0a96d' },
-                      { id: 'mentor', label: 'Faculty Mentor', color: '#38bdf8' },
-                      { id: 'member', label: 'Core Member', color: '#b0aea5' }
-                    ].map(tag => {
-                      const active = (memberForm.tiers || []).includes(tag.id) || memberForm.tier === tag.id;
-                      return (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          onClick={() => toggleMemberTag(tag.id)}
-                          style={{
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            padding: '0.32rem 0.75rem',
-                            fontSize: '0.74rem',
-                            borderRadius: 'var(--radius-pill)',
-                            background: active ? '#faf9f5' : '#1c1c1a',
-                            color: active ? '#141413' : '#faf9f5',
-                            border: active ? '1px solid #faf9f5' : '1px solid rgba(255,255,255,0.15)',
-                            fontWeight: active ? 600 : 400,
-                            transition: 'all 0.15s ease'
-                          }}
-                        >
-                          <span style={{ 
-                            width: '6px', 
-                            height: '6px', 
-                            borderRadius: '50%', 
-                            background: active ? '#141413' : tag.color 
-                          }}></span>
-                          <span>{tag.label}</span>
-                          {active && <span style={{ fontSize: '0.65rem', marginLeft: '2px' }}>✓</span>}
-                        </button>
-                      );
-                    })}
+                    <label className="admin-label">TIER / CATEGORY</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.15rem' }}>
+                      {[
+                        { id: 'exec', label: 'Executive Council' },
+                        { id: 'head', label: 'Domain Head' },
+                        { id: 'mentor', label: 'Faculty Mentor' },
+                        { id: 'member', label: 'Core Member' }
+                      ].map(tag => {
+                        const active = (memberForm.tiers || []).includes(tag.id) || memberForm.tier === tag.id;
+                        return (
+                          <button
+                            key={tag.id}
+                            type="button"
+                            onClick={() => toggleMemberTag(tag.id)}
+                            style={{
+                              cursor: 'pointer',
+                              padding: '0.3rem 0.55rem',
+                              fontSize: '0.7rem',
+                              borderRadius: '4px',
+                              border: active ? '1px solid #faf9f5' : '1px solid rgba(255,255,255,0.12)',
+                              background: active ? '#faf9f5' : '#1c1c1a',
+                              color: active ? '#141413' : '#a09e96',
+                              fontWeight: active ? 600 : 400,
+                              transition: 'all 0.12s ease'
+                            }}
+                          >
+                            {active ? '✓ ' : '+ '}{tag.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 

@@ -3,59 +3,46 @@ import { getMembers } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 
 /**
- * Derives all roles for a member (allows one member to be in Executive Council AND a Domain Head)
+ * Derives all roles for a member strictly from database tiers and explicit classifications
  */
 export function getMemberRoles(m) {
   const roles = [];
-  const text = `${m.role || ''} ${m.tier || ''} ${m.domain || ''}`.toLowerCase();
-  const tiers = Array.isArray(m.tiers) ? m.tiers : [];
+  const tiers = Array.isArray(m.tiers) && m.tiers.length > 0 
+    ? m.tiers 
+    : (m.tier ? [m.tier] : []);
 
-  // 1. Faculty Advisor / Mentor
-  if (m.tier === 'mentor' || tiers.includes('mentor') || text.includes('mentor') || text.includes('advisor')) {
+  // 1. Faculty Advisor / Mentor (Explicit DB tag)
+  if (tiers.includes('mentor') || m.tier === 'mentor') {
     roles.push({ key: 'mentor', label: 'Faculty Mentor', color: '#38bdf8' });
   }
 
-  // 2. Executive Council
-  if (
-    m.tier === 'exec' ||
-    tiers.includes('exec') ||
-    text.includes('president') ||
-    text.includes('secretary') ||
-    text.includes('spokesperson') ||
-    text.includes('co-founder') ||
-    text.includes('founder') ||
-    text.includes('executive')
-  ) {
+  // 2. Executive Council (Explicit DB tag)
+  if (tiers.includes('exec') || m.tier === 'exec') {
     roles.push({ key: 'exec', label: 'Executive Council', color: '#d97757' });
   }
 
-  // 3. Domain Head
-  if (
-    m.tier === 'lead' ||
-    m.tier === 'head' ||
-    tiers.includes('lead') ||
-    tiers.includes('head') ||
-    text.includes('head of domain') ||
-    text.includes('domain head') ||
-    text.includes('head:') ||
-    text.includes('head :') ||
-    (text.includes('lead') && !text.includes('leadership'))
-  ) {
-    let domainSpecific = 'Domain Head';
-    if (text.includes('ai') || text.includes('ml')) {
-      domainSpecific = 'Domain Head • AI & ML';
-    } else if (text.includes('full stack') || text.includes('fullstack') || text.includes('web')) {
-      domainSpecific = 'Domain Head • Full Stack';
-    } else if (text.includes('dsa') || text.includes('cp') || text.includes('technical')) {
-      domainSpecific = 'Domain Head • DSA & CP';
-    }
-
-    roles.push({ key: 'head', label: domainSpecific, color: '#e0a96d' });
+  // 3. Domain Head (Explicit DB tag)
+  if (tiers.includes('head') || tiers.includes('lead') || m.tier === 'head' || m.tier === 'lead') {
+    roles.push({ key: 'head', label: 'Domain Head', color: '#e0a96d' });
   }
 
-  // Fallback
-  if (roles.length === 0) {
+  // 4. Core Member (Explicit DB tag)
+  if (tiers.includes('member') || m.tier === 'member') {
     roles.push({ key: 'member', label: 'Core Member', color: '#b0aea5' });
+  }
+
+  // Fallback ONLY if no tier was provided in the DB document
+  if (roles.length === 0) {
+    const roleLower = (m.role || '').toLowerCase();
+    if (roleLower.includes('faculty') || roleLower.includes('advisor')) {
+      roles.push({ key: 'mentor', label: 'Faculty Mentor', color: '#38bdf8' });
+    } else if (roleLower.includes('president') || roleLower.includes('secretary') || roleLower.includes('spokesperson')) {
+      roles.push({ key: 'exec', label: 'Executive Council', color: '#d97757' });
+    } else if (roleLower.includes('head of domain') || roleLower.includes('domain head')) {
+      roles.push({ key: 'head', label: 'Domain Head', color: '#e0a96d' });
+    } else {
+      roles.push({ key: 'member', label: 'Core Member', color: '#b0aea5' });
+    }
   }
 
   return roles;
