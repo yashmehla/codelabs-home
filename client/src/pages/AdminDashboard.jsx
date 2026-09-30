@@ -107,6 +107,7 @@ export default function AdminDashboard() {
     role: '',
     department: 'B.Tech CSE • JMIT Radaur',
     tier: 'exec',
+    tiers: ['exec'],
     domain: 'General',
     bio: '',
     avatar: '/assets/avatar-placeholder.png',
@@ -545,13 +546,40 @@ export default function AdminDashboard() {
     }
   };
 
+  const toggleMemberTag = (tagId) => {
+    setMemberForm(prev => {
+      const currentTiers = Array.isArray(prev.tiers) && prev.tiers.length > 0 
+        ? [...prev.tiers] 
+        : [prev.tier || 'exec'];
+      
+      let updatedTiers;
+      if (currentTiers.includes(tagId)) {
+        updatedTiers = currentTiers.filter(t => t !== tagId);
+        if (updatedTiers.length === 0) updatedTiers = [tagId]; // Maintain at least one tag
+      } else {
+        updatedTiers = [...currentTiers, tagId];
+      }
+
+      return {
+        ...prev,
+        tiers: updatedTiers,
+        tier: updatedTiers[0] || 'exec'
+      };
+    });
+  };
+
   const handleEditMember = (mem) => {
     setEditingMemberId(mem._id);
+    const initialTiers = Array.isArray(mem.tiers) && mem.tiers.length > 0
+      ? mem.tiers
+      : (mem.tier ? [mem.tier] : ['exec']);
+
     setMemberForm({
       name: mem.name || '',
       role: mem.role || '',
       department: mem.department || 'B.Tech CSE • JMIT Radaur',
-      tier: mem.tier || 'exec',
+      tier: mem.tier || initialTiers[0] || 'exec',
+      tiers: initialTiers,
       domain: mem.domain || 'General',
       bio: mem.bio || '',
       avatar: mem.avatar || '/assets/avatar-placeholder.png',
@@ -585,6 +613,7 @@ export default function AdminDashboard() {
       role: '',
       department: 'B.Tech CSE • JMIT Radaur',
       tier: 'exec',
+      tiers: ['exec'],
       domain: 'General',
       bio: '',
       avatar: '/assets/avatar-placeholder.png',
@@ -1263,7 +1292,7 @@ export default function AdminDashboard() {
               </div>
 
               <form onSubmit={handleMemberSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '0.65rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '0.65rem' }}>
                   <div className="admin-form-group">
                     <label className="admin-label">FULL NAME *</label>
                     <input 
@@ -1277,19 +1306,62 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="admin-form-group">
-                    <label className="admin-label">TIER / CATEGORY</label>
-                    <select 
-                      value={memberForm.tier} 
-                      onChange={e => setMemberForm(p => ({ ...p, tier: e.target.value }))}
-                      className="admin-select"
-                      style={{ background: '#1c1c1a' }}
-                    >
-                      <option value="mentor">Faculty Advisor / Mentor</option>
-                      <option value="exec">Executive Council</option>
-                      <option value="head">Domain Head</option>
-                      <option value="lead">Domain Head (Legacy Alias)</option>
-                      <option value="member">Core Member</option>
-                    </select>
+                    <label className="admin-label">PRIMARY DOMAIN TRACK</label>
+                    <input 
+                      type="text" 
+                      value={memberForm.domain} 
+                      onChange={e => setMemberForm(p => ({ ...p, domain: e.target.value }))} 
+                      placeholder="e.g. Full Stack, AI/ML, DSA"
+                      className="admin-input"
+                    />
+                  </div>
+                </div>
+
+                {/* Multi-Role / Multi-Tag Selector */}
+                <div className="admin-form-group">
+                  <label className="admin-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>ROLES &amp; CLASSIFICATION TAGS (SELECT ALL THAT APPLY) *</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 400 }}>Can select multiple</span>
+                  </label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.25rem' }}>
+                    {[
+                      { id: 'exec', label: 'Executive Council', color: '#d97757' },
+                      { id: 'head', label: 'Domain Head', color: '#e0a96d' },
+                      { id: 'mentor', label: 'Faculty Mentor', color: '#38bdf8' },
+                      { id: 'member', label: 'Core Member', color: '#b0aea5' }
+                    ].map(tag => {
+                      const active = (memberForm.tiers || []).includes(tag.id) || memberForm.tier === tag.id;
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          onClick={() => toggleMemberTag(tag.id)}
+                          style={{
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
+                            padding: '0.32rem 0.75rem',
+                            fontSize: '0.74rem',
+                            borderRadius: 'var(--radius-pill)',
+                            background: active ? '#faf9f5' : '#1c1c1a',
+                            color: active ? '#141413' : '#faf9f5',
+                            border: active ? '1px solid #faf9f5' : '1px solid rgba(255,255,255,0.15)',
+                            fontWeight: active ? 600 : 400,
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
+                          <span style={{ 
+                            width: '6px', 
+                            height: '6px', 
+                            borderRadius: '50%', 
+                            background: active ? '#141413' : tag.color 
+                          }}></span>
+                          <span>{tag.label}</span>
+                          {active && <span style={{ fontSize: '0.65rem', marginLeft: '2px' }}>✓</span>}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1299,7 +1371,7 @@ export default function AdminDashboard() {
                     type="text" 
                     value={memberForm.role} 
                     onChange={e => setMemberForm(p => ({ ...p, role: e.target.value }))} 
-                    placeholder="e.g. President, Co-Founder & Head of Domain"
+                    placeholder="e.g. President, Co-Founder & Head of Domain: Full Stack"
                     required
                     className="admin-input"
                   />
@@ -1405,33 +1477,42 @@ export default function AdminDashboard() {
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>No members registered yet.</div>
               ) : (
                 <div className="admin-list-container">
-                  {members.map(mem => (
-                    <div key={mem._id} className="admin-item-card" style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
-                      <div style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1c1c1a', border: '1px solid rgba(255,255,255,0.1)' }}>
-                        <img 
-                          src={mem.avatar || "/assets/avatar-placeholder.png"} 
-                          alt={mem.name} 
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(mem.name) + "&background=1e1e1c&color=faf9f5"; }}
-                        />
+                  {members.map(mem => {
+                    const activeTiers = Array.isArray(mem.tiers) && mem.tiers.length > 0 
+                      ? mem.tiers 
+                      : (mem.tier ? [mem.tier] : ['exec']);
+                    return (
+                      <div key={mem._id} className="admin-item-card" style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
+                        <div style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1c1c1a', border: '1px solid rgba(255,255,255,0.1)' }}>
+                          <img 
+                            src={mem.avatar || "/assets/avatar-placeholder.png"} 
+                            alt={mem.name} 
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(mem.name) + "&background=1e1e1c&color=faf9f5"; }}
+                          />
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.25rem' }}>
+                            <h4 style={{ color: '#faf9f5', fontSize: '0.88rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
+                            <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
+                              {activeTiers.map((t, idx) => (
+                                <span key={idx} className="dark-pill" style={{ fontSize: '0.55rem', padding: '0.08rem 0.35rem', flexShrink: 0 }}>
+                                  {t === 'head' ? 'DOMAIN HEAD' : t === 'exec' ? 'EXECUTIVE' : t === 'mentor' ? 'MENTOR' : t.toUpperCase()}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {mem.role}
+                          </div>
+                          <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}>
+                            <button type="button" onClick={() => handleEditMember(mem)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
+                            <button type="button" onClick={() => handleDeleteMember(mem._id)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>Remove</button>
+                          </div>
+                        </div>
                       </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                          <h4 style={{ color: '#faf9f5', fontSize: '0.88rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
-                          <span className="dark-pill" style={{ fontSize: '0.58rem', padding: '0.1rem 0.35rem', flexShrink: 0 }}>
-                            {mem.tier?.toUpperCase()}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {mem.role}
-                        </div>
-                        <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}>
-                          <button type="button" onClick={() => handleEditMember(mem)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
-                          <button type="button" onClick={() => handleDeleteMember(mem._id)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>Remove</button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

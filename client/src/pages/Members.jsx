@@ -2,83 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { getMembers } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 
-const DEFAULT_MEMBERS = [
-  {
-    _id: "m1",
-    name: "Er. Kamal Gupta",
-    role: "Club Faculty Mentor",
-    department: "Department of Computer Science & Engineering",
-    tier: "mentor",
-    tiers: ["mentor"],
-    domain: "Faculty Mentorship",
-    bio: "Guiding the institutional vision, faculty mentorship, and academic excellence for CodeLABS at JMIT Radaur.",
-    linkedin: "https://www.linkedin.com/in/kamalgupta123/",
-    avatar: "/assets/kamal-gupta.png"
-  },
-  {
-    _id: "m2",
-    name: "Sourav Dhiman",
-    role: "President, Co-Founder & Head of Domain: Full Stack",
-    department: "B.Tech CSE • 3rd Year",
-    tier: "exec",
-    tiers: ["exec", "head"],
-    domain: "Full Stack Development",
-    bio: "Architecting fullstack enterprise systems and distributed engineering curricula. Leading the Fullstack Development track.",
-    github: "https://github.com/xevesklabs",
-    avatar: "/assets/sourav-dhiman.png"
-  },
-  {
-    _id: "m3",
-    name: "Yash Mehla",
-    role: "Vice-President, Co-Founder & Head of Domain: AI/ML",
-    department: "B.Tech CSE • 2nd Year",
-    tier: "exec",
-    tiers: ["exec", "head"],
-    domain: "AI & Machine Learning",
-    bio: "Leading machine learning research, neural architectures, and edge computer vision pipelines for student cohorts.",
-    github: "https://github.com/yashmehla",
-    linkedin: "https://www.linkedin.com/in/mehla/",
-    avatar: "/assets/yash-mehla.png"
-  },
-  {
-    _id: "m4",
-    name: "Arush Panjeta",
-    role: "Secretary",
-    department: "B.Tech CSE • 2nd Year",
-    tier: "exec",
-    tiers: ["exec"],
-    domain: "Executive Operations",
-    bio: "Coordinating club administration, cohort operations, speaker sessions, and inter-domain communications.",
-    linkedin: "https://www.linkedin.com/in/arush-panjeta-6494bb379/",
-    avatar: "/assets/arush-panjeta.png"
-  },
-  {
-    _id: "m5",
-    name: "Vriddhi Sharma",
-    role: "Spokesperson",
-    department: "B.Tech CSE • 3rd Year",
-    tier: "exec",
-    tiers: ["exec"],
-    domain: "Public Relations",
-    bio: "Official spokesperson for CodeLABS. Leading public communications, media relations, and student outreach at JMIT Radaur.",
-    linkedin: "https://www.linkedin.com/in/vriddhi-sharma-2917a12b9/",
-    avatar: "/assets/vriddhi-sharma.png"
-  },
-  {
-    _id: "m6",
-    name: "Udayveer Hora",
-    role: "Head of Domain: Technical DSA & CP",
-    department: "B.Tech CSE • 2nd Year",
-    tier: "head",
-    tiers: ["head"],
-    domain: "Data Structures & Algorithms",
-    bio: "Directing competitive programming sprints, algorithmic workshops, and weekly timed contests on LeetCode and Codeforces.",
-    github: "https://github.com/udayveerhora",
-    linkedin: "https://www.linkedin.com/in/udayveer-hora-06a210358/",
-    avatar: "/assets/udayveer-hora.png"
-  }
-];
-
 /**
  * Derives all roles for a member (allows one member to be in Executive Council AND a Domain Head)
  */
@@ -156,16 +79,12 @@ export default function Members() {
       .then(res => {
         if (isMounted && res) {
           const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : (res.data?.members || []));
-          if (list && list.length > 0) {
-            setMembers(list);
-          } else {
-            setMembers(DEFAULT_MEMBERS);
-          }
+          setMembers(list || []);
         }
       })
       .catch(err => {
-        console.warn('Using fallback member roster:', err.message);
-        if (isMounted) setMembers(DEFAULT_MEMBERS);
+        console.error('Failed to fetch members:', err.message);
+        if (isMounted) setMembers([]);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
