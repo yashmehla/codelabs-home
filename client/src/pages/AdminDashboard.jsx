@@ -20,6 +20,8 @@ import {
   deleteMember
 } from '../services/api';
 import { setPageSEO } from '../utils/seo';
+import MarkdownRenderer from '../components/MarkdownRenderer';
+
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
 const ADMIN_PASS_STORAGE_KEY = "codelabs_admin_secret_pass";
@@ -55,8 +57,11 @@ export default function AdminDashboard() {
   // 1. Articles State
   const [articles, setArticles] = useState([]);
   const [articlesLoading, setArticlesLoading] = useState(false);
+  const [isSubmittingArticle, setIsSubmittingArticle] = useState(false);
+  const [articleContentTab, setArticleContentTab] = useState('write'); // 'write' | 'preview'
   const [editingArticleId, setEditingArticleId] = useState(null);
   const [articleForm, setArticleForm] = useState({
+
     title: '',
     slug: '',
     category: 'ANNOUNCEMENT',
@@ -69,6 +74,7 @@ export default function AdminDashboard() {
   // 2. Events State
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(false);
+  const [isSubmittingEvent, setIsSubmittingEvent] = useState(false);
   const [editingEventId, setEditingEventId] = useState(null);
   const [eventForm, setEventForm] = useState({
     title: '',
@@ -86,6 +92,7 @@ export default function AdminDashboard() {
   // 3. Certificates State
   const [certificates, setCertificates] = useState([]);
   const [certificatesLoading, setCertificatesLoading] = useState(false);
+  const [isSubmittingCert, setIsSubmittingCert] = useState(false);
   const [certSearch, setCertSearch] = useState('');
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
@@ -101,7 +108,9 @@ export default function AdminDashboard() {
   // 4. Members State
   const [members, setMembers] = useState([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [isSubmittingMember, setIsSubmittingMember] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
+
   const [memberForm, setMemberForm] = useState({
     name: '',
     role: '',
@@ -217,6 +226,9 @@ export default function AdminDashboard() {
       return;
     }
 
+    if (isSubmittingArticle) return;
+    setIsSubmittingArticle(true);
+
     const adminKey = getStoredKey();
     const payload = {
       ...articleForm,
@@ -237,8 +249,11 @@ export default function AdminDashboard() {
       fetchArticlesList();
     } catch (err) {
       setMessage({ text: err.response?.data?.message || 'Failed to save article.', type: 'error' });
+    } finally {
+      setIsSubmittingArticle(false);
     }
   };
+
 
   const handleEditArticle = (art) => {
     setEditingArticleId(art._id || art.customId);
@@ -348,6 +363,9 @@ export default function AdminDashboard() {
       return;
     }
 
+    if (isSubmittingEvent) return;
+    setIsSubmittingEvent(true);
+
     const adminKey = getStoredKey();
     try {
       if (editingEventId) {
@@ -361,8 +379,11 @@ export default function AdminDashboard() {
       fetchEventsList();
     } catch (err) {
       setMessage({ text: err.response?.data?.message || err.message || 'Failed to save event.', type: 'error' });
+    } finally {
+      setIsSubmittingEvent(false);
     }
   };
+
 
   const handleEditEvent = (evt) => {
     setEditingEventId(evt._id);
@@ -447,6 +468,9 @@ export default function AdminDashboard() {
       return;
     }
 
+    if (isSubmittingCert) return;
+    setIsSubmittingCert(true);
+
     const adminKey = getStoredKey();
     try {
       if (editingCertId) {
@@ -460,8 +484,11 @@ export default function AdminDashboard() {
       fetchCertificatesList(adminKey);
     } catch (err) {
       setMessage({ text: err.response?.data?.message || err.message || 'Failed to issue certificate.', type: 'error' });
+    } finally {
+      setIsSubmittingCert(false);
     }
   };
+
 
   const handleEditCert = (cert) => {
     setEditingCertId(cert._id);
@@ -530,6 +557,9 @@ export default function AdminDashboard() {
       return;
     }
 
+    if (isSubmittingMember) return;
+    setIsSubmittingMember(true);
+
     const adminKey = getStoredKey();
     try {
       if (editingMemberId) {
@@ -543,8 +573,11 @@ export default function AdminDashboard() {
       fetchMembersList();
     } catch (err) {
       setMessage({ text: err.response?.data?.message || 'Failed to save member profile.', type: 'error' });
+    } finally {
+      setIsSubmittingMember(false);
     }
   };
+
 
   const toggleMemberTag = (tagId) => {
     setMemberForm(prev => {
@@ -1017,29 +1050,113 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="admin-form-group">
-                  <label className="admin-label">CONTENT (MARKDOWN) *</label>
-                  <textarea 
-                    value={articleForm.content} 
-                    onChange={e => setArticleForm(p => ({ ...p, content: e.target.value }))} 
-                    rows="7"
-                    required
-                    placeholder="Draft your dispatch in Markdown..."
-                    className="admin-textarea"
-                    style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', lineHeight: 1.5 }}
-                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
+                    <label className="admin-label">CONTENT (MARKDOWN) *</label>
+                    <div style={{ display: 'flex', gap: '0.25rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => setArticleContentTab('write')}
+                        style={{
+                          cursor: 'pointer',
+                          padding: '0.15rem 0.45rem',
+                          fontSize: '0.68rem',
+                          borderRadius: '4px',
+                          border: '1px solid var(--border-subtle)',
+                          background: articleContentTab === 'write' ? '#faf9f5' : 'transparent',
+                          color: articleContentTab === 'write' ? '#141413' : 'var(--text-secondary)',
+                          fontWeight: articleContentTab === 'write' ? 600 : 400
+                        }}
+                      >
+                        Write
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setArticleContentTab('preview')}
+                        style={{
+                          cursor: 'pointer',
+                          padding: '0.15rem 0.45rem',
+                          fontSize: '0.68rem',
+                          borderRadius: '4px',
+                          border: '1px solid var(--border-subtle)',
+                          background: articleContentTab === 'preview' ? '#faf9f5' : 'transparent',
+                          color: articleContentTab === 'preview' ? '#141413' : 'var(--text-secondary)',
+                          fontWeight: articleContentTab === 'preview' ? 600 : 400
+                        }}
+                      >
+                        Preview
+                      </button>
+                    </div>
+                  </div>
+
+                  {articleContentTab === 'write' ? (
+                    <textarea 
+                      value={articleForm.content} 
+                      onChange={e => setArticleForm(p => ({ ...p, content: e.target.value }))} 
+                      rows="8"
+                      required
+                      placeholder="Draft your dispatch in Markdown (# Heading, **bold**, [link](https://...), `code`, - bullet list, etc.)..."
+                      className="admin-textarea"
+                      style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', lineHeight: 1.5 }}
+                    />
+                  ) : (
+                    <div 
+                      style={{ 
+                        padding: '0.85rem 1rem', 
+                        background: 'rgba(255,255,255,0.02)', 
+                        border: '1px solid rgba(255,255,255,0.09)', 
+                        borderRadius: 'var(--radius-card-sm)', 
+                        minHeight: '180px', 
+                        maxHeight: '320px', 
+                        overflowY: 'auto' 
+                      }}
+                    >
+                      {articleForm.content ? (
+                        <MarkdownRenderer content={articleForm.content} />
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontStyle: 'italic' }}>
+                          Nothing to preview yet. Switch to Write tab to type markdown.
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                    Full Markdown supported: headings (<code>#</code>), bold (<code>**text**</code>), links (<code>[text](url)</code>), code blocks (<code>```</code>), quotes (<code>&gt;</code>), and lists.
+                  </span>
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
-                    {editingArticleId ? 'Update Article' : 'Publish Dispatch'} &rarr;
+                  <button 
+                    type="submit" 
+                    disabled={isSubmittingArticle}
+                    className="btn-white btn-sm" 
+                    style={{ 
+                      flex: 1, 
+                      justifyContent: 'center', 
+                      padding: '0.55rem',
+                      opacity: isSubmittingArticle ? 0.7 : 1,
+                      cursor: isSubmittingArticle ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    {isSubmittingArticle ? (
+                      <span>{editingArticleId ? 'Updating Dispatch...' : 'Publishing Dispatch...'}</span>
+                    ) : (
+                      <span>{editingArticleId ? 'Update Article' : 'Publish Dispatch'} &rarr;</span>
+                    )}
                   </button>
                   {editingArticleId && (
-                    <button type="button" onClick={resetArticleForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
+                    <button 
+                      type="button" 
+                      onClick={resetArticleForm} 
+                      disabled={isSubmittingArticle}
+                      className="btn-outline btn-sm" 
+                      style={{ padding: '0.55rem 0.85rem' }}
+                    >
                       Cancel
                     </button>
                   )}
                 </div>
               </form>
+
             </div>
 
             {/* Published Articles List */}
@@ -1217,15 +1334,37 @@ export default function AdminDashboard() {
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
-                    {editingEventId ? 'Update Event' : 'Schedule Event'} &rarr;
+                  <button 
+                    type="submit" 
+                    disabled={isSubmittingEvent}
+                    className="btn-white btn-sm" 
+                    style={{ 
+                      flex: 1, 
+                      justifyContent: 'center', 
+                      padding: '0.55rem',
+                      opacity: isSubmittingEvent ? 0.7 : 1,
+                      cursor: isSubmittingEvent ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    {isSubmittingEvent ? (
+                      <span>{editingEventId ? 'Updating Event...' : 'Scheduling Event...'}</span>
+                    ) : (
+                      <span>{editingEventId ? 'Update Event' : 'Schedule Event'} &rarr;</span>
+                    )}
                   </button>
                   {editingEventId && (
-                    <button type="button" onClick={resetEventForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
+                    <button 
+                      type="button" 
+                      onClick={resetEventForm} 
+                      disabled={isSubmittingEvent}
+                      className="btn-outline btn-sm" 
+                      style={{ padding: '0.55rem 0.85rem' }}
+                    >
                       Cancel
                     </button>
                   )}
                 </div>
+
               </form>
             </div>
 
@@ -1423,15 +1562,37 @@ export default function AdminDashboard() {
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
-                    {editingMemberId ? 'Update Member' : 'Add to Roster'} &rarr;
+                  <button 
+                    type="submit" 
+                    disabled={isSubmittingMember}
+                    className="btn-white btn-sm" 
+                    style={{ 
+                      flex: 1, 
+                      justifyContent: 'center', 
+                      padding: '0.55rem',
+                      opacity: isSubmittingMember ? 0.7 : 1,
+                      cursor: isSubmittingMember ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    {isSubmittingMember ? (
+                      <span>{editingMemberId ? 'Updating Member...' : 'Saving to Roster...'}</span>
+                    ) : (
+                      <span>{editingMemberId ? 'Update Member' : 'Add to Roster'} &rarr;</span>
+                    )}
                   </button>
                   {editingMemberId && (
-                    <button type="button" onClick={resetMemberForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
+                    <button 
+                      type="button" 
+                      onClick={resetMemberForm} 
+                      disabled={isSubmittingMember}
+                      className="btn-outline btn-sm" 
+                      style={{ padding: '0.55rem 0.85rem' }}
+                    >
                       Cancel
                     </button>
                   )}
                 </div>
+
               </form>
             </div>
 
@@ -1603,15 +1764,37 @@ export default function AdminDashboard() {
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <button type="submit" className="btn-white btn-sm" style={{ flex: 1, justifyContent: 'center', padding: '0.55rem' }}>
-                    {editingCertId ? 'Update Record' : 'Issue Verified Credential'} &rarr;
+                  <button 
+                    type="submit" 
+                    disabled={isSubmittingCert}
+                    className="btn-white btn-sm" 
+                    style={{ 
+                      flex: 1, 
+                      justifyContent: 'center', 
+                      padding: '0.55rem',
+                      opacity: isSubmittingCert ? 0.7 : 1,
+                      cursor: isSubmittingCert ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    {isSubmittingCert ? (
+                      <span>{editingCertId ? 'Updating Record...' : 'Issuing Verified Credential...'}</span>
+                    ) : (
+                      <span>{editingCertId ? 'Update Record' : 'Issue Verified Credential'} &rarr;</span>
+                    )}
                   </button>
                   {editingCertId && (
-                    <button type="button" onClick={resetCertForm} className="btn-outline btn-sm" style={{ padding: '0.55rem 0.85rem' }}>
+                    <button 
+                      type="button" 
+                      onClick={resetCertForm} 
+                      disabled={isSubmittingCert}
+                      className="btn-outline btn-sm" 
+                      style={{ padding: '0.55rem 0.85rem' }}
+                    >
                       Cancel
                     </button>
                   )}
                 </div>
+
               </form>
             </div>
 

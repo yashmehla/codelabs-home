@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getArticleById, getArticles } from '../services/api';
 import { setPageSEO } from '../utils/seo';
+import MarkdownRenderer from '../components/MarkdownRenderer';
+
 
 export const getArticleTag = (article) => {
   if (!article) return 'ANNOUNCEMENT';
@@ -156,48 +158,6 @@ export default function ArticleView() {
     }
   };
 
-  const renderFormattedContent = (rawText) => {
-    if (!rawText) return null;
-    
-    if (rawText.includes('<p>') || rawText.includes('<h2>') || rawText.includes('<div>')) {
-      return <div dangerouslySetInnerHTML={{ __html: rawText }} />;
-    }
-
-    const lines = rawText.split('\n');
-    return lines.map((line, idx) => {
-      const trimmed = line.trim();
-      if (!trimmed) return <div key={idx} style={{ height: '0.85rem' }} />;
-      if (trimmed.startsWith('# ')) {
-        return <h1 key={idx} style={{ fontSize: '2rem', color: '#faf9f5', margin: '2rem 0 1rem', fontFamily: 'var(--font-serif)', fontWeight: 400 }}>{trimmed.slice(2)}</h1>;
-      }
-      if (trimmed.startsWith('## ')) {
-        return <h2 key={idx} style={{ fontSize: '1.5rem', color: '#faf9f5', margin: '1.75rem 0 0.85rem', fontFamily: 'var(--font-serif)', fontWeight: 400 }}>{trimmed.slice(3)}</h2>;
-      }
-      if (trimmed.startsWith('### ')) {
-        return <h3 key={idx} style={{ fontSize: '1.25rem', color: '#faf9f5', margin: '1.35rem 0 0.5rem', fontFamily: 'var(--font-serif)', fontWeight: 400 }}>{trimmed.slice(4)}</h3>;
-      }
-      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        return (
-          <div key={idx} style={{ display: 'flex', gap: '0.65rem', marginBottom: '0.55rem', paddingLeft: '0.5rem' }}>
-            <span style={{ color: 'var(--accent-red-bright)' }}>&bull;</span>
-            <span>{trimmed.slice(2)}</span>
-          </div>
-        );
-      }
-      if (/^\d+\.\s/.test(trimmed)) {
-        const parts = trimmed.split(/^\d+\.\s/);
-        return (
-          <div key={idx} style={{ display: 'flex', gap: '0.65rem', marginBottom: '0.65rem', paddingLeft: '0.5rem' }}>
-            <span className="mono text-accent" style={{ fontSize: '0.86rem', marginTop: '2px' }}>
-              {trimmed.match(/^\d+/)[0]}.
-            </span>
-            <span>{parts[1]}</span>
-          </div>
-        );
-      }
-      return <p key={idx} style={{ marginBottom: '1.35rem' }}>{line}</p>;
-    });
-  };
 
   return (
     <main className="section" style={{ padding: '3.5rem 0 5.5rem' }}>
@@ -265,7 +225,7 @@ export default function ArticleView() {
 
             {/* Article Body Card */}
             <div className="article-body-card">
-              {renderFormattedContent(article.content)}
+              <MarkdownRenderer content={article.content} />
             </div>
 
             {/* Related Articles */}
