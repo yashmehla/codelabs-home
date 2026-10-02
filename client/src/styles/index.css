@@ -2092,6 +2092,24 @@ body {
 .article-body-card h3 { font-size: 1.35rem; }
 .article-body-card p { margin-bottom: 1.5rem; }
 .article-body-card strong { color: #faf9f5; font-weight: 600; }
+.article-body-card a,
+.article-body-card .markdown-link,
+.markdown-rendered-content a {
+  color: var(--accent-red-bright) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  cursor: pointer !important;
+  display: inline;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.article-body-card a:hover,
+.article-body-card .markdown-link:hover,
+.markdown-rendered-content a:hover {
+  color: #faf9f5 !important;
+  text-decoration-color: #faf9f5 !important;
+}
+
 
 /* ==========================================================================
    FOOTER (CLAUDE.COM STYLE)
