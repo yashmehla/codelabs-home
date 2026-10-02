@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   getArticles,
+  getArticleById,
   createArticle,
   updateArticle,
   deleteArticle,
@@ -19,6 +20,7 @@ import {
   updateMember,
   deleteMember
 } from '../services/api';
+
 import { setPageSEO } from '../utils/seo';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 
@@ -255,8 +257,11 @@ export default function AdminDashboard() {
   };
 
 
-  const handleEditArticle = (art) => {
-    setEditingArticleId(art._id || art.customId);
+  const handleEditArticle = async (art) => {
+    const targetId = art._id || art.customId;
+    setEditingArticleId(targetId);
+    setArticleContentTab('write');
+
     setArticleForm({
       title: art.title || '',
       slug: art.slug || art.customId || '',
@@ -266,8 +271,32 @@ export default function AdminDashboard() {
       image: art.image || art.coverImage || '',
       content: art.content || ''
     });
+
     window.scrollTo({ top: 150, behavior: 'smooth' });
+
+    // Ensure full content is fetched from API if absent in memory
+    if ((!art.content || typeof art.content !== 'string' || art.content.trim() === '') && targetId) {
+      try {
+        const res = await getArticleById(targetId, true);
+        const data = res?.data || res?.article || res;
+        if (data) {
+          setArticleForm(prev => ({
+            ...prev,
+            title: data.title || prev.title,
+            slug: data.slug || data.customId || prev.slug,
+            category: getArticleTag(data) || prev.category,
+            author: data.author || prev.author,
+            summary: data.summary || prev.summary,
+            image: data.image || data.coverImage || prev.image,
+            content: data.content || data.body || prev.content || ''
+          }));
+        }
+      } catch (err) {
+        console.error('Failed to fetch full article details for edit:', err);
+      }
+    }
   };
+
 
   const handleDeleteArticle = async (id) => {
     if (!window.confirm('Are you sure you want to delete this article?')) return;

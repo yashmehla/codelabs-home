@@ -41,11 +41,11 @@ export const getArticles = async (page = 1, searchOrLimit = '', maybeLimit = 10,
   return res.data;
 };
 
-export const getArticleById = async (id) => {
+export const getArticleById = async (id, bypassCache = false) => {
   const cacheKey = `article_${id}`;
   const cached = memoryCache.get(cacheKey);
 
-  if (cached && Date.now() - cached.timestamp < 60000) {
+  if (!bypassCache && cached && Date.now() - cached.timestamp < 60000) {
     return cached.data;
   }
 
@@ -53,6 +53,7 @@ export const getArticleById = async (id) => {
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
   return res.data;
 };
+
 
 export const verifyAdmin = async (adminKey) => {
   const res = await api.post('/articles/verify-admin', {}, {

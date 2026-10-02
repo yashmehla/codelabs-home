@@ -46,7 +46,7 @@ router.get('/', async (req, res) => {
 
     const total = await Article.countDocuments(query);
     const rawArticles = await Article.find(query)
-      .select('title summary customId image category date tags author createdAt')
+      .select('title summary customId image category date tags author createdAt content')
       .sort({ date: -1, createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -58,9 +58,11 @@ router.get('/', async (req, res) => {
         ...art,
         category,
         coverImage: art.image || art.coverImage || '/assets/banner.png',
-        slug: art.customId || art.slug || art._id
+        slug: art.customId || art.slug || art._id,
+        content: art.content || ''
       };
     });
+
 
     // Edge CDN Caching Headers (Cloudflare & Vercel Edge: cache 60s, stale-while-revalidate 10 min)
     res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
