@@ -68,12 +68,60 @@ function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.
   <meta property="twitter:title" content="${fullTitle}">
   <meta property="twitter:description" content="${description}">
   <meta property="twitter:image" content="${image}">
+
+  <!-- Schema.org JSON-LD for Google Knowledge Graph & Organization Entity -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://thecodelabs.org/#website",
+        "url": "https://thecodelabs.org/",
+        "name": "CodeLABS",
+        "description": "Official Student Technical & Computing Club at JMIT Radaur",
+        "publisher": {
+          "@type": "EducationalOrganization",
+          "@id": "https://thecodelabs.org/#organization",
+          "name": "CodeLABS",
+          "url": "https://thecodelabs.org/",
+          "logo": "https://thecodelabs.org/assets/logo.png"
+        }
+      },
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://thecodelabs.org/#organization",
+        "name": "CodeLABS",
+        "alternateName": ["CodeLABS JMIT", "CodeLABS Club", "CodeLABS Technical Club", "The CodeLABS Organization"],
+        "url": "https://thecodelabs.org/",
+        "logo": "https://thecodelabs.org/assets/logo.png",
+        "image": "https://thecodelabs.org/assets/banner.png",
+        "description": "Official student computing club of Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur.",
+        "email": "codelabs@jmit.ac.in",
+        "sameAs": [
+          "https://github.com/thecodelabsorg",
+          "https://www.linkedin.com/company/thecodelabsorg/",
+          "https://jmit.ac.in/"
+        ],
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Department of Computer Science & Engineering, JMIT, Chhota Bans",
+          "addressLocality": "Radaur",
+          "addressRegion": "Haryana",
+          "postalCode": "135133",
+          "addressCountry": "IN"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body style="background:#141413;color:#faf9f5;font-family:sans-serif;padding:2rem;max-width:800px;margin:0 auto;line-height:1.6;">
   <h1>${fullTitle}</h1>
   <p style="font-size:1.15rem;color:#b0aea5;">${description}</p>
   ${bodyContent ? `<div style="margin-top:1.5rem;color:#e8e6df;">${bodyContent}</div>` : ''}
 </body>
+
 </html>`;
 }
 
