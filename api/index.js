@@ -34,44 +34,30 @@ app.use('/api/events', require('../server/routes/eventRoutes'));
 app.use('/api/certificates', require('../server/routes/certificateRoutes'));
 
 // HTML Helper for Social & Search Crawler Open Graph & SEO Metatags
-function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.org/assets/favicon-wa.png', cardType = 'summary', imageWidth = 120, imageHeight = 120, bodyContent = '' }) {
+function renderMetaHTML({
+  title,
+  description,
+  url,
+  image = 'https://thecodelabs.org/assets/favicon-wa.png',
+  cardType = 'summary',
+  imageWidth = 120,
+  imageHeight = 120,
+  bodyContent = '',
+  ogType = 'website',
+  publishedTime = null,
+  modifiedTime = null,
+  author = 'CodeLABS JMIT',
+  tags = [],
+  schemaJson = null,
+  noIndex = false
+}) {
   const fullTitle = title.includes('CodeLABS') ? title : `${title} • CodeLABS`;
   const imageType = image.endsWith('.jpg') || image.endsWith('.jpeg') ? 'image/jpeg' : (image.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${fullTitle}</title>
-  <meta name="description" content="${description}">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <link rel="canonical" href="${url}">
-  <link rel="icon" type="image/png" href="https://thecodelabs.org/assets/favicon.png">
+  const robotsDirective = noIndex
+    ? 'noindex, nofollow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-  <!-- Open Graph / WhatsApp / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="CodeLABS">
-  <meta property="og:url" content="${url}">
-  <meta property="og:title" content="${fullTitle}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${image}">
-  <meta property="og:image:secure_url" content="${image}">
-  <meta property="og:image:type" content="${imageType}">
-  <meta property="og:image:width" content="${imageWidth}">
-  <meta property="og:image:height" content="${imageHeight}">
-  <meta property="og:image:alt" content="CodeLABS">
-  <link rel="image_src" href="${image}">
-
-  <!-- Twitter / X -->
-  <meta property="twitter:card" content="${cardType}">
-  <meta property="twitter:url" content="${url}">
-  <meta property="twitter:title" content="${fullTitle}">
-  <meta property="twitter:description" content="${description}">
-  <meta property="twitter:image" content="${image}">
-
-  <!-- Schema.org JSON-LD for Google Knowledge Graph & Organization Entity -->
-  <script type="application/ld+json">
-  {
+  const defaultGraphSchema = {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -113,15 +99,58 @@ function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.
         }
       }
     ]
-  }
+  };
+
+  const activeSchema = schemaJson || defaultGraphSchema;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${fullTitle}</title>
+  <meta name="description" content="${description}">
+  <meta name="robots" content="${robotsDirective}">
+  <link rel="canonical" href="${url}">
+  <link rel="icon" type="image/png" href="https://thecodelabs.org/assets/favicon.png">
+
+  <!-- Open Graph / WhatsApp / Facebook -->
+  <meta property="og:type" content="${ogType}">
+  <meta property="og:site_name" content="CodeLABS">
+  <meta property="og:url" content="${url}">
+  <meta property="og:title" content="${fullTitle}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:secure_url" content="${image}">
+  <meta property="og:image:type" content="${imageType}">
+  <meta property="og:image:width" content="${imageWidth}">
+  <meta property="og:image:height" content="${imageHeight}">
+  <meta property="og:image:alt" content="${fullTitle}">
+  <link rel="image_src" href="${image}">
+  ${publishedTime ? `<meta property="article:published_time" content="${publishedTime}">` : ''}
+  ${modifiedTime ? `<meta property="article:modified_time" content="${modifiedTime}">` : ''}
+  ${author ? `<meta property="article:author" content="${author}">` : ''}
+  ${Array.isArray(tags) ? tags.map(t => `<meta property="article:tag" content="${t}">`).join('\n  ') : ''}
+
+  <!-- Twitter / X -->
+  <meta property="twitter:card" content="${cardType}">
+  <meta property="twitter:url" content="${url}">
+  <meta property="twitter:title" content="${fullTitle}">
+  <meta property="twitter:description" content="${description}">
+  <meta property="twitter:image" content="${image}">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  ${JSON.stringify(activeSchema, null, 2)}
   </script>
 </head>
-<body style="background:#141413;color:#faf9f5;font-family:sans-serif;padding:2rem;max-width:800px;margin:0 auto;line-height:1.6;">
+<body style="background:#141413;color:#faf9f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;padding:2rem;max-width:850px;margin:0 auto;line-height:1.7;">
+  <header style="margin-bottom:2rem;">
+    <a href="https://thecodelabs.org" style="color:#e27d60;text-decoration:none;font-weight:700;font-size:1.1rem;">&larr; Back to CodeLABS</a>
+  </header>
   <h1>${fullTitle}</h1>
-  <p style="font-size:1.15rem;color:#b0aea5;">${description}</p>
-  ${bodyContent ? `<div style="margin-top:1.5rem;color:#e8e6df;">${bodyContent}</div>` : ''}
+  ${bodyContent ? bodyContent : `<p style="font-size:1.15rem;color:#b0aea5;">${description}</p>`}
 </body>
-
 </html>`;
 }
 
@@ -268,45 +297,123 @@ app.get('/news', (req, res) => {
 // 5. Dynamic Article View Open Graph & SEO (Queries MongoDB)
 app.get('/news/:id', async (req, res) => {
   const { id } = req.params;
-  let title = 'Official Announcement';
-  let description = 'Official technical notice and dispatch from CodeLABS at JMIT Radaur.';
-  let image = 'https://thecodelabs.org/assets/banner.png';
-  let cardType = 'summary_large_image';
-  let bodyContent = '';
 
   try {
+    await connectDB();
     const Article = require('../server/models/Article');
-    let article = null;
+    
+    // Universal dynamic lookup: match by slug (case-insensitive), customId (case-insensitive), or _id
+    const escapedId = id.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+    const queryConditions = [
+      { slug: new RegExp(`^${escapedId}$`, 'i') },
+      { customId: new RegExp(`^${escapedId}$`, 'i') }
+    ];
     if (mongoose.Types.ObjectId.isValid(id)) {
-      article = await Article.findById(id);
+      queryConditions.push({ _id: id });
     }
+
+    const article = await Article.findOne({ $or: queryConditions }).lean();
+
     if (!article) {
-      article = await Article.findOne({ $or: [{ slug: id }, { customId: id }] });
+      // Explicit 404 prevents Google Search "Soft 404" errors
+      res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.send(renderMetaHTML({
+        title: 'Article Not Found • CodeLABS',
+        description: 'The requested article, announcement, or dispatch was not found.',
+        url: `https://thecodelabs.org/news/${id}`,
+        noIndex: true,
+        bodyContent: '<div style="text-align:center;padding:3rem 1rem;"><h2>404 • Announcement Not Found</h2><p style="color:#b0aea5;">The requested article could not be located in our official archives.</p></div>'
+      }));
     }
 
-    if (article) {
-      title = article.title;
-      description = article.summary || (article.content ? article.content.slice(0, 160) : description);
-      bodyContent = article.content ? `<p>${article.content.slice(0, 500)}...</p>` : '';
-      if (article.image) {
-        image = article.image.startsWith('http') ? article.image : `https://thecodelabs.org${article.image.startsWith('/') ? '' : '/'}${article.image}`;
+    const articleTitle = article.title || 'Official Announcement';
+    const plainText = (article.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const description = article.summary || (plainText ? plainText.slice(0, 160) : 'Official technical notice and dispatch from CodeLABS at JMIT Radaur.');
+    
+    let image = 'https://thecodelabs.org/assets/banner.png';
+    if (article.image) {
+      image = article.image.startsWith('http') ? article.image : `https://thecodelabs.org${article.image.startsWith('/') ? '' : '/'}${article.image}`;
+    }
+
+    const publishDate = new Date(article.date || article.createdAt || Date.now()).toISOString();
+    const modifiedDate = new Date(article.updatedAt || article.date || article.createdAt || Date.now()).toISOString();
+    const articleSlug = article.slug || article.customId || id;
+    const articleUrl = `https://thecodelabs.org/news/${articleSlug}`;
+
+    const tagsList = Array.isArray(article.tags) ? article.tags : [];
+    const formattedTags = tagsList.map(t => `<span style="display:inline-block;background:#242321;border:1px solid #33322e;color:#b0aea5;padding:3px 10px;border-radius:4px;font-size:0.85rem;margin-right:8px;margin-bottom:8px;">#${t}</span>`).join('');
+
+    const schemaJson = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": articleTitle,
+      "description": description,
+      "image": [image],
+      "datePublished": publishDate,
+      "dateModified": modifiedDate,
+      "author": {
+        "@type": "Organization",
+        "name": "CodeLABS",
+        "url": "https://thecodelabs.org"
+      },
+      "publisher": {
+        "@type": "EducationalOrganization",
+        "name": "CodeLABS",
+        "url": "https://thecodelabs.org",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://thecodelabs.org/assets/logo.png"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": articleUrl
       }
-    }
-  } catch (err) {
-    console.warn('[Social Preview Article Fetch Notice]', err.message);
-  }
+    };
 
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.send(renderMetaHTML({
-    title,
-    description,
-    url: `https://thecodelabs.org/news/${id}`,
-    image,
-    cardType,
-    imageWidth: 1200,
-    imageHeight: 630,
-    bodyContent
-  }));
+    const formattedDate = new Date(publishDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const bodyContent = `
+      <article>
+        <header style="margin-bottom:1.5rem;border-bottom:1px solid #2e2d29;padding-bottom:1rem;">
+          <time datetime="${publishDate}" style="color:#e27d60;font-size:0.95rem;font-weight:600;">Published: ${formattedDate}</time>
+          ${tagsList.length ? `<div style="margin-top:0.75rem;">${formattedTags}</div>` : ''}
+        </header>
+        ${article.image ? `<div style="margin-bottom:2rem;"><img src="${image}" alt="${articleTitle}" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #2e2d29;" /></div>` : ''}
+        <div style="font-size:1.05rem;line-height:1.75;color:#e8e6df;">
+          ${article.content || `<p>${description}</p>`}
+        </div>
+      </article>
+    `;
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(renderMetaHTML({
+      title: articleTitle,
+      description,
+      url: articleUrl,
+      image,
+      cardType: 'summary_large_image',
+      imageWidth: 1200,
+      imageHeight: 630,
+      ogType: 'article',
+      publishedTime: publishDate,
+      modifiedTime: modifiedDate,
+      author: 'CodeLABS JMIT',
+      tags: tagsList,
+      schemaJson,
+      bodyContent
+    }));
+  } catch (err) {
+    console.error('[Article Dynamic Crawler Notice]', err.message);
+    res.status(500).setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(renderMetaHTML({
+      title: 'CodeLABS Newsroom',
+      description: 'Official announcements and notices from CodeLABS JMIT Radaur.',
+      url: `https://thecodelabs.org/news/${id}`,
+      noIndex: true,
+      bodyContent: '<h1>Temporary Notice</h1><p>Please check back shortly or visit our homepage.</p>'
+    }));
+  }
 });
 
 // 6. Verify Certificate Route Open Graph & SEO
