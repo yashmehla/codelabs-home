@@ -19,8 +19,28 @@
       "dest": "api/index.js"
     },
     {
+      "src": "/assets/(.*)",
+      "dest": "client/assets/$1"
+    },
+    {
+      "src": "/favicon.png",
+      "dest": "client/favicon.png"
+    },
+    {
       "src": "/sitemap.xml",
       "dest": "api/index.js"
+    },
+    {
+      "src": "/robots.txt",
+      "dest": "client/robots.txt"
+    },
+    {
+      "src": "/llms.txt",
+      "dest": "client/llms.txt"
+    },
+    {
+      "src": "/llms-full.txt",
+      "dest": "client/llms-full.txt"
     },
     {
       "src": "/(members|domains|events|news|verify)(.*)",
@@ -42,4 +62,5 @@
     }
   ]
 }
+
 
