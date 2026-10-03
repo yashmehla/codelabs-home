@@ -48,7 +48,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Discordbot|Slackbot|SkypeUriPreview|Applebot).*"
+          "value": ".*([Gg]oogle|[Bb]ot|[Cc]rawler|[Ss]pider|[Ii]nspection|[Bb]ing|[Dd]uck[Dd]uck|[Ss]lurp|[Bb]aidu|[Yy]andex|[Ff]acebook|[Ww]hats[Aa]pp|[Tt]elegram|[Tt]witter|[Ll]inked[Ii]n|[Dd]iscord|[Ss]lack|[Aa]pplebot|[Cc]url|[Ww]get).*"
         }
       ],
       "dest": "api/index.js"
