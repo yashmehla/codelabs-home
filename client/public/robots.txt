@@ -7,6 +7,19 @@ Disallow: /admin
 Disallow: /news/admin
 Disallow: /api/
 
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /news/admin
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /news/admin
+Disallow: /api/
+
+
 # AI Crawlers & Agents (Full Public Access)
 User-agent: GPTBot
 Allow: /

@@ -33,16 +33,18 @@ app.use('/api/members', require('../server/routes/memberRoutes'));
 app.use('/api/events', require('../server/routes/eventRoutes'));
 app.use('/api/certificates', require('../server/routes/certificateRoutes'));
 
-// HTML Helper for Social Crawler Open Graph Metatags
-function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.org/assets/favicon-wa.png', cardType = 'summary', imageWidth = 120, imageHeight = 120 }) {
+// HTML Helper for Social & Search Crawler Open Graph & SEO Metatags
+function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.org/assets/favicon-wa.png', cardType = 'summary', imageWidth = 120, imageHeight = 120, bodyContent = '' }) {
   const fullTitle = title.includes('CodeLABS') ? title : `${title} • CodeLABS`;
   const imageType = image.endsWith('.jpg') || image.endsWith('.jpeg') ? 'image/jpeg' : (image.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${fullTitle}</title>
   <meta name="description" content="${description}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/png" href="https://thecodelabs.org/assets/favicon.png">
 
@@ -66,19 +68,100 @@ function renderMetaHTML({ title, description, url, image = 'https://thecodelabs.
   <meta property="twitter:title" content="${fullTitle}">
   <meta property="twitter:description" content="${description}">
   <meta property="twitter:image" content="${image}">
-
-  <!-- Human fallback redirect -->
-  <meta http-equiv="refresh" content="0;url=${url}">
-  <script>window.location.replace('${url}');</script>
 </head>
-<body style="background:#141413;color:#faf9f5;font-family:sans-serif;padding:2rem;">
+<body style="background:#141413;color:#faf9f5;font-family:sans-serif;padding:2rem;max-width:800px;margin:0 auto;line-height:1.6;">
   <h1>${fullTitle}</h1>
-  <p>${description}</p>
+  <p style="font-size:1.15rem;color:#b0aea5;">${description}</p>
+  ${bodyContent ? `<div style="margin-top:1.5rem;color:#e8e6df;">${bodyContent}</div>` : ''}
 </body>
 </html>`;
 }
 
-// 1. Members Route Open Graph
+// Dynamic Sitemap Endpoint (Always delivers live timestamps & every published dispatch to Googlebot)
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const Article = require('../server/models/Article');
+    let articles = [];
+    try {
+      articles = await Article.find({}).select('slug customId updatedAt createdAt date title').lean();
+    } catch (dbErr) {
+      console.warn('[Sitemap DB Fetch Warning]', dbErr.message);
+    }
+
+    const baseUrl = 'https://thecodelabs.org';
+    const now = new Date().toISOString();
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <!-- Core Static Pages -->
+  <url>
+    <loc>${baseUrl}/</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>${baseUrl}/assets/logo.png</image:loc>
+      <image:title>CodeLABS Official Logo • JMIT Radaur</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>${baseUrl}/domains</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/members</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/events</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/news</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/verify</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+`;
+
+    if (Array.isArray(articles) && articles.length > 0) {
+      for (const art of articles) {
+        const articleSlug = art.slug || art.customId || art._id;
+        const lastModDate = new Date(art.updatedAt || art.date || art.createdAt || Date.now()).toISOString();
+        xml += `  <url>
+    <loc>${baseUrl}/news/${articleSlug}</loc>
+    <lastmod>${lastModDate}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>\n`;
+      }
+    }
+
+    xml += `</urlset>`;
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    res.send(xml);
+  } catch (error) {
+    console.error('Error generating sitemap:', error);
+    res.status(500).send('Error generating sitemap');
+  }
+});
+
+// 1. Members Route Open Graph & SEO
 app.get('/members', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(renderMetaHTML({
@@ -92,7 +175,7 @@ app.get('/members', (req, res) => {
   }));
 });
 
-// 2. Domains Route Open Graph
+// 2. Domains Route Open Graph & SEO
 app.get('/domains', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(renderMetaHTML({
@@ -106,7 +189,7 @@ app.get('/domains', (req, res) => {
   }));
 });
 
-// 3. Events Route Open Graph
+// 3. Events Route Open Graph & SEO
 app.get('/events', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(renderMetaHTML({
@@ -120,7 +203,7 @@ app.get('/events', (req, res) => {
   }));
 });
 
-// 4. News Index Route Open Graph
+// 4. News Index Route Open Graph & SEO
 app.get('/news', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(renderMetaHTML({
@@ -134,13 +217,14 @@ app.get('/news', (req, res) => {
   }));
 });
 
-// 5. Dynamic Article View Open Graph (Queries MongoDB)
+// 5. Dynamic Article View Open Graph & SEO (Queries MongoDB)
 app.get('/news/:id', async (req, res) => {
   const { id } = req.params;
   let title = 'Official Announcement';
   let description = 'Official technical notice and dispatch from CodeLABS at JMIT Radaur.';
   let image = 'https://thecodelabs.org/assets/banner.png';
   let cardType = 'summary_large_image';
+  let bodyContent = '';
 
   try {
     const Article = require('../server/models/Article');
@@ -155,6 +239,7 @@ app.get('/news/:id', async (req, res) => {
     if (article) {
       title = article.title;
       description = article.summary || (article.content ? article.content.slice(0, 160) : description);
+      bodyContent = article.content ? `<p>${article.content.slice(0, 500)}...</p>` : '';
       if (article.image) {
         image = article.image.startsWith('http') ? article.image : `https://thecodelabs.org${article.image.startsWith('/') ? '' : '/'}${article.image}`;
       }
@@ -171,11 +256,12 @@ app.get('/news/:id', async (req, res) => {
     image,
     cardType,
     imageWidth: 1200,
-    imageHeight: 630
+    imageHeight: 630,
+    bodyContent
   }));
 });
 
-// 6. Verify Certificate Route Open Graph
+// 6. Verify Certificate Route Open Graph & SEO
 app.get(['/verify', '/verify/:certId'], (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(renderMetaHTML({
@@ -212,3 +298,4 @@ app.get('/api/health', async (req, res) => {
 });
 
 module.exports = app;
+
