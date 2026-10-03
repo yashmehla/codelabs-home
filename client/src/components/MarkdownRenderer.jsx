@@ -1,221 +1,120 @@
 import React, { useState } from 'react';
 
 /**
- * Token definitions for inline Markdown and link parsing.
- * Order is strictly prioritized:
- * 1. HTML <a> tags: <a href="...">...</a>
- * 2. Markdown Images: ![alt](url)
- * 3. Markdown Links: [text](url)
- * 4. Angle Bracket Autolinks: <https://...> or <mailto:...>
- * 5. Raw URL Autolinks: https://... or http://... or www....
- * 6. Inline Code: `code`
- * 7. Bold + Italic: ***text*** or ___text___
- * 8. Bold: **text** or __text__
- * 9. Italic: *text* or _text_
- * 10. Strikethrough: ~~text~~
+ * Parses inline markdown tokens into React elements:
+ * - Images: ![alt](url)
+ * - Links: [text](url)
+ * - Bold + Italic: ***text*** or ___text___
+ * - Bold: **text** or __text__
+ * - Italic: *text* or _text_
+ * - Strikethrough: ~~text~~
+ * - Inline Code: `code`
  */
-const inlineTokens = [
-  // 1. Raw HTML Link: <a ... href="..." ...>text</a>
-  {
-    type: 'html-link',
-    regex: /^<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i,
-    render: (match, key) => {
-      const href = match[1];
-      const innerText = match[2];
-      const isExternal = href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//');
+export const renderInlineMarkdown = (text) => {
+  if (!text || typeof text !== 'string') return text || null;
+
+  // Token pattern matching all inline markdown structures + bare URLs
+  const inlineRegex = /(!?\[[^\n\]]*\]\([^\n\)]+\)|https?:\/\/[^\s<>()]+|www\.[^\s<>()]+|`[^`]+`|\*\*\*.*?\*\*\*|___.*?___|\*\*.*?\*\*|__.*?__|\*.*?\*|_.*?_|~~.*?~~)/g;
+  const parts = text.split(inlineRegex);
+
+  return parts.map((part, index) => {
+    if (!part) return null;
+
+    // 1. Image: ![alt](url)
+    if (part.startsWith('![')) {
+      const imgMatch = part.match(/^!\[(.*?)\]\((.*?)\)$/);
+      if (imgMatch) {
+        const [, alt, rawUrl] = imgMatch;
+        const url = rawUrl.trim().replace(/\s+["'][^"']*["']$/, '');
+        return (
+          <span key={index} className="markdown-inline-img-wrap">
+            <img src={url} alt={alt || 'Article visual'} className="markdown-img" />
+            {alt && <span className="markdown-img-caption">{alt}</span>}
+          </span>
+        );
+      }
+    }
+
+    // 2. Link: [text](url)
+    if (part.startsWith('[')) {
+      const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/);
+      if (linkMatch) {
+        const [, label, rawUrl] = linkMatch;
+        const href = rawUrl.trim().replace(/\s+["'][^"']*["']$/, '');
+        const isExternal = href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//');
+        return (
+          <a
+            key={index}
+            href={href}
+            target={isExternal ? '_blank' : '_self'}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            className="markdown-link"
+          >
+            {label || href}
+          </a>
+        );
+      }
+    }
+
+    // 3. Raw URL: https://... or www....
+    if (/^(https?:\/\/|www\.)[^\s<>()]+/i.test(part)) {
+      const href = part.startsWith('www.') ? `https://${part}` : part;
       return (
         <a
-          key={key}
-          href={href}
-          target={isExternal ? '_blank' : '_self'}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          className="markdown-link"
-        >
-          {renderInlineMarkdown(innerText)}
-        </a>
-      );
-    }
-  },
-
-  // 2. Markdown Image: ![alt](url)
-  {
-    type: 'image',
-    regex: /^!\[(.*?)\]\((.*?)\)/,
-    render: (match, key) => {
-      const alt = match[1];
-      let url = match[2].trim();
-      // Strip optional title: e.g. "title" or 'title'
-      url = url.replace(/\s+["'][^"']*["']$/, '');
-      return (
-        <span key={key} className="markdown-inline-img-wrap">
-          <img src={url} alt={alt || 'Article image'} className="markdown-img" />
-          {alt && <span className="markdown-img-caption">{alt}</span>}
-        </span>
-      );
-    }
-  },
-
-  // 3. Markdown Link: [text](url) or [text](url "title")
-  {
-    type: 'link',
-    regex: /^\[([^[\]]*)\]\((.*?)\)/,
-    render: (match, key) => {
-      const label = match[1];
-      let url = match[2].trim();
-      // Strip optional title: e.g. "title" or 'title'
-      url = url.replace(/\s+["'][^"']*["']$/, '');
-      const isExternal = url.startsWith('http://') || url.startsWith('https://') || url.startsWith('//');
-      return (
-        <a
-          key={key}
-          href={url}
-          target={isExternal ? '_blank' : '_self'}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          className="markdown-link"
-        >
-          {label ? renderInlineMarkdown(label) : url}
-        </a>
-      );
-    }
-  },
-
-  // 4. Angle Bracket Autolink: <https://example.com> or <mailto:test@example.com>
-  {
-    type: 'autolink-angle',
-    regex: /^<(https?:\/\/[^\s>]+|mailto:[^\s>]+)>/i,
-    render: (match, key) => {
-      const url = match[1];
-      const isExternal = url.startsWith('http');
-      return (
-        <a
-          key={key}
-          href={url}
-          target={isExternal ? '_blank' : '_self'}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          className="markdown-link"
-        >
-          {url}
-        </a>
-      );
-    }
-  },
-
-  // 5. Bare URL Autolink: https://... or http://... or www....
-  {
-    type: 'autolink-bare',
-    regex: /^((?:https?:\/\/|www\.)[^\s<>()]+(?:\([^\s<>()]+\)|[^\s`!()\[\]{};:'".,<>?«»“”‘’]))/i,
-    render: (match, key) => {
-      const rawUrl = match[1];
-      const href = rawUrl.startsWith('www.') ? `https://${rawUrl}` : rawUrl;
-      return (
-        <a
-          key={key}
+          key={index}
           href={href}
           target="_blank"
           rel="noopener noreferrer"
           className="markdown-link"
         >
-          {rawUrl}
+          {part}
         </a>
       );
     }
-  },
 
-  // 6. Inline Code: `code`
-  {
-    type: 'code',
-    regex: /^`([^`]+)`/,
-    render: (match, key) => (
-      <code key={key} className="markdown-inline-code">
-        {match[1]}
-      </code>
-    )
-  },
-
-  // 7. Bold + Italic: ***text*** or ___text___
-  {
-    type: 'bold-italic',
-    regex: /^(\*\*\*|___)([\s\S]+?)\1/,
-    render: (match, key) => (
-      <strong key={key}>
-        <em>{renderInlineMarkdown(match[2])}</em>
-      </strong>
-    )
-  },
-
-  // 8. Bold: **text** or __text__
-  {
-    type: 'bold',
-    regex: /^(\*\*|__)([\s\S]+?)\1/,
-    render: (match, key) => (
-      <strong key={key}>{renderInlineMarkdown(match[2])}</strong>
-    )
-  },
-
-  // 9. Italic: *text* or _text_
-  {
-    type: 'italic',
-    regex: /^(\*|_)([\s\S]+?)\1/,
-    render: (match, key) => (
-      <em key={key}>{renderInlineMarkdown(match[2])}</em>
-    )
-  },
-
-  // 10. Strikethrough: ~~text~~
-  {
-    type: 'strikethrough',
-    regex: /^~~([\s\S]+?)~~/,
-    render: (match, key) => (
-      <del key={key}>{renderInlineMarkdown(match[1])}</del>
-    )
-  }
-];
-
-/**
- * Parses inline text using an iterative token scanner to ensure
- * all links, formatting, code, and images are accurately converted into React elements.
- */
-export const renderInlineMarkdown = (text) => {
-  if (!text || typeof text !== 'string') return text || null;
-
-  const result = [];
-  let remaining = text;
-  let keyIndex = 0;
-
-  while (remaining.length > 0) {
-    let matched = false;
-
-    // Test token patterns against the start of remaining string
-    for (const token of inlineTokens) {
-      const match = remaining.match(token.regex);
-      if (match) {
-        result.push(token.render(match, keyIndex++));
-        remaining = remaining.slice(match[0].length);
-        matched = true;
-        break;
-      }
+    // 4. Inline Code: `code`
+    const codeMatch = part.match(/^`([^`]+)`$/);
+    if (codeMatch) {
+      return (
+        <code key={index} className="markdown-inline-code">
+          {codeMatch[1]}
+        </code>
+      );
     }
 
-    if (!matched) {
-      // Find the next potential token trigger character
-      const nextSpecial = remaining.search(/([\[!<`*_~]|https?:\/\/|www\.)/i);
-      if (nextSpecial === -1) {
-        result.push(remaining);
-        break;
-      } else if (nextSpecial === 0) {
-        // Special character did not match a full pattern, consume 1 character as plain text
-        result.push(remaining[0]);
-        remaining = remaining.slice(1);
-      } else {
-        // Push preceding plain text
-        result.push(remaining.slice(0, nextSpecial));
-        remaining = remaining.slice(nextSpecial);
-      }
+    // 5. Bold + Italic: ***text*** or ___text___
+    const boldItalicMatch = part.match(/^(\*\*\*|___)(.*?)\1$/);
+    if (boldItalicMatch) {
+      return (
+        <strong key={index}>
+          <em>{boldItalicMatch[2]}</em>
+        </strong>
+      );
     }
-  }
 
-  return result.length === 1 ? result[0] : result;
+    // 6. Bold: **text** or __text__
+    const boldMatch = part.match(/^(\*\*|__)(.*?)\1$/);
+    if (boldMatch) {
+      return <strong key={index}>{boldMatch[2]}</strong>;
+    }
+
+    // 7. Italic: *text* or _text_
+    const italicMatch = part.match(/^(\*|_)(.*?)\1$/);
+    if (italicMatch) {
+      return <em key={index}>{italicMatch[2]}</em>;
+    }
+
+    // 8. Strikethrough: ~~text~~
+    const strikeMatch = part.match(/^~~(.*?)~~$/);
+    if (strikeMatch) {
+      return <del key={index}>{strikeMatch[1]}</del>;
+    }
+
+    // Plain text
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
 };
+
 
 /**
  * Code Block Component with language badge and Copy Code button
@@ -252,24 +151,9 @@ const CodeBlock = ({ language, code }) => {
 const MarkdownRenderer = ({ content, className = '' }) => {
   if (!content) return null;
 
-  // Clean and normalize line endings & common HTML wrappers
-  let cleaned = String(content).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
-  // If content contains standard HTML block tags, convert them gracefully to Markdown equivalents
-  cleaned = cleaned
-    .replace(/<p\b[^>]*>/gi, '')
-    .replace(/<\/p>/gi, '\n\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<h1\b[^>]*>(.*?)<\/h1>/gi, '# $1\n\n')
-    .replace(/<h2\b[^>]*>(.*?)<\/h2>/gi, '## $1\n\n')
-    .replace(/<h3\b[^>]*>(.*?)<\/h3>/gi, '### $1\n\n')
-    .replace(/<h4\b[^>]*>(.*?)<\/h4>/gi, '#### $1\n\n')
-    .replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, q) => `> ${q.trim()}\n\n`)
-    .replace(/<hr\s*\/?>/gi, '\n---\n')
-    .replace(/<li\b[^>]*>(.*?)<\/li>/gi, '- $1\n')
-    .replace(/<\/?(ul|ol|div|span|section|article)\b[^>]*>/gi, '');
-
-  const lines = cleaned.split('\n');
+  // Parse structured markdown blocks
+  const normalized = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = normalized.split('\n');
   const blocks = [];
   let i = 0;
 
