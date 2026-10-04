@@ -65,6 +65,7 @@ function renderMetaHTML({
         "@id": "https://thecodelabs.org/#website",
         "url": "https://thecodelabs.org/",
         "name": "CodeLABS",
+        "alternateName": ["CodeLABS JMIT", "CodeLABS Technical Club", "The CodeLABS Organization", "thecodelabs.org"],
         "description": "Official Student Technical & Computing Club at JMIT Radaur",
         "publisher": {
           "@type": "EducationalOrganization",
