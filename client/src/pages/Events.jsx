@@ -8,8 +8,15 @@ import { setPageSEO } from '../utils/seo';
  * Robust date parser that prevents UTC-offset shifts and formats cleanly
  */
 function parseEventDate(dateStr) {
-  if (!dateStr || String(dateStr).trim() === '') {
-    return { month: 'TBA', day: '--', year: '2026', weekday: 'TBA', formatted: 'Date to be announced' };
+  if (!dateStr || String(dateStr).trim() === '' || /coming\s*soon/i.test(String(dateStr)) || /tba/i.test(String(dateStr))) {
+    return {
+      isComingSoon: true,
+      month: 'SOON',
+      day: '••',
+      year: '',
+      weekday: 'TBA',
+      formatted: 'Coming Soon • Date to be announced'
+    };
   }
 
   const raw = String(dateStr).trim();
@@ -22,6 +29,7 @@ function parseEventDate(dateStr) {
     const fullMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     return {
+      isComingSoon: false,
       month: monthNames[m - 1] || 'TBA',
       day: String(d),
       year: String(y),
@@ -36,6 +44,7 @@ function parseEventDate(dateStr) {
     const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     return {
+      isComingSoon: false,
       month: monthNames[parsed.getMonth()],
       day: String(parsed.getDate()),
       year: String(parsed.getFullYear()),
@@ -44,11 +53,12 @@ function parseEventDate(dateStr) {
     };
   }
 
-  // 3. Fallback for strings like "September 2026"
+  // 3. Fallback for custom strings
   return {
-    month: raw.substring(0, 3).toUpperCase(),
+    isComingSoon: false,
+    month: raw.substring(0, 4).toUpperCase(),
     day: '•',
-    year: '2026',
+    year: '',
     weekday: 'TBA',
     formatted: raw
   };
@@ -143,7 +153,7 @@ export default function Events() {
   return (
     <main>
       {/* Events Claude Header */}
-      <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
+      <header className="section" style={{ padding: '2.25rem 0 0.85rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
             <span className="section-eyebrow">EVENT ROADMAP • TECHNICAL SESSIONS</span>
@@ -154,7 +164,7 @@ export default function Events() {
               Explore scheduled workshops, coding competitions, hackathons, and guest engineering sessions hosted by CodeLABS at JMIT Radaur.
             </p>
 
-            <div style={{ marginTop: '1.5rem', display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <div style={{ marginTop: '1rem', display: 'flex', gap: '0.65rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link to="/verify" className="btn-outline btn-sm">
                 Verify Event Certificate &rarr;
               </Link>
@@ -166,7 +176,7 @@ export default function Events() {
         </div>
       </header>
 
-      <section className="section" style={{ paddingTop: '1.5rem', paddingBottom: '4.5rem' }}>
+      <section className="section" style={{ paddingTop: '0.25rem', paddingBottom: '4rem' }}>
         <div className="container" style={{ maxWidth: '880px' }}>
           
           {/* State 1: Loading Skeleton Screen (Single Warm White Card with Realistic Lines) */}
@@ -214,15 +224,6 @@ export default function Events() {
           ) : events.length > 0 ? (
             /* State 2: Active Scheduled Events List (Rendered with Claude Warm White Theme) */
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>
-                  CONFIRMED GATHERINGS ({events.length})
-                </span>
-                <span className="mono text-muted" style={{ fontSize: '0.72rem' }}>
-                  Live Schedule
-                </span>
-              </div>
-
               {events.map((evt) => {
                 const dateInfo = parseEventDate(evt.date);
                 const regLink = evt.registrationLink || evt.registrationUrl || '';
@@ -230,10 +231,20 @@ export default function Events() {
                 return (
                   <article key={evt._id} className="event-card-modern">
                     {/* Visual Date Badge / Calendar Chip */}
-                    <div className="event-date-badge">
-                      <span className="event-date-month">{dateInfo.month}</span>
-                      <span className="event-date-day">{dateInfo.day}</span>
-                      <span className="event-date-weekday">{dateInfo.weekday}</span>
+                    <div className="event-date-badge" style={dateInfo.isComingSoon ? { background: '#f5f4ee', border: '1px solid rgba(0,0,0,0.08)' } : {}}>
+                      {dateInfo.isComingSoon ? (
+                        <>
+                          <span className="event-date-month" style={{ color: '#e27d60', fontWeight: 700, letterSpacing: '0.08em' }}>SOON</span>
+                          <span className="event-date-day" style={{ fontSize: '1.2rem', color: '#141413', fontWeight: 600 }}>TBA</span>
+                          <span className="event-date-weekday" style={{ fontSize: '0.62rem', color: '#8c8a82' }}>PENDING</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="event-date-month">{dateInfo.month}</span>
+                          <span className="event-date-day">{dateInfo.day}</span>
+                          <span className="event-date-weekday">{dateInfo.weekday}</span>
+                        </>
+                      )}
                     </div>
 
                     {/* Main Event Information */}
@@ -262,7 +273,11 @@ export default function Events() {
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                           </svg>
-                          <span>{evt.time || '2:00 PM - 4:00 PM'}</span>
+                          <span>
+                            {evt.time && String(evt.time).trim()
+                              ? evt.time
+                              : (dateInfo.isComingSoon ? 'Time TBA' : '2:00 PM - 4:00 PM')}
+                          </span>
                         </div>
 
                         <div className="event-meta-item">
@@ -295,8 +310,40 @@ export default function Events() {
                         )}
                       </div>
 
-                      {/* Action Bar with Registration & Calendar Synchronization */}
+                      {/* Action Bar with Portal, Registration & Calendar Synchronization */}
                       <div className="event-action-bar">
+                        {/* Event Portal / Website Link */}
+                        {evt.portalUrl && (
+                          <a
+                            href={evt.portalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-outline btn-sm"
+                            style={{
+                              padding: '0.48rem 0.95rem',
+                              fontSize: '0.82rem',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.45rem',
+                              borderRadius: 'var(--radius-pill)',
+                              background: '#ffffff',
+                              color: '#141413',
+                              borderColor: 'rgba(0,0,0,0.2)',
+                              fontWeight: 600,
+                              textDecoration: 'none'
+                            }}
+                            title="Open official event portal website"
+                          >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <line x1="2" y1="12" x2="22" y2="12"></line>
+                              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                            <span>Event Portal &rarr;</span>
+                          </a>
+                        )}
+
+                        {/* Registration Form Link */}
                         {regLink && (
                           <a
                             href={regLink}
@@ -309,39 +356,47 @@ export default function Events() {
                           </a>
                         )}
 
-                        {/* Direct Google Calendar Link */}
-                        <a
-                          href={createGoogleCalendarUrl(evt)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="event-cal-btn"
-                          title="Add this event to your Google Calendar"
-                        >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                            <line x1="12" y1="14" x2="12" y2="18"></line>
-                            <line x1="10" y1="16" x2="14" y2="16"></line>
-                          </svg>
-                          <span>+ Google Calendar</span>
-                        </a>
+                        {/* Direct Google Calendar & Apple iCal (Only when date is finalized) */}
+                        {!dateInfo.isComingSoon ? (
+                          <>
+                            <a
+                              href={createGoogleCalendarUrl(evt)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="event-cal-btn"
+                              title="Add this event to your Google Calendar"
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                <line x1="12" y1="14" x2="12" y2="18"></line>
+                                <line x1="10" y1="16" x2="14" y2="16"></line>
+                              </svg>
+                              <span>+ Google Calendar</span>
+                            </a>
 
-                        {/* Apple / iCal (.ics) Downloader */}
-                        <button
-                          type="button"
-                          onClick={() => downloadIcsFile(evt)}
-                          className="event-cal-btn"
-                          title="Download Apple / iCal .ics calendar file"
-                        >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                          </svg>
-                          <span>+ Apple / iCal</span>
-                        </button>
+                            <button
+                              type="button"
+                              onClick={() => downloadIcsFile(evt)}
+                              className="event-cal-btn"
+                              title="Download Apple / iCal .ics calendar file"
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                              </svg>
+                              <span>+ Apple / iCal</span>
+                            </button>
+                          </>
+                        ) : (
+                          <span style={{ fontSize: '0.78rem', color: '#787670', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0' }}>
+                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#e27d60' }}></span>
+                            Schedule finalizing soon
+                          </span>
+                        )}
                       </div>
                     </div>
                   </article>

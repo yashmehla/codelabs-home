@@ -43,7 +43,8 @@ router.post('/', authenticateAdmin, async (req, res) => {
       mode,
       speaker,
       registrationLink,
-      registrationUrl
+      registrationUrl,
+      portalUrl
     } = req.body;
 
     if (!title || !description) {
@@ -61,14 +62,15 @@ router.post('/', authenticateAdmin, async (req, res) => {
       category: category || 'WORKSHOP',
       description: description.trim(),
       status: status || 'UPCOMING',
-      date: date || 'September 2026',
-      time: time || '2:00 PM - 4:00 PM',
+      date: date !== undefined && date !== null ? String(date).trim() : '',
+      time: time !== undefined && time !== null ? String(time).trim() : '',
       venue: loc,
       location: loc,
       mode: mode || 'In-Person',
       speaker: speaker || '',
       registrationLink: regLink,
-      registrationUrl: regLink
+      registrationUrl: regLink,
+      portalUrl: portalUrl ? String(portalUrl).trim() : ''
     });
 
     res.status(201).json({

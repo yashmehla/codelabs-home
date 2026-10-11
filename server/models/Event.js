@@ -23,11 +23,12 @@ const eventSchema = new mongoose.Schema({
   },
   date: {
     type: String,
-    default: 'September 2026'
+    default: '',
+    trim: true
   },
   time: {
     type: String,
-    default: '2:00 PM - 4:00 PM'
+    default: ''
   },
   venue: {
     type: String,
@@ -52,6 +53,11 @@ const eventSchema = new mongoose.Schema({
   registrationUrl: {
     type: String,
     default: ''
+  },
+  portalUrl: {
+    type: String,
+    default: '',
+    trim: true
   }
 }, {
   timestamps: true

@@ -82,11 +82,12 @@ export default function AdminDashboard() {
     title: '',
     category: 'WORKSHOP',
     date: '',
-    time: '2:00 PM - 4:00 PM',
+    time: '',
     venue: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT',
     mode: 'In-Person',
     speaker: '',
     registrationLink: '',
+    portalUrl: '',
     description: '',
     status: 'UPCOMING'
   });
@@ -425,6 +426,7 @@ export default function AdminDashboard() {
       mode: evt.mode || 'In-Person',
       speaker: evt.speaker || '',
       registrationLink: evt.registrationLink || evt.registrationUrl || '',
+      portalUrl: evt.portalUrl || '',
       description: evt.description || '',
       status: evt.status || 'UPCOMING'
     });
@@ -452,11 +454,12 @@ export default function AdminDashboard() {
       title: '',
       category: 'WORKSHOP',
       date: '',
-      time: '2:00 PM - 4:00 PM',
+      time: '',
       venue: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT',
       mode: 'In-Person',
       speaker: '',
       registrationLink: '',
+      portalUrl: '',
       description: '',
       status: 'UPCOMING'
     });
@@ -1293,17 +1296,32 @@ export default function AdminDashboard() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
                   <div className="admin-form-group">
-                    <label className="admin-label">EVENT DATE</label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <label className="admin-label">EVENT DATE (OPTIONAL)</label>
+                      {eventForm.date && (
+                        <button 
+                          type="button" 
+                          onClick={() => setEventForm(p => ({ ...p, date: '' }))} 
+                          style={{ background: 'none', border: 'none', color: '#e27d60', fontSize: '0.68rem', cursor: 'pointer', padding: 0 }}
+                          title="Clear date to mark as Coming Soon / TBA"
+                        >
+                          Clear (Mark Soon)
+                        </button>
+                      )}
+                    </div>
                     <input 
                       type="date" 
                       value={eventForm.date} 
                       onChange={e => setEventForm(p => ({ ...p, date: e.target.value }))} 
                       className="admin-input"
                     />
+                    <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'block' }}>
+                      {eventForm.date ? 'Scheduled date confirmed.' : 'Leave empty if date is not finalized (displays as SOON / TBA).'}
+                    </span>
                   </div>
 
                   <div className="admin-form-group">
-                    <label className="admin-label">TIME / DURATION</label>
+                    <label className="admin-label">TIME / DURATION (OPTIONAL)</label>
                     <input 
                       type="text" 
                       value={eventForm.time} 
@@ -1311,6 +1329,9 @@ export default function AdminDashboard() {
                       placeholder="e.g. 2:00 PM - 4:00 PM"
                       className="admin-input"
                     />
+                    <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'block' }}>
+                      Leave blank if time is not yet determined.
+                    </span>
                   </div>
                 </div>
 
@@ -1338,15 +1359,28 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="admin-form-group">
-                  <label className="admin-label">REGISTRATION LINK (OPTIONAL)</label>
-                  <input 
-                    type="url" 
-                    value={eventForm.registrationLink} 
-                    onChange={e => setEventForm(p => ({ ...p, registrationLink: e.target.value }))} 
-                    placeholder="https://forms.gle/..."
-                    className="admin-input"
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                  <div className="admin-form-group">
+                    <label className="admin-label">REGISTRATION LINK (OPTIONAL)</label>
+                    <input 
+                      type="url" 
+                      value={eventForm.registrationLink} 
+                      onChange={e => setEventForm(p => ({ ...p, registrationLink: e.target.value }))} 
+                      placeholder="https://forms.gle/..."
+                      className="admin-input"
+                    />
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">EVENT PORTAL / WEB URL (OPTIONAL)</label>
+                    <input 
+                      type="url" 
+                      value={eventForm.portalUrl || ''} 
+                      onChange={e => setEventForm(p => ({ ...p, portalUrl: e.target.value }))} 
+                      placeholder="https://event.thecodelabs.org"
+                      className="admin-input"
+                    />
+                  </div>
                 </div>
 
                 <div className="admin-form-group">
@@ -1427,7 +1461,10 @@ export default function AdminDashboard() {
                         </span>
                       </div>
                       <div className="mono text-muted" style={{ fontSize: '0.72rem', marginTop: '0.2rem' }}>
-                        {evt.date ? new Date(evt.date).toLocaleDateString() : 'Date TBA'} &bull; {evt.venue || 'CSE Deptt.'}
+                        {evt.date && String(evt.date).trim() && !/coming\s*soon/i.test(String(evt.date))
+                          ? new Date(evt.date).toLocaleDateString()
+                          : 'Date: SOON / TBA'} &bull; {evt.venue || 'CSE Deptt.'}
+                        {evt.portalUrl ? ' • [Portal Attached]' : ''}
                       </div>
                       <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.45rem' }}>
                         <button type="button" onClick={() => handleEditEvent(evt)} className="btn-outline btn-sm" style={{ padding: '0.18rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
