@@ -80,12 +80,11 @@ export default function VerifyCertificate() {
   };
 
   return (
-    <main style={{ minHeight: '80vh', padding: '4.5rem 0 3.5rem' }}>
+    <main style={{ minHeight: '80vh', padding: '2.5rem 0 3.5rem' }}>
       <div className="container" style={{ maxWidth: '820px' }}>
         {/* Verification Header */}
-        <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <span className="section-eyebrow">TRUST &amp; CREDENTIAL VERIFICATION</span>
-          <h1 className="section-title" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)', margin: '0.35rem 0 0.75rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <h1 className="section-title" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)', margin: '0 0 0.75rem' }}>
             Verify Credentials
           </h1>
           <p className="section-lead mx-auto" style={{ maxWidth: '620px' }}>

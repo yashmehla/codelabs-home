@@ -156,7 +156,6 @@ export default function Events() {
       <header className="section" style={{ padding: '2.25rem 0 0.85rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-            <span className="section-eyebrow">EVENT ROADMAP • TECHNICAL SESSIONS</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
               Events &amp; Sprints
             </h1>

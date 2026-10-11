@@ -108,10 +108,9 @@ export default function NewsIndex() {
   return (
     <main>
       {/* News Claude Header */}
-      <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
+      <header className="section" style={{ padding: '2.25rem 0 0.85rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-            <span className="section-eyebrow">OFFICIAL NEWSROOM</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
               Dispatches &amp; technical articles
             </h1>
@@ -122,7 +121,7 @@ export default function NewsIndex() {
         </div>
       </header>
 
-      <section className="section" style={{ paddingTop: '1.5rem' }}>
+      <section className="section" style={{ paddingTop: '0.5rem' }}>
         <div className="container">
           {loading ? (
             <NewsGridSkeleton count={6} />

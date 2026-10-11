@@ -121,10 +121,9 @@ export default function Members() {
   return (
     <main>
       {/* Members Claude Header */}
-      <header className="section" style={{ padding: '4.5rem 0 2rem', textAlign: 'center' }}>
+      <header className="section" style={{ padding: '2.25rem 0 0.85rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-            <span className="section-eyebrow">LEADERSHIP &amp; ROSTER</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
               The people behind <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span>
             </h1>

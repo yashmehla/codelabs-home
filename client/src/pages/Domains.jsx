@@ -31,14 +31,13 @@ export default function Domains() {
   return (
     <main>
       {/* Domains Claude Header */}
-      <header className="section" style={{ padding: '3.5rem 0 1.5rem', textAlign: 'center' }}>
+      <header className="section" style={{ padding: '2.25rem 0 1rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-            <span className="section-eyebrow">CURRICULUM SPECIFICATIONS</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)' }}>
               Three specialized engineering tracks
             </h1>
-            <p className="section-lead mx-auto" style={{ marginBottom: '1.5rem' }}>
+            <p className="section-lead mx-auto" style={{ marginBottom: '1.25rem' }}>
               CodeLABS organizes learning and engineering sprints across three core technical domains. Each track features a structured, production-focused curriculum with weekly deliverables and senior mentor feedback.
             </p>
 
