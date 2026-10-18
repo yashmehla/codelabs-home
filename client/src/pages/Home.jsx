@@ -680,7 +680,7 @@ export default function Home() {
             </div>
 
             <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 02 • COMING SOON</div>
+              <div className="claude-timeline-date">STAGE 02 • Phase 2 Soon</div>
               <h3 className="claude-timeline-title">Interactive Reviews (Interviews)</h3>
               <p className="claude-directive-text">
                 Shortlisted candidates participate in domain-specific interactive problem-solving discussions with mentors.
@@ -688,7 +688,7 @@ export default function Home() {
             </div>
 
             <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 03 • OCT 12, 2026</div>
+              <div className="claude-timeline-date">STAGE 03 • OCT 18, 2026</div>
               <h3 className="claude-timeline-title">Cohort Kickoff</h3>
               <p className="claude-directive-text">
                 Official induction, domain squad allocations, and commencement of Fall 2026 build sprints.
