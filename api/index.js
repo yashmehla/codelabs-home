@@ -51,7 +51,7 @@ function renderMetaHTML({
   schemaJson = null,
   noIndex = false
 }) {
-  const fullTitle = title.includes('CodeLABS') ? title : `${title} • CodeLABS`;
+  const fullTitle = title.includes('CodeLABS') ? title : `${title} • CodeLABS JMIT`;
   const imageType = image.endsWith('.jpg') || image.endsWith('.jpeg') ? 'image/jpeg' : (image.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
   const robotsDirective = noIndex
     ? 'noindex, nofollow'
@@ -64,8 +64,8 @@ function renderMetaHTML({
         "@type": "WebSite",
         "@id": "https://thecodelabs.org/#website",
         "url": "https://thecodelabs.org/",
-        "name": "CodeLABS",
-        "alternateName": ["CodeLABS JMIT", "CodeLABS Technical Club", "The CodeLABS Organization"],
+        "name": "CodeLABS JMIT",
+        "alternateName": ["CodeLABS", "CodeLABS Technical Club", "The CodeLABS Organization"],
         "description": "Official Student Technical & Computing Club at JMIT Radaur",
         "publisher": {
           "@type": "EducationalOrganization",
@@ -117,7 +117,7 @@ function renderMetaHTML({
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="${ogType}">
-  <meta property="og:site_name" content="CodeLABS">
+  <meta property="og:site_name" content="CodeLABS JMIT">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${fullTitle}">
   <meta property="og:description" content="${description}">

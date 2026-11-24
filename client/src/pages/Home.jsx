@@ -133,7 +133,7 @@ export default function Home() {
                   rel="noopener noreferrer" 
                   className="claude-btn-email external-apply-btn"
                 >
-                  Apply for Fall 2026 Intake &rarr;
+                  Apply for Winter 2K27 Intake &rarr;
                 </a>
 
                 <p className="claude-terms-note">
@@ -664,7 +664,7 @@ export default function Home() {
         <div className="container">
           <div className="section-head">
             <span className="section-eyebrow">ROADMAP</span>
-            <h2 className="section-title">Fall 2026 Intake Roadmap</h2>
+            <h2 className="section-title">Winter 2K27 Intake Roadmap</h2>
             <p className="section-lead">
               Key milestones for candidate registration, domain reviews, and cohort kickoff at JMIT Radaur.
             </p>
@@ -691,7 +691,7 @@ export default function Home() {
               <div className="claude-timeline-date">STAGE 03 • OCT 12, 2026</div>
               <h3 className="claude-timeline-title">Cohort Kickoff</h3>
               <p className="claude-directive-text">
-                Official induction, domain squad allocations, and commencement of Fall 2026 build sprints.
+                Official induction, domain squad allocations, and commencement of Winter 2K27 build sprints.
               </p>
             </div>
           </div>
@@ -753,7 +753,7 @@ export default function Home() {
               Ready to build with <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span>?
             </h2>
             <p className="claude-cta-desc">
-              Applications for the inaugural Fall 2026 cohort open in September 2026. Join a community of builders and engineers at JMIT Radaur.
+              Applications for the Winter 2K27 cohort are now live. Join a community of builders and engineers at JMIT Radaur.
             </p>
             <a 
               href={applyUrl} 
@@ -761,7 +761,7 @@ export default function Home() {
               rel="noopener noreferrer" 
               className="btn-white btn-lg external-apply-btn"
             >
-              Apply for Fall 2026 Intake &rarr;
+              Apply for Winter 2K27 Intake &rarr;
             </a>
           </div>
         </div>

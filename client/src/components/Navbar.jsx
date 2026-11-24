@@ -181,7 +181,7 @@ export default function Navbar() {
               style={{ width: '100%', justifyContent: 'center', padding: '0.85rem' }}
               onClick={closeMenu}
             >
-              Apply for Fall 2026 Intake &rarr;
+              Apply for Winter 2K27 Intake &rarr;
             </a>
           </div>
         </div>
