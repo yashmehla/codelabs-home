@@ -32,7 +32,7 @@ export default function AnnouncementTicker() {
           <span className="ticker-badge" style={{ background: 'rgba(188, 54, 62, 0.15)', color: '#d6454e', border: '1px solid rgba(188, 54, 62, 0.35)', borderRadius: '3px', padding: '0.05rem 0.35rem', fontSize: '0.58rem', fontWeight: 700, fontFamily: 'monospace' }}>
             INTAKE
           </span>
-          <span style={{ fontSize: '0.68rem', color: '#b0aea5', fontFamily: 'monospace' }}>Winter 2K27 Intakes commencing &bull; JMIT Radaur</span>
+          <span style={{ fontSize: '0.68rem', color: '#b0aea5', fontFamily: 'monospace' }}>Winter 2K27 Intakes commencing January 2027 &bull; JMIT Radaur</span>
         </div>
         <span className="ticker-sep" style={{ color: 'rgba(255, 255, 255, 0.18)', margin: '0 0.35rem', flexShrink: 0 }}>&bull;</span>
         <div className="ticker-item" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0 0.75rem', flexShrink: 0, whiteSpace: 'nowrap', fontSize: '0.68rem', color: '#b0aea5', fontFamily: 'monospace' }}>
@@ -53,7 +53,7 @@ export default function AnnouncementTicker() {
           <span className="ticker-badge" style={{ background: 'rgba(188, 54, 62, 0.15)', color: '#d6454e', border: '1px solid rgba(188, 54, 62, 0.35)', borderRadius: '3px', padding: '0.05rem 0.35rem', fontSize: '0.58rem', fontWeight: 700, fontFamily: 'monospace' }}>
             INTAKE
           </span>
-          <span style={{ fontSize: '0.68rem', color: '#b0aea5', fontFamily: 'monospace' }}>Winter 2K27 Intakes commencing &bull; JMIT Radaur</span>
+          <span style={{ fontSize: '0.68rem', color: '#b0aea5', fontFamily: 'monospace' }}>Winter 2K27 Intakes commencing January 2027 &bull; JMIT Radaur</span>
         </div>
         <span className="ticker-sep" style={{ color: 'rgba(255, 255, 255, 0.18)', margin: '0 0.35rem', flexShrink: 0 }}>&bull;</span>
         <div className="ticker-item" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0 0.75rem', flexShrink: 0, whiteSpace: 'nowrap', fontSize: '0.68rem', color: '#b0aea5', fontFamily: 'monospace' }}>

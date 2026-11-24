@@ -672,7 +672,7 @@ export default function Home() {
 
           <div className="claude-timeline-grid">
             <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 01 • SEPT 22, 2026</div>
+              <div className="claude-timeline-date">STAGE 01 • JAN 2027</div>
               <h3 className="claude-timeline-title">Applications Open</h3>
               <p className="claude-directive-text">
                 Registration forms go live for 1st, 2nd, and 3rd year engineering students across all branches at JMIT.
@@ -680,7 +680,7 @@ export default function Home() {
             </div>
 
             <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 02 • COMING SOON</div>
+              <div className="claude-timeline-date">STAGE 02 • JAN 2027</div>
               <h3 className="claude-timeline-title">Interactive Reviews (Interviews)</h3>
               <p className="claude-directive-text">
                 Shortlisted candidates participate in domain-specific interactive problem-solving discussions with mentors.
@@ -688,7 +688,7 @@ export default function Home() {
             </div>
 
             <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 03 • OCT 12, 2026</div>
+              <div className="claude-timeline-date">STAGE 03 • JAN 2027</div>
               <h3 className="claude-timeline-title">Cohort Kickoff</h3>
               <p className="claude-directive-text">
                 Official induction, domain squad allocations, and commencement of Winter 2K27 build sprints.
