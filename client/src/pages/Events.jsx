@@ -404,7 +404,7 @@ export default function Events() {
             </div>
           ) : (
             /* State 3: Authentic In-Planning Notice Card (When no events exist) */
-            <div className="coming-soon-block spotlight-surface" data-reveal="">
+            <div className="coming-soon-block spotlight-surface">
               <span className="coming-soon-badge">STATUS: UNDER COMMITTEE FORMULATION</span>
               <h2 className="coming-soon-title">Events Calendar Under Planning</h2>
               <p className="coming-soon-desc">

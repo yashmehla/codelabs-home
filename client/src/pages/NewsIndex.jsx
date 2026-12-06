@@ -192,7 +192,7 @@ export default function NewsIndex() {
               )}
             </>
           ) : (
-            <div style={{ textAlign: 'center', padding: '4.5rem 1rem', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card)', background: 'var(--card-bg)' }}>
+            <div style={{ textAlign: 'center', padding: '4.5rem 1rem', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card)', background: 'var(--bg-card)' }}>
               <p style={{ fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '0.4rem', fontWeight: 500 }}>
                 No dispatches published yet
               </p>

@@ -8,17 +8,18 @@ import Footer from './components/Footer';
 import CommandPalette from './components/CommandPalette';
 import ScrollToTop from './components/ScrollToTop';
 import { initPointerSpotlight, initScrollReveals } from './utils/modernEffects';
-import Home from './pages/Home';
 
-// Route-level code splitting keeps heavy secondary views (e.g. Quill in AdminDashboard) off initial load
-const Domains = lazy(() => import('./pages/Domains'));
-const Members = lazy(() => import('./pages/Members'));
-const Events = lazy(() => import('./pages/Events'));
-const NewsIndex = lazy(() => import('./pages/NewsIndex'));
-const ArticleView = lazy(() => import('./pages/ArticleView'));
+import Home from './pages/Home';
+import Domains from './pages/Domains';
+import Members from './pages/Members';
+import Events from './pages/Events';
+import NewsIndex from './pages/NewsIndex';
+import ArticleView from './pages/ArticleView';
+import VerifyCertificate from './pages/VerifyCertificate';
+import NotFound from './pages/NotFound';
+
+// Keep heavy Quill-based admin portal lazy-loaded while public pages switch instantaneously
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
-const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
   const location = useLocation();

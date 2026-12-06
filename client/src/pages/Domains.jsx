@@ -58,7 +58,7 @@ export default function Domains() {
           {/* =================================================================
              DOMAIN 1: AI & MACHINE LEARNING
              ================================================================= */}
-          <article className="domain-spec-block spotlight-surface" id="domain-ai" data-reveal="">
+          <article className="domain-spec-block spotlight-surface" id="domain-ai">
             <div className="domain-spec-top">
               <div>
                 <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>01 / TRACK</span>
@@ -150,7 +150,7 @@ export default function Domains() {
           {/* =================================================================
              DOMAIN 2: FULLSTACK DEVELOPMENT (MERN & JAVA)
              ================================================================= */}
-          <article className="domain-spec-block spotlight-surface" id="domain-dev" data-reveal="">
+          <article className="domain-spec-block spotlight-surface" id="domain-dev">
             <div className="domain-spec-top">
               <div>
                 <span className="mono text-terracotta" style={{ fontSize: '0.75rem', fontWeight: 700 }}>02 / TRACK</span>
@@ -244,7 +244,7 @@ export default function Domains() {
           {/* =================================================================
              DOMAIN 3: DATA STRUCTURES & ALGORITHMS (C++ & JAVA)
              ================================================================= */}
-          <article className="domain-spec-block spotlight-surface" id="domain-dsa" data-reveal="">
+          <article className="domain-spec-block spotlight-surface" id="domain-dsa">
             <div className="domain-spec-top">
               <div>
                 <span className="mono" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#38bdf8' }}>03 / TRACK</span>

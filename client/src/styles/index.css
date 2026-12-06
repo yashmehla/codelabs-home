@@ -3420,20 +3420,29 @@ body {
 
 .bento-pipeline-flow {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.42rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bento-pipeline-flow::-webkit-scrollbar {
+  display: none;
 }
 
 .bento-flow-chip {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 600;
-  padding: 0.25rem 0.6rem;
+  padding: 0.25rem 0.58rem;
   border-radius: 6px;
   background: rgba(226, 238, 255, 0.05);
   border: 1px solid rgba(226, 238, 255, 0.1);
   color: #e2ecf8;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bento-flow-chip.is-hot {
@@ -3445,7 +3454,29 @@ body {
 .bento-flow-arrow {
   color: var(--text-dim);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .bento-visual-box {
+    padding: 0.68rem 0.65rem;
+  }
+
+  .bento-pipeline-flow {
+    gap: 0.2rem;
+  }
+
+  .bento-flow-chip {
+    font-size: clamp(0.5rem, 2.05vw, 0.64rem);
+    letter-spacing: -0.025em;
+    padding: 0.19rem 0.34rem;
+    border-radius: 5px;
+  }
+
+  .bento-flow-arrow {
+    font-size: 0.56rem;
+  }
 }
 
 /* Connected Roadmap Pipeline */

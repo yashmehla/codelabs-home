@@ -59,49 +59,65 @@ export function initPointerSpotlight() {
 
 export function initScrollReveals() {
   if (typeof window === 'undefined') return () => {};
-  const nodes = Array.from(document.querySelectorAll('[data-reveal]'));
-  if (nodes.length === 0) return () => {};
-
   const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (motionReduced || !('IntersectionObserver' in window)) {
-    nodes.forEach((el) => el.classList.add('is-revealed'));
-    return () => {};
+  const fallbackTimerIds = [];
+
+  const observer =
+    !motionReduced && 'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+        )
+      : null;
+
+  const registerNodes = (root = document) => {
+    const nodes = Array.from(root.querySelectorAll('[data-reveal]:not(.is-revealed)'));
+    if (nodes.length === 0) return;
+
+    if (!observer) {
+      nodes.forEach((el) => el.classList.add('is-revealed'));
+      return;
+    }
+
+    const vh = window.innerHeight || 800;
+    nodes.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96) {
+        el.classList.add('is-revealed');
+      } else {
+        observer.observe(el);
+      }
+    });
+
+    const timer = window.setTimeout(() => {
+      nodes.forEach((el) => el.classList.add('is-revealed'));
+    }, 1500);
+    fallbackTimerIds.push(timer);
+  };
+
+  registerNodes(document);
+
+  const wrapper = document.querySelector('.main-content-wrapper');
+  const mo =
+    wrapper && 'MutationObserver' in window
+      ? new MutationObserver(() => {
+          registerNodes(wrapper);
+        })
+      : null;
+  if (mo && wrapper) {
+    mo.observe(wrapper, { childList: true, subtree: true });
   }
 
-  // Immediately reveal elements already within initial viewport
-  const vh = window.innerHeight || 800;
-  nodes.forEach((el) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < vh * 0.95) {
-      el.classList.add('is-revealed');
-    }
-  });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-  );
-
-  nodes.forEach((el) => {
-    if (!el.classList.contains('is-revealed')) {
-      observer.observe(el);
-    }
-  });
-
-  // Safety fallback so nothing ever stays hidden
-  const fallbackTimer = window.setTimeout(() => {
-    nodes.forEach((el) => el.classList.add('is-revealed'));
-  }, 1800);
-
   return () => {
-    window.clearTimeout(fallbackTimer);
-    observer.disconnect();
+    fallbackTimerIds.forEach((id) => window.clearTimeout(id));
+    if (observer) observer.disconnect();
+    if (mo) mo.disconnect();
   };
 }
