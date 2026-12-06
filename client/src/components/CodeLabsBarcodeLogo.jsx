@@ -123,14 +123,14 @@ export default function CodeLabsBarcodeLogo({
         className="svg-black-plate"
       />
 
-      {/* Vertical Delicate Serif "Code" Wordmark */}
+      {/* Vertical Delicate Serif "Code" Wordmark centered symmetrically between x=15 and L (x=133) */}
       <g className="svg-word-code">
         <text
-          transform="translate(76, 178) rotate(-90)"
+          transform="translate(115, 175) rotate(-90)"
           textAnchor="middle"
-          dominantBaseline="central"
+          dominantBaseline="alphabetic"
           fontFamily="'Newsreader', Georgia, 'Times New Roman', serif"
-          fontSize="126"
+          fontSize="130"
           fontWeight="300"
           letterSpacing="-1.5"
           fill="#f1f1f1"
