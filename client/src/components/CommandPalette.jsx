@@ -5,7 +5,7 @@ import { getApplyUrl } from '../utils/navigation';
 const NAVIGATION_ITEMS = [
   { id: 'home', label: 'Home Overview', subtitle: 'CodeLABS landing, core mission & principles', path: '/', category: 'Navigation' },
   { id: 'domains', label: 'Specialized Domains', subtitle: 'AI/ML, Full-Stack, Systems, DSA & Research tracks', path: '/domains', category: 'Navigation' },
-  { id: 'members', label: 'Team & Mentors', subtitle: 'Founding members, faculty advisors & leads', path: '/members', category: 'Navigation' },
+  { id: 'members', label: 'Team & Mentors', subtitle: 'Founding members, faculty advisors & domain heads', path: '/members', category: 'Navigation' },
   { id: 'events', label: 'Events & Sprints', subtitle: 'Upcoming workshops, hackathons & calendar roadmap', path: '/events', category: 'Navigation' },
   { id: 'news', label: 'Newsroom Dispatches', subtitle: 'Official club announcements & tech articles', path: '/news', category: 'Navigation' },
   { id: 'verify', label: 'Verify Credentials', subtitle: 'Verify authentic certificates and workshop rankings', path: '/verify', category: 'Verification' },

@@ -16,6 +16,7 @@ const ROOF_SELECTOR = [
   '.event-card-modern',
   '.coming-soon-block',
   '.member-pass-card',
+  '.leader-portrait-frame',
   '.quiz-card',
   '.quiz-card-result',
   '.verify-cert-panel',
@@ -168,9 +169,11 @@ export default function RoofSnowOverlay({ routeKey = '/' }) {
     const wrapper = layer.parentElement;
 
     let timerId = null;
+    let rafId = null;
 
     const measure = () => {
       timerId = null;
+      rafId = null;
       if (!wrapper.isConnected) return;
       const wrapperRect = wrapper.getBoundingClientRect();
       const nodes = Array.from(wrapper.querySelectorAll(ROOF_SELECTOR));
@@ -198,16 +201,21 @@ export default function RoofSnowOverlay({ routeKey = '/' }) {
       setRoofs(next);
     };
 
-    const scheduleMeasure = (delay = 60) => {
+    const scheduleRafMeasure = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(measure);
+    };
+
+    const scheduleMeasure = (delay = 30) => {
       if (timerId) window.clearTimeout(timerId);
       timerId = window.setTimeout(measure, delay);
     };
 
-    // Measure initially, after fonts settle, and when wrapper layout or classes change (e.g. tabs/FAQ/reveal)
+    // Measure initially, after fonts settle, and immediately via rAF on viewport/wrapper changes
     measure();
     const t2 = window.setTimeout(measure, 360);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => scheduleMeasure(40));
+      document.fonts.ready.then(() => scheduleRafMeasure());
     }
 
     let lastWrapperWidth = wrapper.clientWidth;
@@ -219,7 +227,7 @@ export default function RoofSnowOverlay({ routeKey = '/' }) {
       if (Math.abs(w - lastWrapperWidth) > 1 || Math.abs(h - lastWrapperHeight) > 4) {
         lastWrapperWidth = w;
         lastWrapperHeight = h;
-        scheduleMeasure(50);
+        scheduleRafMeasure();
       }
     });
     ro.observe(wrapper);
@@ -238,7 +246,7 @@ export default function RoofSnowOverlay({ routeKey = '/' }) {
           break;
         }
       }
-      if (relevant) scheduleMeasure(45);
+      if (relevant) scheduleMeasure(25);
     });
     mo.observe(wrapper, {
       childList: true,
@@ -247,11 +255,12 @@ export default function RoofSnowOverlay({ routeKey = '/' }) {
       attributeFilter: ['class']
     });
 
-    const handleResize = () => scheduleMeasure(110);
+    const handleResize = () => scheduleRafMeasure();
     window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       if (timerId) window.clearTimeout(timerId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.clearTimeout(t2);
       ro.disconnect();
       mo.disconnect();

@@ -1,5 +1,5 @@
 import React, { useEffect, lazy, Suspense } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import CyberLaserCanvas from './components/CyberLaserCanvas';
 import RoofSnowOverlay from './components/RoofSnowOverlay';
 import Preloader from './components/Preloader';
@@ -58,6 +58,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/domains" element={<Domains />} />
             <Route path="/members" element={<Members />} />
+            <Route path="/leadership" element={<Navigate to="/members" replace />} />
             <Route path="/events" element={<Events />} />
             <Route path="/news" element={<NewsIndex />} />
             <Route path="/news/:id" element={<ArticleView />} />

@@ -2,36 +2,35 @@ import React, { useState, useEffect } from 'react';
 import { getMembers } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 
+function normalizeExternalUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 /**
  * Derives all roles for a member strictly from database tiers and explicit classifications
  */
 export function getMemberRoles(m) {
   const roles = [];
-  const tiers = Array.isArray(m.tiers) && m.tiers.length > 0 
-    ? m.tiers 
+  const tiers = Array.isArray(m.tiers) && m.tiers.length > 0
+    ? m.tiers
     : (m.tier ? [m.tier] : []);
 
-  // 1. Faculty Advisor / Mentor (Explicit DB tag)
   if (tiers.includes('mentor') || m.tier === 'mentor') {
     roles.push({ key: 'mentor', label: 'Faculty Mentor', color: '#38bdf8' });
   }
-
-  // 2. Executive Council (Explicit DB tag)
   if (tiers.includes('exec') || m.tier === 'exec') {
     roles.push({ key: 'exec', label: 'Executive Council', color: '#d6454e' });
   }
-
-  // 3. Domain Head (Explicit DB tag)
   if (tiers.includes('head') || tiers.includes('lead') || m.tier === 'head' || m.tier === 'lead') {
     roles.push({ key: 'head', label: 'Domain Head', color: '#cc785c' });
   }
-
-  // 4. Core Member (Explicit DB tag)
   if (tiers.includes('member') || m.tier === 'member') {
     roles.push({ key: 'member', label: 'Core Member', color: '#b6c2d4' });
   }
 
-  // Fallback ONLY if no tier was provided in the DB document
   if (roles.length === 0) {
     const roleLower = (m.role || '').toLowerCase();
     if (roleLower.includes('faculty') || roleLower.includes('advisor')) {
@@ -48,6 +47,102 @@ export function getMemberRoles(m) {
   return roles;
 }
 
+function MemberProfileCard({ member }) {
+  const linkedinUrl = normalizeExternalUrl(member.linkedin);
+  const githubUrl = normalizeExternalUrl(member.github);
+  const avatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name || 'CL')}&background=111621&color=f6f9fe&size=512`;
+
+  const portraitNode = (
+    <div className="leader-portrait-frame spotlight-surface">
+      <img
+        src={member.avatar || avatarFallback}
+        alt={member.name}
+        loading="lazy"
+        decoding="async"
+        className="leader-portrait-img"
+        onError={(e) => {
+          if (e.currentTarget.src !== avatarFallback) {
+            e.currentTarget.src = avatarFallback;
+          }
+        }}
+      />
+      {linkedinUrl && (
+        <span className="leader-linkedin-corner" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
+          </svg>
+        </span>
+      )}
+    </div>
+  );
+
+  return (
+    <article className="leader-card">
+      {linkedinUrl ? (
+        <a
+          href={linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="leader-portrait-link"
+          aria-label={`View ${member.name}'s profile on LinkedIn`}
+        >
+          {portraitNode}
+        </a>
+      ) : (
+        <div className="leader-portrait-link">{portraitNode}</div>
+      )}
+
+      <div className="leader-info">
+        <h3 className="leader-name">
+          {linkedinUrl ? (
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="leader-name-link"
+              title={`${member.name} on LinkedIn`}
+            >
+              <span>{member.name}</span>
+              <span className="leader-name-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+          ) : (
+            <span>{member.name}</span>
+          )}
+        </h3>
+
+        {member.role && <div className="leader-role">{member.role}</div>}
+        {member.department && <div className="leader-dept">{member.department}</div>}
+        {member.bio && <p className="leader-bio">{member.bio}</p>}
+
+        {(linkedinUrl || githubUrl) && (
+          <div className="leader-social-row">
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="leader-social-link"
+              >
+                LinkedIn &nearr;
+              </a>
+            )}
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="leader-social-link"
+              >
+                GitHub &nearr;
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export default function Members() {
   const [members, setMembers] = useState([]);
   const [filter, setFilter] = useState('all');
@@ -56,20 +151,20 @@ export default function Members() {
 
   useEffect(() => {
     setPageSEO({
-      title: 'Members, Leadership & Domain Heads',
+      title: 'Members, Council & Domain Heads',
       description: 'Meet the executive council, domain heads, and faculty mentors guiding CodeLABS computing club at JMIT Radaur.',
       path: '/members'
     });
 
     let isMounted = true;
     getMembers('all')
-      .then(res => {
+      .then((res) => {
         if (isMounted && res) {
           const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : (res.data?.members || []));
           setMembers(list || []);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Failed to fetch members:', err.message);
         if (isMounted) setMembers([]);
       })
@@ -79,10 +174,9 @@ export default function Members() {
     return () => { isMounted = false; };
   }, []);
 
-  // Multi-role filtering logic
-  const filteredMembers = members.filter(m => {
+  const filteredMembers = members.filter((m) => {
     const memberRoles = getMemberRoles(m);
-    const roleKeys = memberRoles.map(r => r.key);
+    const roleKeys = memberRoles.map((r) => r.key);
 
     let matchesFilter = true;
     if (filter === 'exec') {
@@ -91,15 +185,6 @@ export default function Members() {
       matchesFilter = roleKeys.includes('head');
     } else if (filter === 'mentor') {
       matchesFilter = roleKeys.includes('mentor');
-    } else if (filter === 'ai') {
-      const text = `${m.role || ''} ${m.domain || ''} ${m.bio || ''}`.toLowerCase();
-      matchesFilter = text.includes('ai') || text.includes('ml') || text.includes('machine learning');
-    } else if (filter === 'dev') {
-      const text = `${m.role || ''} ${m.domain || ''} ${m.bio || ''}`.toLowerCase();
-      matchesFilter = text.includes('full stack') || text.includes('fullstack') || text.includes('web');
-    } else if (filter === 'dsa') {
-      const text = `${m.role || ''} ${m.domain || ''} ${m.bio || ''}`.toLowerCase();
-      matchesFilter = text.includes('dsa') || text.includes('cp') || text.includes('algorithm');
     }
 
     const query = search.trim().toLowerCase();
@@ -113,15 +198,36 @@ export default function Members() {
     return matchesFilter && matchesSearch;
   });
 
-  // Calculate counts
-  const execCount = members.filter(m => getMemberRoles(m).some(r => r.key === 'exec')).length;
-  const headCount = members.filter(m => getMemberRoles(m).some(r => r.key === 'head')).length;
-  const mentorCount = members.filter(m => getMemberRoles(m).some(r => r.key === 'mentor')).length;
+  const execCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'exec')).length;
+  const headCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'head')).length;
+  const mentorCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'mentor')).length;
+
+  // Editorial Apple Leadership section groupings for the unfiltered view
+  const showGroupedSections = filter === 'all' && !search.trim();
+  const execGroup = filteredMembers.filter((m) => getMemberRoles(m).some((r) => r.key === 'exec'));
+  const headGroup = filteredMembers.filter((m) => {
+    const keys = getMemberRoles(m).map((r) => r.key);
+    return keys.includes('head') && !keys.includes('exec');
+  });
+  const mentorGroup = filteredMembers.filter((m) => {
+    const keys = getMemberRoles(m).map((r) => r.key);
+    return keys.includes('mentor') && !keys.includes('exec') && !keys.includes('head');
+  });
+  const coreGroup = filteredMembers.filter((m) => {
+    const keys = getMemberRoles(m).map((r) => r.key);
+    return !keys.includes('exec') && !keys.includes('head') && !keys.includes('mentor');
+  });
+
+  const groupedSections = [
+    { key: 'exec', title: 'Executive Council', items: execGroup },
+    { key: 'head', title: 'Domain Heads', items: headGroup },
+    { key: 'mentor', title: 'Faculty & Mentors', items: mentorGroup },
+    { key: 'member', title: 'Core Members', items: coreGroup }
+  ].filter((sec) => sec.items.length > 0);
 
   return (
     <main>
-      {/* Members Claude Header */}
-      <header className="section" style={{ padding: '2.25rem 0 0.85rem', textAlign: 'center' }}>
+      <header className="section" style={{ padding: '2.5rem 0 1rem', textAlign: 'center' }}>
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
@@ -134,33 +240,33 @@ export default function Members() {
         </div>
       </header>
 
-      <section className="section" style={{ paddingTop: '1.5rem', paddingBottom: '4.5rem' }}>
-        <div className="container">
-          {/* Filter and Search Bar */}
+      <section className="section" style={{ paddingTop: '1.25rem', paddingBottom: '5rem' }}>
+        <div className="container leadership-container">
+          {/* Filter & Search Bar */}
           <div className="filter-bar">
             <div className="filter-btn-group">
-              <button 
+              <button
                 type="button"
                 className={`filter-chip ${filter === 'all' ? 'active' : ''}`}
                 onClick={() => setFilter('all')}
               >
                 All Members ({members.length})
               </button>
-              <button 
+              <button
                 type="button"
                 className={`filter-chip ${filter === 'exec' ? 'active' : ''}`}
                 onClick={() => setFilter('exec')}
               >
                 Executive Council ({execCount})
               </button>
-              <button 
+              <button
                 type="button"
                 className={`filter-chip ${filter === 'head' ? 'active' : ''}`}
                 onClick={() => setFilter('head')}
               >
                 Domain Heads ({headCount})
               </button>
-              <button 
+              <button
                 type="button"
                 className={`filter-chip ${filter === 'mentor' ? 'active' : ''}`}
                 onClick={() => setFilter('mentor')}
@@ -169,124 +275,89 @@ export default function Members() {
               </button>
             </div>
 
-            {/* Clean Search Input with Minimalist SVG Icon */}
             <div className="search-box-brutal">
-              <svg 
-                width="15" 
-                height="15" 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                stroke="var(--text-muted)" 
-                strokeWidth="2" 
-                strokeLinecap="round" 
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--text-muted)"
+                strokeWidth="2"
+                strokeLinecap="round"
                 strokeLinejoin="round"
                 style={{ flexShrink: 0 }}
               >
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 className="search-input-field"
-                placeholder="Search by name, role, or branch..." 
+                placeholder="Search by name, role, or branch..."
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
           </div>
 
-          {/* State: Loading Shimmer Skeleton Cards */}
           {loading ? (
-            <div className="members-roster-grid">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <article key={n} className="member-pass-card" style={{ pointerEvents: 'none' }}>
-                  <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <div className="skeleton-box-light" style={{ width: '54px', height: '54px', borderRadius: 'var(--radius-pill)', flexShrink: 0 }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="skeleton-box-light" style={{ width: '60%', height: '18px', marginBottom: '6px', borderRadius: '4px' }} />
-                      <div className="skeleton-box-light" style={{ width: '85%', height: '13px', borderRadius: '3px' }} />
-                    </div>
+            <div className="leadership-sections" aria-busy="true" aria-label="Loading member profiles">
+              <div className="leadership-band">
+                <div className="leadership-band-head" style={{ borderTop: 'none', paddingTop: 0 }}>
+                  <div className="skeleton-box" style={{ width: '210px', height: '28px', borderRadius: '6px' }} />
+                </div>
+                <div className="leadership-grid">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <article key={n} className="leader-card" style={{ pointerEvents: 'none' }}>
+                      <div className="leader-portrait-frame" style={{ marginBottom: '1rem' }}>
+                        <div
+                          className="skeleton-box"
+                          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', borderRadius: 0 }}
+                        />
+                      </div>
+                      <div className="leader-info">
+                        <div className="skeleton-box" style={{ width: '56%', height: '22px', marginBottom: '8px', borderRadius: '4px' }} />
+                        <div className="skeleton-box" style={{ width: '78%', height: '14px', marginBottom: '6px', borderRadius: '4px' }} />
+                        <div className="skeleton-box" style={{ width: '44%', height: '11px', marginBottom: '12px', borderRadius: '4px' }} />
+                        <div className="skeleton-box" style={{ width: '100%', height: '13px', marginBottom: '6px', borderRadius: '4px' }} />
+                        <div className="skeleton-box" style={{ width: '80%', height: '13px', marginBottom: '10px', borderRadius: '4px' }} />
+                        <div style={{ display: 'flex', gap: '0.75rem' }}>
+                          <div className="skeleton-box" style={{ width: '68px', height: '13px', borderRadius: '4px' }} />
+                          <div className="skeleton-box" style={{ width: '62px', height: '13px', borderRadius: '4px' }} />
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : showGroupedSections ? (
+            <div className="leadership-sections">
+              {groupedSections.map((section) => (
+                <section key={section.key} className="leadership-band">
+                  <div className="leadership-band-head">
+                    <h2 className="leadership-band-title">{section.title}</h2>
                   </div>
-                  <div className="skeleton-box-light" style={{ width: '100%', height: '14px', marginBottom: '6px', borderRadius: '3px' }} />
-                  <div className="skeleton-box-light" style={{ width: '92%', height: '14px', marginBottom: '1.5rem', borderRadius: '3px' }} />
-                  <div style={{ display: 'flex', gap: '0.65rem' }}>
-                    <div className="skeleton-box-light" style={{ width: '75px', height: '28px', borderRadius: 'var(--radius-pill)' }} />
-                    <div className="skeleton-box-light" style={{ width: '80px', height: '28px', borderRadius: 'var(--radius-pill)' }} />
+                  <div className="leadership-grid">
+                    {section.items.map((member) => (
+                      <MemberProfileCard key={member._id || member.name} member={member} />
+                    ))}
                   </div>
-                </article>
+                </section>
               ))}
             </div>
           ) : (
-            /* Members Roster Grid */
-            <div className="members-roster-grid">
-              {filteredMembers.map((member) => {
-                const roles = getMemberRoles(member);
-                return (
-                  <article key={member._id} className="member-pass-card">
-                    <div className="member-pass-profile">
-                      <div className="member-avatar-box">
-                        <img 
-                          src={member.avatar || "/assets/avatar-placeholder.png"} 
-                          alt={member.name} 
-                          className="member-avatar-img"
-                          onError={(e) => {
-                            e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(member.name) + "&background=111621&color=f6f9fe";
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <h2 className="member-pass-name">{member.name}</h2>
-                        <div className="member-pass-role">{member.role}</div>
-                        <div className="member-dept-text">{member.department}</div>
-                      </div>
-                    </div>
-
-                    <div className="member-pass-body">
-                      <p className="member-bio-text">{member.bio}</p>
-                    </div>
-
-                    <div className="member-pass-foot">
-                      {member.github && (
-                        <a 
-                          href={member.github} 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="member-link-btn"
-                          title={`${member.name}'s GitHub Profile`}
-                        >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                          </svg>
-                          <span>GitHub</span>
-                        </a>
-                      )}
-                      {member.linkedin && (
-                        <a 
-                          href={member.linkedin} 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="member-link-btn"
-                          title={`${member.name}'s LinkedIn Profile`}
-                        >
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                            <rect x="2" y="9" width="4" height="12"></rect>
-                            <circle cx="4" cy="4" r="2"></circle>
-                          </svg>
-                          <span>LinkedIn</span>
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="leadership-grid">
+              {filteredMembers.map((member) => (
+                <MemberProfileCard key={member._id || member.name} member={member} />
+              ))}
             </div>
           )}
 
           {!loading && filteredMembers.length === 0 && (
             <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--bg-surface)', borderRadius: 'var(--radius-card)', border: 'var(--border-subtle)' }}>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: 'var(--text-primary)', marginBottom: '0.45rem' }}>No members matched your filter</div>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>Try resetting your search query or selecting "All Members".</p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>Try resetting your search query or selecting &ldquo;All Members&rdquo;.</p>
             </div>
           )}
         </div>
@@ -294,4 +365,3 @@ export default function Members() {
     </main>
   );
 }
-
