@@ -47,7 +47,7 @@ export function getMemberRoles(m) {
   return roles;
 }
 
-function MemberProfileCard({ member }) {
+function MemberProfileCard({ member, featured = false }) {
   const linkedinUrl = normalizeExternalUrl(member.linkedin);
   const githubUrl = normalizeExternalUrl(member.github);
   const avatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name || 'CL')}&background=111621&color=f6f9fe&size=512`;
@@ -67,7 +67,7 @@ function MemberProfileCard({ member }) {
         }}
       />
       {linkedinUrl && (
-        <span className="leader-linkedin-corner" aria-hidden="true">
+        <span className="leader-linkedin-corner" aria-hidden="true" title="View on LinkedIn">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
           </svg>
@@ -77,7 +77,7 @@ function MemberProfileCard({ member }) {
   );
 
   return (
-    <article className="leader-card">
+    <article className={`leader-card ${featured ? 'leader-card--featured' : ''}`}>
       {linkedinUrl ? (
         <a
           href={linkedinUrl}
@@ -103,7 +103,6 @@ function MemberProfileCard({ member }) {
               title={`${member.name} on LinkedIn`}
             >
               <span>{member.name}</span>
-              <span className="leader-name-arrow" aria-hidden="true">&nearr;</span>
             </a>
           ) : (
             <span>{member.name}</span>
@@ -114,28 +113,20 @@ function MemberProfileCard({ member }) {
         {member.department && <div className="leader-dept">{member.department}</div>}
         {member.bio && <p className="leader-bio">{member.bio}</p>}
 
-        {(linkedinUrl || githubUrl) && (
+        {githubUrl && (
           <div className="leader-social-row">
-            {linkedinUrl && (
-              <a
-                href={linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="leader-social-link"
-              >
-                LinkedIn &nearr;
-              </a>
-            )}
-            {githubUrl && (
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="leader-social-link"
-              >
-                GitHub &nearr;
-              </a>
-            )}
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="leader-github-btn"
+              title={`${member.name}'s GitHub Profile`}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+              </svg>
+              <span>GitHub</span>
+            </a>
           </div>
         )}
       </div>
@@ -202,26 +193,26 @@ export default function Members() {
   const headCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'head')).length;
   const mentorCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'mentor')).length;
 
-  // Editorial Apple Leadership section groupings for the unfiltered view
+  // Editorial section groupings for the unfiltered view: Faculty Mentors first
   const showGroupedSections = filter === 'all' && !search.trim();
-  const execGroup = filteredMembers.filter((m) => getMemberRoles(m).some((r) => r.key === 'exec'));
+  const mentorGroup = filteredMembers.filter((m) => getMemberRoles(m).some((r) => r.key === 'mentor'));
+  const execGroup = filteredMembers.filter((m) => {
+    const keys = getMemberRoles(m).map((r) => r.key);
+    return keys.includes('exec') && !keys.includes('mentor');
+  });
   const headGroup = filteredMembers.filter((m) => {
     const keys = getMemberRoles(m).map((r) => r.key);
-    return keys.includes('head') && !keys.includes('exec');
-  });
-  const mentorGroup = filteredMembers.filter((m) => {
-    const keys = getMemberRoles(m).map((r) => r.key);
-    return keys.includes('mentor') && !keys.includes('exec') && !keys.includes('head');
+    return keys.includes('head') && !keys.includes('exec') && !keys.includes('mentor');
   });
   const coreGroup = filteredMembers.filter((m) => {
     const keys = getMemberRoles(m).map((r) => r.key);
-    return !keys.includes('exec') && !keys.includes('head') && !keys.includes('mentor');
+    return !keys.includes('mentor') && !keys.includes('exec') && !keys.includes('head');
   });
 
   const groupedSections = [
+    { key: 'mentor', title: 'Faculty & Mentors', items: mentorGroup },
     { key: 'exec', title: 'Executive Council', items: execGroup },
     { key: 'head', title: 'Domain Heads', items: headGroup },
-    { key: 'mentor', title: 'Faculty & Mentors', items: mentorGroup },
     { key: 'member', title: 'Core Members', items: coreGroup }
   ].filter((sec) => sec.items.length > 0);
 
@@ -254,6 +245,13 @@ export default function Members() {
               </button>
               <button
                 type="button"
+                className={`filter-chip ${filter === 'mentor' ? 'active' : ''}`}
+                onClick={() => setFilter('mentor')}
+              >
+                Faculty &amp; Mentors ({mentorCount})
+              </button>
+              <button
+                type="button"
                 className={`filter-chip ${filter === 'exec' ? 'active' : ''}`}
                 onClick={() => setFilter('exec')}
               >
@@ -265,13 +263,6 @@ export default function Members() {
                 onClick={() => setFilter('head')}
               >
                 Domain Heads ({headCount})
-              </button>
-              <button
-                type="button"
-                className={`filter-chip ${filter === 'mentor' ? 'active' : ''}`}
-                onClick={() => setFilter('mentor')}
-              >
-                Faculty &amp; Mentors ({mentorCount})
               </button>
             </div>
 
@@ -333,18 +324,24 @@ export default function Members() {
             </div>
           ) : showGroupedSections ? (
             <div className="leadership-sections">
-              {groupedSections.map((section) => (
-                <section key={section.key} className="leadership-band">
-                  <div className="leadership-band-head">
-                    <h2 className="leadership-band-title">{section.title}</h2>
-                  </div>
-                  <div className="leadership-grid">
-                    {section.items.map((member) => (
-                      <MemberProfileCard key={member._id || member.name} member={member} />
-                    ))}
-                  </div>
-                </section>
-              ))}
+              {groupedSections.map((section) => {
+                const isSingle = section.items.length === 1;
+                return (
+                  <section key={section.key} className="leadership-band">
+                    <div className="leadership-band-head">
+                      <h2 className="leadership-band-title">{section.title}</h2>
+                      <span className="leadership-band-count">
+                        {section.items.length} {section.items.length === 1 ? 'member' : 'members'}
+                      </span>
+                    </div>
+                    <div className={isSingle ? 'leadership-grid-featured' : 'leadership-grid'}>
+                      {section.items.map((member) => (
+                        <MemberProfileCard key={member._id || member.name} member={member} featured={isSingle} />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
           ) : (
             <div className="leadership-grid">
