@@ -7,7 +7,11 @@ const authenticateAdmin = require('../middleware/auth');
 router.get('/', async (req, res) => {
   try {
     const events = await Event.find().sort({ createdAt: -1 }).lean();
-    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+    if (req.query._t) {
+      res.set('Cache-Control', 'no-store');
+    } else {
+      res.set('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=20');
+    }
     res.json({ success: true, count: events.length, data: events });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -21,7 +25,11 @@ router.get('/:id', async (req, res) => {
     if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found.' });
     }
-    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
+    if (req.query._t) {
+      res.set('Cache-Control', 'no-store');
+    } else {
+      res.set('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
+    }
     res.json({ success: true, data: event });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

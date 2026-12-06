@@ -105,7 +105,7 @@ router.get('/verify/:certId', async (req, res) => {
       });
     }
 
-    res.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1200');
+    res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     res.json({
       success: true,
       data: certificate
@@ -128,7 +128,7 @@ router.get('/:certId', async (req, res) => {
       });
     }
 
-    res.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1200');
+    res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     res.json({
       success: true,
       data: certificate

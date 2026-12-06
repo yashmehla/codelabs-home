@@ -44,13 +44,15 @@ router.get('/', async (req, res) => {
       };
     }
 
-    const total = await Article.countDocuments(query);
-    const rawArticles = await Article.find(query)
-      .select('title summary customId image category date tags author createdAt content')
-      .sort({ date: -1, createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean();
+    const [total, rawArticles] = await Promise.all([
+      Article.countDocuments(query),
+      Article.find(query)
+        .select('title summary customId image category date tags author createdAt')
+        .sort({ date: -1, createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean()
+    ]);
 
     const articles = rawArticles.map(art => {
       const category = resolveCategory(art);
@@ -58,14 +60,17 @@ router.get('/', async (req, res) => {
         ...art,
         category,
         coverImage: art.image || art.coverImage || '/assets/banner.png',
-        slug: art.customId || art.slug || art._id,
-        content: art.content || ''
+        slug: art.customId || art.slug || art._id
       };
     });
 
 
-    // Edge CDN Caching Headers (Cloudflare & Vercel Edge: cache 60s, stale-while-revalidate 10 min)
-    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+    // Edge CDN Caching Headers (bypass when _t cache-buster is passed)
+    if (req.query._t) {
+      res.set('Cache-Control', 'no-store');
+    } else {
+      res.set('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=20');
+    }
 
     res.json({
       success: true,
@@ -112,7 +117,7 @@ router.get('/:id', async (req, res) => {
     const relatedDocs = await Article.find({ _id: { $ne: article._id } })
       .sort({ date: -1, createdAt: -1 })
       .limit(3)
-      .select('title date customId image coverImage tags category content')
+      .select('title date customId image coverImage tags category')
       .lean();
 
     const related = relatedDocs.map(rel => ({
@@ -123,7 +128,11 @@ router.get('/:id', async (req, res) => {
     }));
 
     // Edge CDN Caching Headers
-    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
+    if (req.query._t) {
+      res.set('Cache-Control', 'no-store');
+    } else {
+      res.set('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
+    }
 
     res.json({
       success: true,

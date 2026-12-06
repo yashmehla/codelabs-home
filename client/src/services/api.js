@@ -9,8 +9,9 @@ export const api = axios.create({
   }
 });
 
-// Client In-Memory SWR Cache (Stores responses for 60s for 0ms instantaneous tab switching)
+// Client In-Memory SWR Cache (Stores responses for 15s for instantaneous tab switching)
 const memoryCache = new Map();
+const CLIENT_CACHE_TTL_MS = 15000;
 
 // Articles API with smart polymorphic parameter support (page, limit) or (page, search, limit)
 export const getArticles = async (page = 1, searchOrLimit = '', maybeLimit = 10, bypassCache = false) => {
@@ -28,13 +29,14 @@ export const getArticles = async (page = 1, searchOrLimit = '', maybeLimit = 10,
   const cacheKey = `articles_p${page}_s${search}_l${limit}`;
   const cached = memoryCache.get(cacheKey);
 
-  // Return cached immediately if fresher than 60 seconds (unless bypassed)
-  if (!bypassCache && cached && Date.now() - cached.timestamp < 60000) {
+  // Return cached immediately if fresher than 15 seconds (unless bypassed)
+  if (!bypassCache && cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS) {
     return cached.data;
   }
 
   const params = { page, limit };
   if (search) params.search = search;
+  if (bypassCache) params._t = Date.now();
 
   const res = await api.get('/articles', { params });
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
@@ -45,11 +47,12 @@ export const getArticleById = async (id, bypassCache = false) => {
   const cacheKey = `article_${id}`;
   const cached = memoryCache.get(cacheKey);
 
-  if (!bypassCache && cached && Date.now() - cached.timestamp < 60000) {
+  if (!bypassCache && cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS) {
     return cached.data;
   }
 
-  const res = await api.get(`/articles/${id}`);
+  const params = bypassCache ? { _t: Date.now() } : {};
+  const res = await api.get(`/articles/${id}`, { params });
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
   return res.data;
 };
@@ -91,11 +94,13 @@ export const getMembers = async (domain = 'all', bypassCache = false) => {
   const cacheKey = `members_${domain}`;
   const cached = memoryCache.get(cacheKey);
 
-  if (!bypassCache && cached && Date.now() - cached.timestamp < 120000) {
+  if (!bypassCache && cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS) {
     return cached.data;
   }
 
-  const res = await api.get('/members', { params: { domain } });
+  const params = { domain };
+  if (bypassCache) params._t = Date.now();
+  const res = await api.get('/members', { params });
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
   return res.data;
 };
@@ -129,11 +134,12 @@ export const getEvents = async (bypassCache = false) => {
   const cacheKey = 'events_all';
   const cached = memoryCache.get(cacheKey);
 
-  if (!bypassCache && cached && Date.now() - cached.timestamp < 60000) {
+  if (!bypassCache && cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS) {
     return cached.data;
   }
 
-  const res = await api.get('/events');
+  const params = bypassCache ? { _t: Date.now() } : {};
+  const res = await api.get('/events', { params });
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
   return res.data;
 };

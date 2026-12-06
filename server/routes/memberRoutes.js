@@ -111,7 +111,11 @@ router.get('/', async (req, res) => {
       .sort({ order: 1, createdAt: 1 })
       .lean();
 
-    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
+    if (req.query._t) {
+      res.set('Cache-Control', 'no-store');
+    } else {
+      res.set('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=20');
+    }
     res.json({ success: true, count: members.length, data: members });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
