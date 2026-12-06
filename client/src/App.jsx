@@ -1,6 +1,7 @@
 import React, { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import CyberLaserCanvas from './components/CyberLaserCanvas';
+import RoofSnowOverlay from './components/RoofSnowOverlay';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -39,8 +40,8 @@ export default function App() {
       {/* Scroll restoration on every navigation */}
       <ScrollToTop />
 
-      {/* Hardware-tuned Winter Crimson Frost & Roof-Accumulating Snowfall */}
-      <CyberLaserCanvas routeKey={location.pathname} />
+      {/* Hardware-tuned Ambient Winter Snowfall */}
+      <CyberLaserCanvas />
 
       {/* Global Quick Command Palette (Cmd+K / Ctrl+K) */}
       <CommandPalette />
@@ -48,8 +49,9 @@ export default function App() {
       {/* Primary Sticky Navigation with Integrated Ticker & Scroll Progress Beam */}
       <Navbar />
 
-      {/* Dynamic Route View */}
+      {/* Dynamic Route View + Zero-Lag Composited Roof Snow */}
       <div className="main-content-wrapper">
+        <RoofSnowOverlay routeKey={location.pathname} />
         <Suspense fallback={<div style={{ minHeight: '72vh' }} aria-hidden="true" />}>
           <Routes>
             <Route path="/" element={<Home />} />

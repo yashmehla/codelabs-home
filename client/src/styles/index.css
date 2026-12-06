@@ -3749,6 +3749,34 @@ body {
   opacity: 0.85;
 }
 
+.winter-roof-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: visible;
+}
+
+.winter-roof-svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.winter-roof-svg.is-revealed {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .navbar-main, .navbar {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
 @media (hover: none), (pointer: coarse) {
   /* Avoid continuous multi-card backdrop blur compositing on mobile GPUs */
   .claude-card,
