@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { verifyCertificate } from '../services/api';
 import { setPageSEO } from '../utils/seo';
+import LabsLogoSvg from '../components/LabsLogoSvg';
 
 export default function VerifyCertificate() {
   const { certId: paramCertId } = useParams();
@@ -88,7 +89,7 @@ export default function VerifyCertificate() {
             Verify Credentials
           </h1>
           <p className="section-lead mx-auto" style={{ maxWidth: '620px' }}>
-            Verify the authenticity of completion certificates, hackathon rankings, and leadership credentials issued by <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span> at JMIT Radaur.
+            Verify the authenticity of completion certificates, hackathon rankings, and leadership credentials issued by <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><LabsLogoSvg style={{ height: '0.73em' }} /></span> at JMIT Radaur.
           </p>
         </div>
 

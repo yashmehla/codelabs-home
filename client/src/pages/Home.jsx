@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 import { setPageSEO } from '../utils/seo';
+import LabsLogoSvg from '../components/LabsLogoSvg';
 
 const ORIGINAL_TEXTS = {
   ai: `# PyTorch Real-Time Edge Vision Pipeline (YOLOv10 / ViT)
@@ -824,7 +825,7 @@ export default function Home() {
         <div className="container">
           <div className="claude-cta-card spotlight-surface" data-reveal="">
             <h2 className="claude-cta-title">
-              Ready to build with <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span>?
+              Ready to build with <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><LabsLogoSvg style={{ height: '0.73em' }} /></span>?
             </h2>
             <p className="claude-cta-desc">
               Applications for the Winter 2K27 cohort are now live. Join a community of builders and engineers at JMIT Radaur.

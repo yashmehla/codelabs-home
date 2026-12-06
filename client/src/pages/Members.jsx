@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getMembers } from '../services/api';
 import { setPageSEO } from '../utils/seo';
+import LabsLogoSvg from '../components/LabsLogoSvg';
 
 function normalizeExternalUrl(url) {
   if (!url || typeof url !== 'string') return '';
@@ -222,7 +223,7 @@ export default function Members() {
         <div className="container">
           <div style={{ maxWidth: '780px', margin: '0 auto' }}>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 3.8rem)' }}>
-              The people behind <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span>
+              The people behind <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><LabsLogoSvg style={{ height: '0.73em' }} /></span>
             </h1>
             <p className="section-lead mx-auto">
               Meet the faculty advisors, executive council, domain heads, and student engineers building the premier technical computing community at JMIT Radaur.

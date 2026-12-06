@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import AnnouncementTicker from './AnnouncementTicker';
+import LabsLogoSvg from './LabsLogoSvg';
 import { getApplyUrl } from '../utils/navigation';
 
 export default function Navbar() {
@@ -72,7 +73,7 @@ export default function Navbar() {
             />
             <span className="brand-wordmark">
               <span className="brand-code">Code</span>
-              <span className="brand-labs">LABS</span>
+              <LabsLogoSvg />
             </span>
           </NavLink>
 
@@ -164,7 +165,7 @@ export default function Navbar() {
               />
               <span className="brand-wordmark">
                 <span className="brand-code">Code</span>
-                <span className="brand-labs">LABS</span>
+                <LabsLogoSvg />
               </span>
             </div>
             <button 
