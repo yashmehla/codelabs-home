@@ -1826,7 +1826,7 @@ body {
 
 /* Apple-Inspired Editorial Leadership Gallery */
 .leadership-container {
-  max-width: 1120px;
+  max-width: 1090px;
 }
 
 .leadership-sections {
@@ -1873,7 +1873,7 @@ body {
 
 .leader-card--featured {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 2.25rem;
   align-items: center;
   padding: 1.75rem;
@@ -1938,7 +1938,7 @@ body {
 .leader-portrait-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(180deg, #161d2b 0%, #0d121c 100%);
@@ -1957,7 +1957,9 @@ body {
 
 @media (max-width: 580px) {
   .leader-portrait-frame {
-    aspect-ratio: 4 / 4.3;
+    max-width: calc(100% - 10px);
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
   }
 }
 

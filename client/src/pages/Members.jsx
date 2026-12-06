@@ -193,12 +193,12 @@ export default function Members() {
   const headCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'head')).length;
   const mentorCount = members.filter((m) => getMemberRoles(m).some((r) => r.key === 'mentor')).length;
 
-  // Editorial section groupings for the unfiltered view: Faculty Mentors first
+  // Editorial section groupings for the unfiltered view: Executive Council at top, then Faculty Mentors
   const showGroupedSections = filter === 'all' && !search.trim();
-  const mentorGroup = filteredMembers.filter((m) => getMemberRoles(m).some((r) => r.key === 'mentor'));
-  const execGroup = filteredMembers.filter((m) => {
+  const execGroup = filteredMembers.filter((m) => getMemberRoles(m).some((r) => r.key === 'exec'));
+  const mentorGroup = filteredMembers.filter((m) => {
     const keys = getMemberRoles(m).map((r) => r.key);
-    return keys.includes('exec') && !keys.includes('mentor');
+    return keys.includes('mentor') && !keys.includes('exec');
   });
   const headGroup = filteredMembers.filter((m) => {
     const keys = getMemberRoles(m).map((r) => r.key);
@@ -206,12 +206,12 @@ export default function Members() {
   });
   const coreGroup = filteredMembers.filter((m) => {
     const keys = getMemberRoles(m).map((r) => r.key);
-    return !keys.includes('mentor') && !keys.includes('exec') && !keys.includes('head');
+    return !keys.includes('exec') && !keys.includes('mentor') && !keys.includes('head');
   });
 
   const groupedSections = [
-    { key: 'mentor', title: 'Faculty & Mentors', items: mentorGroup },
     { key: 'exec', title: 'Executive Council', items: execGroup },
+    { key: 'mentor', title: 'Faculty & Mentors', items: mentorGroup },
     { key: 'head', title: 'Domain Heads', items: headGroup },
     { key: 'member', title: 'Core Members', items: coreGroup }
   ].filter((sec) => sec.items.length > 0);
@@ -245,17 +245,17 @@ export default function Members() {
               </button>
               <button
                 type="button"
-                className={`filter-chip ${filter === 'mentor' ? 'active' : ''}`}
-                onClick={() => setFilter('mentor')}
-              >
-                Faculty &amp; Mentors ({mentorCount})
-              </button>
-              <button
-                type="button"
                 className={`filter-chip ${filter === 'exec' ? 'active' : ''}`}
                 onClick={() => setFilter('exec')}
               >
                 Executive Council ({execCount})
+              </button>
+              <button
+                type="button"
+                className={`filter-chip ${filter === 'mentor' ? 'active' : ''}`}
+                onClick={() => setFilter('mentor')}
+              >
+                Faculty &amp; Mentors ({mentorCount})
               </button>
               <button
                 type="button"
