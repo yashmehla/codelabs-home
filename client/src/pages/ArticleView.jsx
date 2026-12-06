@@ -232,7 +232,7 @@ export default function ArticleView() {
             {related.length > 0 && (
               <div style={{ marginTop: '4rem', paddingTop: '2.5rem', borderTop: 'var(--border-subtle)' }}>
                 <span className="section-eyebrow">CONTINUE READING</span>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: '#faf9f5', marginBottom: '1.5rem' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '1.5rem' }}>
                   Related Dispatches
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
@@ -244,7 +244,7 @@ export default function ArticleView() {
                     >
                       <div className="news-card-body">
                         <div className="news-date">{formatDate(rel.date || rel.createdAt)}</div>
-                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, color: '#faf9f5', margin: '0.45rem 0' }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 400, color: 'var(--text-primary)', margin: '0.45rem 0' }}>
                           {rel.title}
                         </h4>
                         <p className="news-snippet" style={{ fontSize: '0.84rem' }}>{rel.summary}</p>

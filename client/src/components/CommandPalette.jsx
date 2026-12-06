@@ -33,8 +33,14 @@ export default function CommandPalette() {
       }
     };
 
+    const handleOpenEvent = () => setIsOpen(true);
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('codelabs:open-palette', handleOpenEvent);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('codelabs:open-palette', handleOpenEvent);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -91,9 +97,9 @@ export default function CommandPalette() {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(10, 10, 9, 0.75)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        backgroundColor: 'rgba(7, 10, 15, 0.8)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'flex-start',
@@ -109,10 +115,10 @@ export default function CommandPalette() {
         style={{
           width: '100%',
           maxWidth: '580px',
-          background: '#1a1a18',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
+          background: '#111621',
+          border: '1px solid rgba(226, 238, 255, 0.16)',
           borderRadius: '16px',
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.65)',
+          boxShadow: '0 24px 64px rgba(3, 6, 12, 0.78), 0 0 32px rgba(188, 54, 62, 0.1)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column'
@@ -124,7 +130,7 @@ export default function CommandPalette() {
           alignItems: 'center',
           gap: '0.75rem',
           padding: '1rem 1.25rem',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
+          borderBottom: '1px solid rgba(226, 238, 255, 0.09)'
         }}>
           <span className="mono" style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>&gt;</span>
           <input
@@ -142,7 +148,7 @@ export default function CommandPalette() {
               background: 'transparent',
               border: 'none',
               outline: 'none',
-              color: '#faf9f5',
+              color: '#f6f9fe',
               fontSize: '0.95rem',
               fontFamily: 'var(--font-sans)'
             }}
@@ -150,8 +156,8 @@ export default function CommandPalette() {
           <kbd
             style={{
               padding: '0.2rem 0.45rem',
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'rgba(226, 238, 255, 0.08)',
+              border: '1px solid rgba(226, 238, 255, 0.15)',
               borderRadius: '4px',
               color: 'var(--text-muted)',
               fontSize: '0.7rem',
@@ -184,14 +190,14 @@ export default function CommandPalette() {
                     borderRadius: '10px',
                     cursor: 'pointer',
                     background: isSelected ? 'rgba(188, 54, 62, 0.18)' : 'transparent',
-                    border: isSelected ? '1px solid rgba(188, 54, 62, 0.35)' : '1px solid transparent',
+                    border: isSelected ? '1px solid rgba(214, 69, 78, 0.4)' : '1px solid transparent',
                     transition: 'background 0.12s ease'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
                     <div>
                       <div style={{
-                        color: isSelected ? '#ffffff' : '#faf9f5',
+                        color: isSelected ? '#ffffff' : '#f6f9fe',
                         fontWeight: 600,
                         fontSize: '0.92rem',
                         lineHeight: 1.3
@@ -227,8 +233,8 @@ export default function CommandPalette() {
         {/* Footer shortcuts hint */}
         <div style={{
           padding: '0.65rem 1.25rem',
-          background: 'rgba(0, 0, 0, 0.25)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'rgba(2, 8, 23, 0.4)',
+          borderTop: '1px solid rgba(186, 230, 253, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -236,8 +242,8 @@ export default function CommandPalette() {
           color: 'var(--text-muted)'
         }}>
           <div style={{ display: 'flex', gap: '1rem' }}>
-            <span><kbd style={{ padding: '1px 4px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px' }}>&uarr;&darr;</kbd> Navigate</span>
-            <span><kbd style={{ padding: '1px 4px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px' }}>&crarr;</kbd> Select</span>
+            <span><kbd style={{ padding: '1px 4px', background: 'rgba(186, 230, 253, 0.08)', borderRadius: '3px' }}>&uarr;&darr;</kbd> Navigate</span>
+            <span><kbd style={{ padding: '1px 4px', background: 'rgba(186, 230, 253, 0.08)', borderRadius: '3px' }}>&crarr;</kbd> Select</span>
           </div>
           <span className="mono">CodeLABS Navigator</span>
         </div>

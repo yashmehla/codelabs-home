@@ -40,6 +40,25 @@ while (!pq.empty()) {
 }`
 };
 
+const FAQ_ITEMS = [
+  {
+    q: 'Who is eligible to apply?',
+    a: 'Any 1st, 2nd, or 3rd year engineering student at JMIT Radaur across CSE, IT, AI&DS, ECE, or related branches who is passionate about computing is eligible to apply.'
+  },
+  {
+    q: 'Do I need prior coding experience?',
+    a: 'Yes. CodeLABS is an intensive engineering club. We look for students who already have foundational-to-intermediate knowledge in their chosen domain and are eager to build production software.'
+  },
+  {
+    q: 'Can I participate in multiple tracks?',
+    a: 'You select one primary focus track for regular sprints and collaborate across tracks during hackathons and open-source projects.'
+  },
+  {
+    q: 'How does the selection process work?',
+    a: 'Submit your profile and GitHub or LeetCode handle via the application portal. Shortlisted candidates are invited for an interactive domain review with club leads.'
+  }
+];
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState('ai');
   const [showCode, setShowCode] = useState(false);
@@ -47,6 +66,7 @@ export default function Home() {
   const [runStatus, setRunStatus] = useState('idle'); // 'idle' | 'running' | 'done'
   const [runResult, setRunResult] = useState('success'); // 'success' | 'error'
   const [isModified, setIsModified] = useState({ ai: false, dev: false, dsa: false });
+  const [openFaq, setOpenFaq] = useState(0);
   const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
 
   useEffect(() => {
@@ -99,7 +119,7 @@ export default function Home() {
   return (
     <main>
       {/* ===================================================================
-          1. CLAUDE.COM SIGNATURE SPLIT HERO SECTION
+          1. SPLIT HERO SECTION (CRIMSON FROST WINTER THEME)
           =================================================================== */}
       <section className="claude-hero-section">
         <div className="container">
@@ -109,15 +129,15 @@ export default function Home() {
             <div className="claude-hero-left">
               <h1 className="claude-hero-title">
                 Think deep,<br />
-                build faster
+                <span className="claude-hero-title-frost">build faster</span>
               </h1>
 
               <p className="claude-hero-subtitle">
                 Master the theory in sprints, ship in production. Student-driven computing and engineering at JMIT Radaur.
               </p>
 
-              {/* Claude-Style Action Box */}
-              <div className="claude-action-card">
+              {/* Frosted Action Box */}
+              <div className="claude-action-card spotlight-surface">
                 <Link to="/domains" className="claude-btn-google">
                   <span style={{ color: 'var(--accent-red-bright)', fontSize: '1rem' }}>&#10034;</span>
                   <span>Explore Domains</span>
@@ -142,9 +162,9 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column: Claude Warm Cream Interactive Showcase Card with Consistent Fixed Sizing */}
+            {/* Right Column: Frosted Snow Interactive Showcase Card */}
             <div className="claude-showcase-panel">
-              {/* Segmented Pill Toggle (Claude Chat | Cowork style) */}
+              {/* Segmented Pill Toggle */}
               <div className="claude-segmented-toggle" role="tablist" aria-label="Domain Tracks">
                 <button
                   type="button"
@@ -523,11 +543,11 @@ export default function Home() {
       </section>
 
       {/* ===================================================================
-          2. THE THREE DOMAINS (CLAUDE EDITORIAL CARDS)
+          2. THE THREE DOMAINS (FROSTED EDITORIAL CARDS)
           =================================================================== */}
       <section className="section alt-bg">
         <div className="container">
-          <div className="section-head">
+          <div className="section-head" data-reveal="">
             <span className="section-eyebrow">CURATED SPECIALIZATIONS</span>
             <h2 className="section-title">The Three Core Domains</h2>
             <p className="section-lead">
@@ -537,7 +557,7 @@ export default function Home() {
 
           <div className="claude-domains-grid">
             {/* Domain 01 */}
-            <div className="claude-card">
+            <div className="claude-card spotlight-surface" data-reveal="1">
               <span className="claude-card-num">01 / TRACK</span>
               <h3 className="claude-card-title">Artificial Intelligence &amp; ML</h3>
               <p className="claude-card-desc">
@@ -560,7 +580,7 @@ export default function Home() {
             </div>
 
             {/* Domain 02 */}
-            <div className="claude-card">
+            <div className="claude-card spotlight-surface" data-reveal="2">
               <span className="claude-card-num" style={{ color: 'var(--accent-terracotta)' }}>02 / TRACK</span>
               <h3 className="claude-card-title">Development (MERN &amp; Java)</h3>
               <p className="claude-card-desc">
@@ -583,7 +603,7 @@ export default function Home() {
             </div>
 
             {/* Domain 03 */}
-            <div className="claude-card">
+            <div className="claude-card spotlight-surface" data-reveal="3">
               <span className="claude-card-num" style={{ color: '#38bdf8' }}>03 / TRACK</span>
               <h3 className="claude-card-title">Technical (DSA &amp; CP)</h3>
               <p className="claude-card-desc">
@@ -609,11 +629,11 @@ export default function Home() {
       </section>
 
       {/* ===================================================================
-          3. WHAT WE DO (THE DIRECTIVES)
+          3. WHAT WE DO (BENTO DIRECTIVES)
           =================================================================== */}
       <section className="section">
         <div className="container">
-          <div className="section-head">
+          <div className="section-head" data-reveal="">
             <span className="section-eyebrow">WHAT WE DO</span>
             <h2 className="section-title">The CodeLABS Directives</h2>
             <p className="section-lead">
@@ -621,48 +641,95 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="claude-directives-grid">
-            <div className="claude-directive-item">
-              <div className="claude-directive-step">01</div>
-              <h3 className="claude-directive-heading">Hands-On Build Sprints</h3>
-              <p className="claude-directive-text">
-                Practical, build-along sessions in MERN, Java Spring Boot, and PyTorch led by experienced student leads.
-              </p>
+          <div className="bento-directives-grid">
+            <div className="bento-card bento-span-7 spotlight-surface" data-reveal="1">
+              <div>
+                <div className="claude-directive-step">01</div>
+                <h3 className="claude-directive-heading">Hands-On Build Sprints</h3>
+                <p className="claude-directive-text">
+                  Practical, build-along sessions in MERN, Java Spring Boot, and PyTorch led by experienced student leads.
+                </p>
+              </div>
+              <div className="bento-visual-box">
+                <div className="bento-pipeline-flow">
+                  <span className="bento-flow-chip">MERN</span>
+                  <span className="bento-flow-arrow">&rarr;</span>
+                  <span className="bento-flow-chip">Java Spring Boot</span>
+                  <span className="bento-flow-arrow">&rarr;</span>
+                  <span className="bento-flow-chip is-hot">PyTorch</span>
+                </div>
+              </div>
             </div>
 
-            <div className="claude-directive-item">
-              <div className="claude-directive-step">02</div>
-              <h3 className="claude-directive-heading">Timed Algorithmic Contests</h3>
-              <p className="claude-directive-text">
-                Regular timed contests on LeetCode and Codeforces in C++ and Java to sharpen problem-solving speed and accuracy.
-              </p>
+            <div className="bento-card bento-span-5 spotlight-surface" data-reveal="2">
+              <div>
+                <div className="claude-directive-step">02</div>
+                <h3 className="claude-directive-heading">Timed Algorithmic Contests</h3>
+                <p className="claude-directive-text">
+                  Regular timed contests on LeetCode and Codeforces in C++ and Java to sharpen problem-solving speed and accuracy.
+                </p>
+              </div>
+              <div className="bento-visual-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>LeetCode &bull; Codeforces</span>
+                <svg width="118" height="36" viewBox="0 0 118 36" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#d6454e" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="#d6454e" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M2 30 L22 25 L44 27 L66 17 L88 13 L112 5 L112 34 L2 34 Z" fill="url(#sparkFill)" />
+                  <path d="M2 30 L22 25 L44 27 L66 17 L88 13 L112 5" stroke="#d6454e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="112" cy="5" r="3.5" fill="#f6f9fe" stroke="#d6454e" strokeWidth="2" />
+                </svg>
+              </div>
             </div>
 
-            <div className="claude-directive-item">
-              <div className="claude-directive-step">03</div>
-              <h3 className="claude-directive-heading">Hackathon Squads</h3>
-              <p className="claude-directive-text">
-                Multidisciplinary squads building complete production systems and competing in state and national hackathons.
-              </p>
+            <div className="bento-card bento-span-5 spotlight-surface" data-reveal="3">
+              <div>
+                <div className="claude-directive-step">03</div>
+                <h3 className="claude-directive-heading">Hackathon Squads</h3>
+                <p className="claude-directive-text">
+                  Multidisciplinary squads building complete production systems and competing in state and national hackathons.
+                </p>
+              </div>
+              <div className="bento-visual-box">
+                <div className="bento-pipeline-flow">
+                  <span className="bento-flow-chip is-hot">AI &amp; ML</span>
+                  <span className="bento-flow-chip">Fullstack</span>
+                  <span className="bento-flow-chip">DSA</span>
+                </div>
+              </div>
             </div>
 
-            <div className="claude-directive-item">
-              <div className="claude-directive-step">04</div>
-              <h3 className="claude-directive-heading">1-on-1 Peer Mentorship</h3>
-              <p className="claude-directive-text">
-                Direct guidance for junior students to accelerate technical mastery, portfolio development, and interview readiness.
-              </p>
+            <div className="bento-card bento-span-7 spotlight-surface" data-reveal="4">
+              <div>
+                <div className="claude-directive-step">04</div>
+                <h3 className="claude-directive-heading">1-on-1 Peer Mentorship</h3>
+                <p className="claude-directive-text">
+                  Direct guidance for junior students to accelerate technical mastery, portfolio development, and interview readiness.
+                </p>
+              </div>
+              <div className="bento-visual-box">
+                <div className="bento-pipeline-flow">
+                  <span className="bento-flow-chip">Technical Mastery</span>
+                  <span className="bento-flow-arrow">&rarr;</span>
+                  <span className="bento-flow-chip">Portfolio Development</span>
+                  <span className="bento-flow-arrow">&rarr;</span>
+                  <span className="bento-flow-chip is-hot">Interview Readiness</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          4. INTAKE TIMELINE
+          4. CONNECTED INTAKE TIMELINE
           =================================================================== */}
       <section className="section alt-bg">
         <div className="container">
-          <div className="section-head">
+          <div className="section-head" data-reveal="">
             <span className="section-eyebrow">ROADMAP</span>
             <h2 className="section-title">Winter 2K27 Intake Roadmap</h2>
             <p className="section-lead">
@@ -670,25 +737,36 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="claude-timeline-grid">
-            <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 01 • JAN 2027</div>
+          <div className="roadmap-pipeline">
+            <div className="roadmap-connector" aria-hidden="true" />
+
+            <div className="roadmap-step-card spotlight-surface" data-reveal="1">
+              <div className="roadmap-node-row">
+                <span className="roadmap-node">01</span>
+                <div className="claude-timeline-date" style={{ marginBottom: 0 }}>STAGE 01 • JAN 2027</div>
+              </div>
               <h3 className="claude-timeline-title">Applications Open</h3>
               <p className="claude-directive-text">
                 Registration forms go live for 1st, 2nd, and 3rd year engineering students across all branches at JMIT.
               </p>
             </div>
 
-            <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 02 • JAN 2027</div>
+            <div className="roadmap-step-card spotlight-surface" data-reveal="2">
+              <div className="roadmap-node-row">
+                <span className="roadmap-node">02</span>
+                <div className="claude-timeline-date" style={{ marginBottom: 0 }}>STAGE 02 • JAN 2027</div>
+              </div>
               <h3 className="claude-timeline-title">Interactive Reviews (Interviews)</h3>
               <p className="claude-directive-text">
                 Shortlisted candidates participate in domain-specific interactive problem-solving discussions with mentors.
               </p>
             </div>
 
-            <div className="claude-timeline-item">
-              <div className="claude-timeline-date">STAGE 03 • JAN 2027</div>
+            <div className="roadmap-step-card spotlight-surface" data-reveal="3">
+              <div className="roadmap-node-row">
+                <span className="roadmap-node">03</span>
+                <div className="claude-timeline-date" style={{ marginBottom: 0 }}>STAGE 03 • JAN 2027</div>
+              </div>
               <h3 className="claude-timeline-title">Cohort Kickoff</h3>
               <p className="claude-directive-text">
                 Official induction, domain squad allocations, and commencement of Winter 2K27 build sprints.
@@ -699,45 +777,41 @@ export default function Home() {
       </section>
 
       {/* ===================================================================
-          5. FREQUENTLY ASKED QUESTIONS
+          5. SPLIT FREQUENTLY ASKED QUESTIONS ACCORDION
           =================================================================== */}
       <section className="section">
         <div className="container">
-          <div className="section-head">
-            <span className="section-eyebrow">FAQ</span>
-            <h2 className="section-title">Frequently Asked Questions</h2>
-            <p className="section-lead">
-              Key questions about membership, time commitment, and prerequisites at JMIT Radaur.
-            </p>
-          </div>
-
-          <div className="claude-faq-grid">
-            <div className="claude-faq-item">
-              <h3 className="claude-faq-q">Who is eligible to apply?</h3>
-              <p className="claude-faq-a">
-                Any 1st, 2nd, or 3rd year engineering student at JMIT Radaur across CSE, IT, AI&amp;DS, ECE, or related branches who is passionate about computing is eligible to apply.
+          <div className="faq-split-layout">
+            <div data-reveal="">
+              <span className="section-eyebrow">FAQ</span>
+              <h2 className="section-title">Frequently Asked Questions</h2>
+              <p className="section-lead">
+                Key questions about membership, time commitment, and prerequisites at JMIT Radaur.
               </p>
             </div>
 
-            <div className="claude-faq-item">
-              <h3 className="claude-faq-q">Do I need prior coding experience?</h3>
-              <p className="claude-faq-a">
-                Yes. CodeLABS is an intensive engineering club. We look for students who already have foundational-to-intermediate knowledge in their chosen domain and are eager to build production software.
-              </p>
-            </div>
-
-            <div className="claude-faq-item">
-              <h3 className="claude-faq-q">Can I participate in multiple tracks?</h3>
-              <p className="claude-faq-a">
-                You select one primary focus track for regular sprints and collaborate across tracks during hackathons and open-source projects.
-              </p>
-            </div>
-
-            <div className="claude-faq-item">
-              <h3 className="claude-faq-q">How does the selection process work?</h3>
-              <p className="claude-faq-a">
-                Submit your profile and GitHub or LeetCode handle via the application portal. Shortlisted candidates are invited for an interactive domain review with club leads.
-              </p>
+            <div className="faq-accordion-list" data-reveal="1">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className={`faq-accordion-item spotlight-surface ${isOpen ? 'is-open' : ''}`}>
+                    <button
+                      type="button"
+                      className="faq-accordion-btn"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                    >
+                      <span>{item.q}</span>
+                      <span className="faq-accordion-icon" aria-hidden="true">+</span>
+                    </button>
+                    {isOpen && (
+                      <div className="faq-accordion-panel">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -748,7 +822,7 @@ export default function Home() {
           =================================================================== */}
       <section className="section alt-bg" style={{ padding: '4rem 0 5.5rem' }}>
         <div className="container">
-          <div className="claude-cta-card">
+          <div className="claude-cta-card spotlight-surface" data-reveal="">
             <h2 className="claude-cta-title">
               Ready to build with <span className="brand-wordmark" style={{ display: 'inline-flex', verticalAlign: 'baseline', transform: 'none' }}><span className="brand-code" style={{ fontSize: 'inherit' }}>Code</span><span className="brand-labs" style={{ fontSize: 'inherit' }}>LABS</span></span>?
             </h2>

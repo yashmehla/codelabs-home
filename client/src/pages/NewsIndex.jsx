@@ -133,7 +133,7 @@ export default function NewsIndex() {
                   const displayTag = getArticleTag(article);
 
                   return (
-                    <Link to={articleLink} key={article._id || article.customId} className="news-card">
+                    <Link to={articleLink} key={article._id || article.customId} className="news-card spotlight-surface">
                       <div className="news-img-box">
                         <img 
                           src={article.image || article.coverImage || "/assets/banner.png"} 

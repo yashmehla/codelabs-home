@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import AnnouncementTicker from './AnnouncementTicker';
 import { getApplyUrl } from '../utils/navigation';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [applyUrl, setApplyUrl] = useState('https://apply.codelabs.mxhl.in');
+  const beamRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -15,6 +17,26 @@ export default function Navbar() {
   useEffect(() => {
     setMobileOpen(false);
     document.body.style.overflow = '';
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let rafId = null;
+    const updateScroll = () => {
+      rafId = null;
+      if (!beamRef.current) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      beamRef.current.style.setProperty('--scroll-progress', pct.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [location.pathname]);
 
   const toggleMenu = () => {
@@ -43,6 +65,9 @@ export default function Navbar() {
             <img 
               src="/assets/logo.png" 
               alt="CodeLABS Logo" 
+              width={28}
+              height={28}
+              decoding="async"
               className="brand-logo-img" 
             />
             <span className="brand-wordmark">
@@ -67,6 +92,17 @@ export default function Navbar() {
             </NavLink>
 
             <div className="nav-cta-group">
+              <button
+                type="button"
+                className="nav-search-trigger"
+                onClick={() => window.dispatchEvent(new CustomEvent('codelabs:open-palette'))}
+                aria-label="Open quick command search (Ctrl+K)"
+                title="Search CodeLABS (Ctrl+K / ⌘K)"
+              >
+                <Search size={13} strokeWidth={2.2} />
+                <span className="nav-search-label">Search</span>
+                <kbd className="nav-search-kbd">⌘K</kbd>
+              </button>
               <NavLink to="/domains" className="btn-outline btn-sm">
                 Domains
               </NavLink>
@@ -81,19 +117,35 @@ export default function Navbar() {
             </div>
           </nav>
 
-          {/* Mobile Hamburger Toggle */}
-          <button 
-            className={`mobile-toggle-btn ${mobileOpen ? 'is-open' : ''}`}
-            onClick={toggleMenu}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            type="button"
-          >
-            <span className="toggle-bar"></span>
-            <span className="toggle-bar"></span>
-            <span className="toggle-bar"></span>
-          </button>
+          {/* Mobile Actions: Quick Search + Hamburger Toggle */}
+          <div className="mobile-nav-actions">
+            <button
+              type="button"
+              className="mobile-search-icon-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('codelabs:open-palette'))}
+              aria-label="Open command search"
+            >
+              <Search size={16} strokeWidth={2.2} />
+            </button>
+            <button 
+              className={`mobile-toggle-btn ${mobileOpen ? 'is-open' : ''}`}
+              onClick={toggleMenu}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              type="button"
+            >
+              <span className="toggle-bar"></span>
+              <span className="toggle-bar"></span>
+              <span className="toggle-bar"></span>
+            </button>
+          </div>
         </div>
+        <div
+          ref={beamRef}
+          className="navbar-scroll-beam"
+          style={{ '--scroll-progress': 0 }}
+          aria-hidden="true"
+        />
         </div>
       </header>
 
@@ -173,6 +225,21 @@ export default function Navbar() {
           </nav>
 
           <div className="mobile-menu-footer">
+            <button
+              type="button"
+              className="nav-search-trigger mobile-search-trigger"
+              onClick={() => {
+                closeMenu();
+                window.dispatchEvent(new CustomEvent('codelabs:open-palette'));
+              }}
+              style={{ width: '100%', justifyContent: 'space-between', padding: '0.72rem 1rem', marginBottom: '0.75rem' }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Search size={14} />
+                <span>Quick Search &amp; Jump</span>
+              </span>
+              <kbd className="nav-search-kbd">⌘K</kbd>
+            </button>
             <a 
               href={applyUrl} 
               target="_blank" 

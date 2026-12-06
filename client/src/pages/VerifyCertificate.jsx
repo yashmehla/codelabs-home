@@ -93,7 +93,7 @@ export default function VerifyCertificate() {
         </div>
 
         {/* Search Bar */}
-        <div className="claude-card verify-search-card">
+        <div className="claude-card verify-search-card spotlight-surface">
           <form onSubmit={handleSubmit} className="verify-search-form">
             <input
               type="text"
@@ -119,18 +119,18 @@ export default function VerifyCertificate() {
         {/* State: Loading */}
         {loading && (
           <div className="verify-cert-panel" style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
-            <div style={{ display: 'inline-block', width: '36px', height: '36px', border: '3px solid rgba(0,0,0,0.1)', borderTopColor: 'var(--accent-red)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-            <p style={{ marginTop: '1.25rem', color: '#6a6861', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ display: 'inline-block', width: '36px', height: '36px', border: '3px solid rgba(15, 20, 30, 0.1)', borderTopColor: 'var(--accent-red)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <p style={{ marginTop: '1.25rem', color: 'var(--text-dark-muted)', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
               Querying cryptographically signed registry records...
             </p>
           </div>
         )}
 
-        {/* State: Verified Certificate Found (Claude Warm White Verified Credential) */}
+        {/* State: Verified Certificate Found (Crimson Frost Verified Credential) */}
         {!loading && certificate && (
           <article className="verify-cert-panel">
             {/* Top Verification Status Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(0,0,0,0.08)', paddingBottom: '1.25rem', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(15, 20, 30, 0.08)', paddingBottom: '1.25rem', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <span className="verify-badge-chip">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -140,7 +140,7 @@ export default function VerifyCertificate() {
                   OFFICIALLY VERIFIED &amp; AUTHENTIC
                 </span>
               </div>
-              <span className="mono" style={{ color: '#6a6861', fontSize: '0.75rem', fontWeight: 600 }}>
+              <span className="mono" style={{ color: 'var(--text-dark-muted)', fontSize: '0.75rem', fontWeight: 600 }}>
                 ISSUED BY CODELABS CSE • JMIT
               </span>
             </div>
@@ -153,13 +153,13 @@ export default function VerifyCertificate() {
                   <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
                 </svg>
               </div>
-              <span style={{ color: '#6a6861', fontSize: '0.78rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ color: 'var(--text-dark-muted)', fontSize: '0.78rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>
                 THIS CREDENTIAL WAS PROUDLY CONFERRED UPON
               </span>
               <h2 style={{
                 fontFamily: 'var(--font-serif)',
                 fontSize: 'clamp(2rem, 4.5vw, 2.85rem)',
-                color: '#141413',
+                color: 'var(--text-dark)',
                 margin: '0.35rem 0 0.25rem',
                 fontWeight: 400
               }}>
@@ -175,14 +175,14 @@ export default function VerifyCertificate() {
             {/* Credential Attributes Grid */}
             <div className="verify-attr-grid">
               <div>
-                <span className="mono" style={{ fontSize: '0.7rem', color: '#6a6861', display: 'block' }}>EVENT / PROGRAM</span>
-                <div style={{ color: '#141413', fontWeight: 600, fontSize: '0.96rem', marginTop: '0.25rem' }}>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>EVENT / PROGRAM</span>
+                <div style={{ color: 'var(--text-dark)', fontWeight: 600, fontSize: '0.96rem', marginTop: '0.25rem' }}>
                   {certificate.eventOrDomain}
                 </div>
               </div>
 
               <div>
-                <span className="mono" style={{ fontSize: '0.7rem', color: '#6a6861', display: 'block' }}>RECOGNITION / ROLE</span>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>RECOGNITION / ROLE</span>
                 <div style={{ color: 'var(--accent-red)', fontWeight: 700, fontSize: '0.96rem', marginTop: '0.25rem' }}>
                   {certificate.roleOrRank || 'Certificate of Completion'}
                 </div>
@@ -190,16 +190,16 @@ export default function VerifyCertificate() {
 
               {certificate.track && (
                 <div>
-                  <span className="mono" style={{ fontSize: '0.7rem', color: '#6a6861', display: 'block' }}>SPECIALIZATION / TRACK</span>
-                  <div style={{ color: '#141413', fontWeight: 500, fontSize: '0.96rem', marginTop: '0.25rem' }}>
+                  <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>SPECIALIZATION / TRACK</span>
+                  <div style={{ color: 'var(--text-dark)', fontWeight: 500, fontSize: '0.96rem', marginTop: '0.25rem' }}>
                     {certificate.track}
                   </div>
                 </div>
               )}
 
               <div>
-                <span className="mono" style={{ fontSize: '0.7rem', color: '#6a6861', display: 'block' }}>ISSUE DATE</span>
-                <div className="mono" style={{ color: '#52504a', fontSize: '0.9rem', marginTop: '0.25rem' }}>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>ISSUE DATE</span>
+                <div className="mono" style={{ color: '#465468', fontSize: '0.9rem', marginTop: '0.25rem' }}>
                   {new Date(certificate.issueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </div>
               </div>
@@ -213,10 +213,10 @@ export default function VerifyCertificate() {
               flexWrap: 'wrap',
               gap: '1rem',
               paddingTop: '1.25rem',
-              borderTop: '1px solid rgba(0,0,0,0.08)'
+              borderTop: '1px solid rgba(15, 20, 30, 0.08)'
             }}>
-              <div className="mono" style={{ fontSize: '0.82rem', color: '#6a6861' }}>
-                ID: <span style={{ color: '#141413', fontWeight: 700 }}>{certificate.certificateId}</span>
+              <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--text-dark-muted)' }}>
+                ID: <span style={{ color: 'var(--text-dark)', fontWeight: 700 }}>{certificate.certificateId}</span>
               </div>
 
               <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
@@ -271,13 +271,13 @@ export default function VerifyCertificate() {
             }}>
               RECORD STATUS: UNRESOLVED
             </span>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: '#141413', fontWeight: 400, marginBottom: '0.5rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: 'var(--text-dark)', fontWeight: 400, marginBottom: '0.5rem' }}>
               Credential Verification Unsuccessful
             </h3>
-            <p style={{ color: '#52504a', fontSize: '0.88rem', maxWidth: '520px', margin: '0 auto 1.5rem', lineHeight: 1.6 }}>
+            <p style={{ color: '#3b4f68', fontSize: '0.88rem', maxWidth: '520px', margin: '0 auto 1.5rem', lineHeight: 1.6 }}>
               {errorMsg} Please verify that the Certificate ID is typed accurately, including hyphens (e.g. <code>CL-2026-FSD-042</code>).
             </p>
-            <p style={{ fontSize: '0.82rem', color: '#6a6861' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-dark-muted)' }}>
               Need assistance? Reach out to the Executive Council at <a href="mailto:codelabs@jmit.ac.in" style={{ color: 'var(--accent-red)', fontWeight: 600 }}>codelabs@jmit.ac.in</a>.
             </p>
           </div>

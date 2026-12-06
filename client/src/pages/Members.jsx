@@ -18,17 +18,17 @@ export function getMemberRoles(m) {
 
   // 2. Executive Council (Explicit DB tag)
   if (tiers.includes('exec') || m.tier === 'exec') {
-    roles.push({ key: 'exec', label: 'Executive Council', color: '#d97757' });
+    roles.push({ key: 'exec', label: 'Executive Council', color: '#d6454e' });
   }
 
   // 3. Domain Head (Explicit DB tag)
   if (tiers.includes('head') || tiers.includes('lead') || m.tier === 'head' || m.tier === 'lead') {
-    roles.push({ key: 'head', label: 'Domain Head', color: '#e0a96d' });
+    roles.push({ key: 'head', label: 'Domain Head', color: '#cc785c' });
   }
 
   // 4. Core Member (Explicit DB tag)
   if (tiers.includes('member') || m.tier === 'member') {
-    roles.push({ key: 'member', label: 'Core Member', color: '#b0aea5' });
+    roles.push({ key: 'member', label: 'Core Member', color: '#b6c2d4' });
   }
 
   // Fallback ONLY if no tier was provided in the DB document
@@ -37,11 +37,11 @@ export function getMemberRoles(m) {
     if (roleLower.includes('faculty') || roleLower.includes('advisor')) {
       roles.push({ key: 'mentor', label: 'Faculty Mentor', color: '#38bdf8' });
     } else if (roleLower.includes('president') || roleLower.includes('secretary') || roleLower.includes('spokesperson')) {
-      roles.push({ key: 'exec', label: 'Executive Council', color: '#d97757' });
+      roles.push({ key: 'exec', label: 'Executive Council', color: '#d6454e' });
     } else if (roleLower.includes('head of domain') || roleLower.includes('domain head')) {
-      roles.push({ key: 'head', label: 'Domain Head', color: '#e0a96d' });
+      roles.push({ key: 'head', label: 'Domain Head', color: '#cc785c' });
     } else {
-      roles.push({ key: 'member', label: 'Core Member', color: '#b0aea5' });
+      roles.push({ key: 'member', label: 'Core Member', color: '#b6c2d4' });
     }
   }
 
@@ -230,7 +230,7 @@ export default function Members() {
                           alt={member.name} 
                           className="member-avatar-img"
                           onError={(e) => {
-                            e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(member.name) + "&background=1e1e1c&color=faf9f5";
+                            e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(member.name) + "&background=111621&color=f6f9fe";
                           }}
                         />
                       </div>
@@ -285,7 +285,7 @@ export default function Members() {
 
           {!loading && filteredMembers.length === 0 && (
             <div style={{ textAlign: 'center', padding: '4rem 1rem', background: 'var(--bg-surface)', borderRadius: 'var(--radius-card)', border: 'var(--border-subtle)' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: '#faf9f5', marginBottom: '0.45rem' }}>No members matched your filter</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', color: 'var(--text-primary)', marginBottom: '0.45rem' }}>No members matched your filter</div>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>Try resetting your search query or selecting "All Members".</p>
             </div>
           )}

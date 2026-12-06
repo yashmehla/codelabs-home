@@ -699,7 +699,7 @@ export default function AdminDashboard() {
               ADMINISTRATIVE STUDIO
             </span>
 
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.65rem' }}>
+            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.65rem' }}>
               Restricted Access
             </h1>
 
@@ -764,7 +764,7 @@ export default function AdminDashboard() {
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-red-bright)', boxShadow: '0 0 8px var(--accent-red-bright)' }}></div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 500, color: '#faf9f5', margin: 0, letterSpacing: '-0.01em' }}>
+                <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
                   CodeLABS Studio
                 </h1>
                 <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.5rem' }}>
@@ -868,7 +868,7 @@ export default function AdminDashboard() {
                       {articles.length} Articles
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
                     Newsroom &amp; Articles
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
@@ -896,7 +896,7 @@ export default function AdminDashboard() {
                       {events.length} Events
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
                     Events &amp; Sprints
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
@@ -924,7 +924,7 @@ export default function AdminDashboard() {
                       {members.length} Members
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
                     Member Roster
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
@@ -952,7 +952,7 @@ export default function AdminDashboard() {
                       {certificates.length} Records
                     </span>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: '#faf9f5', fontWeight: 500, marginBottom: '0.35rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
                     Certificates
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
@@ -996,7 +996,7 @@ export default function AdminDashboard() {
             {/* Form */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   {editingArticleId ? 'Edit Article' : 'Draft Dispatch'}
                 </h2>
                 {editingArticleId && (
@@ -1030,7 +1030,7 @@ export default function AdminDashboard() {
                       value={articleForm.category} 
                       onChange={e => setArticleForm(p => ({ ...p, category: e.target.value }))}
                       className="admin-select"
-                      style={{ background: '#1c1c1a' }}
+                      style={{ background: '#10151f' }}
                     >
                       <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
                       <option value="RECRUITMENT">RECRUITMENT</option>
@@ -1054,16 +1054,16 @@ export default function AdminDashboard() {
                 <div className="admin-form-group">
                   <label className="admin-label">BANNER IMAGE</label>
                   {articleForm.image ? (
-                    <div style={{ position: 'relative', borderRadius: 'var(--radius-card-sm)', overflow: 'hidden', border: 'var(--border-subtle)', background: '#141413' }}>
+                    <div style={{ position: 'relative', borderRadius: 'var(--radius-card-sm)', overflow: 'hidden', border: 'var(--border-subtle)', background: '#080f1c' }}>
                       <img src={articleForm.image} alt="Preview" style={{ width: '100%', maxHeight: '110px', objectFit: 'cover', display: 'block' }} onError={(e) => { e.target.src = '/assets/banner.png'; }} />
-                      <button type="button" onClick={() => setArticleForm(p => ({ ...p, image: '' }))} className="btn-outline btn-sm" style={{ position: 'absolute', top: '6px', right: '6px', color: 'var(--accent-red-bright)', background: 'rgba(20,20,19,0.9)', padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
+                      <button type="button" onClick={() => setArticleForm(p => ({ ...p, image: '' }))} className="btn-outline btn-sm" style={{ position: 'absolute', top: '6px', right: '6px', color: 'var(--accent-red-bright)', background: 'rgba(7,13,23,0.9)', padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
                         Remove
                       </button>
                     </div>
                   ) : (
                     <div>
                       <label htmlFor="article-banner-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.65rem', background: 'rgba(255, 255, 255, 0.025)', border: '1px dashed rgba(255, 255, 255, 0.18)', borderRadius: 'var(--radius-card-sm)', cursor: 'pointer', textAlign: 'center' }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 500, color: '#faf9f5' }}>Upload Banner (PNG, JPG, WebP)</span>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-primary)' }}>Upload Banner (PNG, JPG, WebP)</span>
                       </label>
                       <input type="file" id="article-banner-input" accept="image/*" style={{ display: 'none' }} onChange={handleBannerFileUpload} />
                     </div>
@@ -1094,8 +1094,8 @@ export default function AdminDashboard() {
                           fontSize: '0.68rem',
                           borderRadius: '4px',
                           border: '1px solid var(--border-subtle)',
-                          background: articleContentTab === 'write' ? '#faf9f5' : 'transparent',
-                          color: articleContentTab === 'write' ? '#141413' : 'var(--text-secondary)',
+                          background: articleContentTab === 'write' ? '#f1f7fe' : 'transparent',
+                          color: articleContentTab === 'write' ? '#0b1524' : 'var(--text-secondary)',
                           fontWeight: articleContentTab === 'write' ? 600 : 400
                         }}
                       >
@@ -1110,8 +1110,8 @@ export default function AdminDashboard() {
                           fontSize: '0.68rem',
                           borderRadius: '4px',
                           border: '1px solid var(--border-subtle)',
-                          background: articleContentTab === 'preview' ? '#faf9f5' : 'transparent',
-                          color: articleContentTab === 'preview' ? '#141413' : 'var(--text-secondary)',
+                          background: articleContentTab === 'preview' ? '#f1f7fe' : 'transparent',
+                          color: articleContentTab === 'preview' ? '#0b1524' : 'var(--text-secondary)',
                           fontWeight: articleContentTab === 'preview' ? 600 : 400
                         }}
                       >
@@ -1194,7 +1194,7 @@ export default function AdminDashboard() {
             {/* Published Articles List */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   Published ({articles.length})
                 </h3>
                 <button type="button" onClick={fetchArticlesList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
@@ -1211,7 +1211,7 @@ export default function AdminDashboard() {
                   {articles.map(art => (
                     <div key={art._id || art.customId} className="admin-item-card">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
-                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.94rem', fontWeight: 400, color: '#faf9f5', lineHeight: 1.3, margin: 0 }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.94rem', fontWeight: 400, color: 'var(--text-primary)', lineHeight: 1.3, margin: 0 }}>
                           {art.title}
                         </h4>
                         <span className="dark-pill" style={{ fontSize: '0.6rem', padding: '0.1rem 0.35rem', flexShrink: 0 }}>
@@ -1238,7 +1238,7 @@ export default function AdminDashboard() {
             {/* Form */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   {editingEventId ? 'Edit Event' : 'Schedule Event / Sprint'}
                 </h2>
                 {editingEventId && (
@@ -1268,7 +1268,7 @@ export default function AdminDashboard() {
                       value={eventForm.category} 
                       onChange={e => setEventForm(p => ({ ...p, category: e.target.value }))}
                       className="admin-select"
-                      style={{ background: '#1c1c1a' }}
+                      style={{ background: '#10151f' }}
                     >
                       <option value="WORKSHOP">WORKSHOP</option>
                       <option value="HACKATHON">HACKATHON</option>
@@ -1284,7 +1284,7 @@ export default function AdminDashboard() {
                       value={eventForm.status} 
                       onChange={e => setEventForm(p => ({ ...p, status: e.target.value }))}
                       className="admin-select"
-                      style={{ background: '#1c1c1a' }}
+                      style={{ background: '#10151f' }}
                     >
                       <option value="UPCOMING">UPCOMING</option>
                       <option value="REGISTRATION OPEN">REGISTRATION OPEN</option>
@@ -1302,7 +1302,7 @@ export default function AdminDashboard() {
                         <button 
                           type="button" 
                           onClick={() => setEventForm(p => ({ ...p, date: '' }))} 
-                          style={{ background: 'none', border: 'none', color: '#e27d60', fontSize: '0.68rem', cursor: 'pointer', padding: 0 }}
+                          style={{ background: 'none', border: 'none', color: '#d6454e', fontSize: '0.68rem', cursor: 'pointer', padding: 0 }}
                           title="Clear date to mark as Coming Soon / TBA"
                         >
                           Clear (Mark Soon)
@@ -1434,7 +1434,7 @@ export default function AdminDashboard() {
             {/* Scheduled Events List */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   Scheduled ({events.length})
                 </h3>
                 <button type="button" onClick={fetchEventsList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
@@ -1453,7 +1453,7 @@ export default function AdminDashboard() {
                   {events.map(evt => (
                     <div key={evt._id} className="admin-item-card">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
-                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.94rem', fontWeight: 400, color: '#faf9f5', margin: 0 }}>
+                        <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '0.94rem', fontWeight: 400, color: 'var(--text-primary)', margin: 0 }}>
                           {evt.title}
                         </h4>
                         <span className="dark-pill" style={{ fontSize: '0.6rem', padding: '0.1rem 0.35rem', flexShrink: 0 }}>
@@ -1486,7 +1486,7 @@ export default function AdminDashboard() {
             {/* Form */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   {editingMemberId ? 'Edit Member Profile' : 'Add Member to Roster'}
                 </h2>
                 {editingMemberId && (
@@ -1530,9 +1530,9 @@ export default function AdminDashboard() {
                               padding: '0.3rem 0.55rem',
                               fontSize: '0.7rem',
                               borderRadius: '4px',
-                              border: active ? '1px solid #faf9f5' : '1px solid rgba(255,255,255,0.12)',
-                              background: active ? '#faf9f5' : '#1c1c1a',
-                              color: active ? '#141413' : '#a09e96',
+                              border: active ? '1px solid #f6f9fe' : '1px solid rgba(226, 238, 255, 0.16)',
+                              background: active ? '#f6f9fe' : '#10151f',
+                              color: active ? '#0f141e' : '#7f8ea3',
                               fontWeight: active ? 600 : 400,
                               transition: 'all 0.12s ease'
                             }}
@@ -1665,7 +1665,7 @@ export default function AdminDashboard() {
             {/* Members Roster List */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   Roster ({members.length})
                 </h3>
                 <button type="button" onClick={fetchMembersList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
@@ -1685,17 +1685,17 @@ export default function AdminDashboard() {
                       : (mem.tier ? [mem.tier] : ['exec']);
                     return (
                       <div key={mem._id} className="admin-item-card" style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
-                        <div style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1c1c1a', border: '1px solid rgba(255,255,255,0.1)' }}>
+                        <div style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#0e1726', border: '1px solid rgba(186, 230, 253, 0.16)' }}>
                           <img 
                             src={mem.avatar || "/assets/avatar-placeholder.png"} 
                             alt={mem.name} 
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(mem.name) + "&background=1e1e1c&color=faf9f5"; }}
+                            onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(mem.name) + "&background=111621&color=f6f9fe"; }}
                           />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.25rem' }}>
-                            <h4 style={{ color: '#faf9f5', fontSize: '0.88rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
+                            <h4 style={{ color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
                             <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
                               {activeTiers.map((t, idx) => (
                                 <span key={idx} className="dark-pill" style={{ fontSize: '0.55rem', padding: '0.08rem 0.35rem', flexShrink: 0 }}>
@@ -1729,7 +1729,7 @@ export default function AdminDashboard() {
             {/* Form */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   {editingCertId ? 'Edit Certificate' : 'Issue Certificate'}
                 </h2>
                 {editingCertId && (
@@ -1867,7 +1867,7 @@ export default function AdminDashboard() {
             {/* Issued Certificates List */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: '#faf9f5', margin: 0 }}>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
                   Issued Records ({certificates.length})
                 </h3>
                 <button type="button" onClick={() => fetchCertificatesList()} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
@@ -1900,7 +1900,7 @@ export default function AdminDashboard() {
                       <div key={cert._id} className="admin-item-card">
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
                           <div>
-                            <div style={{ color: '#faf9f5', fontWeight: 600, fontSize: '0.88rem' }}>
+                            <div style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.88rem' }}>
                               {cert.studentName}
                             </div>
                             <div className="mono text-muted" style={{ fontSize: '0.7rem' }}>

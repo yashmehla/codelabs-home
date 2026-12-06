@@ -58,11 +58,11 @@ export default function Domains() {
           {/* =================================================================
              DOMAIN 1: AI & MACHINE LEARNING
              ================================================================= */}
-          <article className="domain-spec-block" id="domain-ai">
+          <article className="domain-spec-block spotlight-surface" id="domain-ai" data-reveal="">
             <div className="domain-spec-top">
               <div>
                 <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>01 / TRACK</span>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginTop: '0.25rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: 'var(--text-primary)', marginTop: '0.25rem' }}>
                   Artificial Intelligence &amp; Machine Learning
                 </h2>
               </div>
@@ -78,7 +78,7 @@ export default function Domains() {
             <div className="domain-spec-body">
               <div className="spec-columns">
                 <div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.85rem' }}>
                     Curriculum &amp; Milestones
                   </h3>
                   <ul className="spec-list">
@@ -116,7 +116,7 @@ export default function Domains() {
                 </div>
 
                 <div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.85rem' }}>
                     Projects &amp; Deliverables
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -150,11 +150,11 @@ export default function Domains() {
           {/* =================================================================
              DOMAIN 2: FULLSTACK DEVELOPMENT (MERN & JAVA)
              ================================================================= */}
-          <article className="domain-spec-block" id="domain-dev">
+          <article className="domain-spec-block spotlight-surface" id="domain-dev" data-reveal="">
             <div className="domain-spec-top">
               <div>
                 <span className="mono text-terracotta" style={{ fontSize: '0.75rem', fontWeight: 700 }}>02 / TRACK</span>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginTop: '0.25rem' }}>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: 'var(--text-primary)', marginTop: '0.25rem' }}>
                   Fullstack Development (MERN &amp; Java 21)
                 </h2>
               </div>
@@ -172,7 +172,7 @@ export default function Domains() {
             <div className="domain-spec-body">
               <div className="spec-columns">
                 <div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.85rem' }}>
                     Curriculum &amp; Milestones
                   </h3>
                   <ul className="spec-list">
@@ -210,7 +210,7 @@ export default function Domains() {
                 </div>
 
                 <div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.85rem' }}>
                     Projects &amp; Deliverables
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -244,11 +244,11 @@ export default function Domains() {
           {/* =================================================================
              DOMAIN 3: DATA STRUCTURES & ALGORITHMS (C++ & JAVA)
              ================================================================= */}
-          <article className="domain-spec-block" id="domain-dsa">
+          <article className="domain-spec-block spotlight-surface" id="domain-dsa" data-reveal="">
             <div className="domain-spec-top">
               <div>
-                <span className="mono text-accent" style={{ fontSize: '0.75rem', fontWeight: 700 }}>03 / TRACK</span>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: '#faf9f5', marginTop: '0.25rem' }}>
+                <span className="mono" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#38bdf8' }}>03 / TRACK</span>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: 'var(--text-primary)', marginTop: '0.25rem' }}>
                   Technical DSA (C++20 &amp; Java)
                 </h2>
               </div>
@@ -264,7 +264,7 @@ export default function Domains() {
             <div className="domain-spec-body">
               <div className="spec-columns">
                 <div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.85rem' }}>
                     Curriculum &amp; Milestones
                   </h3>
                   <ul className="spec-list">
@@ -302,7 +302,7 @@ export default function Domains() {
                 </div>
 
                 <div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: '#faf9f5', marginBottom: '0.85rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.85rem' }}>
                     Contests &amp; Milestones
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>

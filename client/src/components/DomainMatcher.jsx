@@ -142,7 +142,7 @@ export default function DomainMatcher() {
           <span className="section-eyebrow" style={{ fontSize: '0.68rem', marginBottom: '0.2rem' }}>
             DIAGNOSTIC ADVISOR
           </span>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.3rem, 3.2vw, 1.75rem)', color: '#faf9f5', margin: '0.15rem 0 0.35rem', lineHeight: 1.25 }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.3rem, 3.2vw, 1.75rem)', color: 'var(--text-primary)', margin: '0.15rem 0 0.35rem', lineHeight: 1.25 }}>
             Which engineering track suits you best?
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem', maxWidth: '520px', margin: '0 auto', lineHeight: 1.4 }}>
@@ -156,7 +156,7 @@ export default function DomainMatcher() {
               <span className="mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-red)' }}>
                 QUESTION {currentStep + 1} OF {QUESTIONS.length}
               </span>
-              <span className="mono" style={{ fontSize: '0.72rem', color: '#6a6861' }}>
+              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-dark-muted)' }}>
                 {progressPercent}% Complete
               </span>
             </div>
@@ -168,7 +168,7 @@ export default function DomainMatcher() {
               />
             </div>
 
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.15rem, 2.5vw, 1.35rem)', color: '#141413', fontWeight: 400, lineHeight: 1.3, letterSpacing: '-0.01em', marginBottom: '1rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.15rem, 2.5vw, 1.35rem)', color: 'var(--text-dark)', fontWeight: 400, lineHeight: 1.3, letterSpacing: '-0.01em', marginBottom: '1rem' }}>
               {QUESTIONS[currentStep].question}
             </h3>
 
@@ -199,40 +199,40 @@ export default function DomainMatcher() {
             <span className="mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-red)' }}>
               {result.trackNumber} / TRACK
             </span>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.3rem, 3.2vw, 1.65rem)', color: '#141413', fontWeight: 400, letterSpacing: '-0.01em', margin: '0.15rem 0 0.5rem' }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.3rem, 3.2vw, 1.65rem)', color: 'var(--text-dark)', fontWeight: 400, letterSpacing: '-0.01em', margin: '0.15rem 0 0.5rem' }}>
               {result.title}
             </h3>
 
-            <p style={{ color: '#52504a', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
+            <p style={{ color: '#3b4f68', fontSize: '0.86rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
               {result.summary}
             </p>
 
             {/* Diagnostic Match Breakdown Grid */}
             <div className="quiz-scores-grid">
               <div className="quiz-score-item">
-                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: '#6a6861' }}>TRACK 01: AI &amp; ML</span>
-                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red)' : '#141413', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
+                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: 'var(--text-dark-muted)' }}>TRACK 01: AI &amp; ML</span>
+                <div style={{ color: scores.ai >= 50 ? 'var(--accent-red)' : 'var(--text-dark)', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.ai}% Match
                 </div>
               </div>
 
               <div className="quiz-score-item">
-                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: '#6a6861' }}>TRACK 02: FULLSTACK</span>
-                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red)' : '#141413', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
+                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: 'var(--text-dark-muted)' }}>TRACK 02: FULLSTACK</span>
+                <div style={{ color: scores.dev >= 50 ? 'var(--accent-red)' : 'var(--text-dark)', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.dev}% Match
                 </div>
               </div>
 
               <div className="quiz-score-item">
-                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: '#6a6861' }}>TRACK 03: TECHNICAL DSA</span>
-                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red)' : '#141413', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
+                <span className="mono" style={{ fontSize: '0.65rem', display: 'block', color: 'var(--text-dark-muted)' }}>TRACK 03: TECHNICAL DSA</span>
+                <div style={{ color: scores.dsa >= 50 ? 'var(--accent-red)' : 'var(--text-dark)', fontWeight: 700, fontSize: '0.95rem', marginTop: '0.1rem' }}>
                   {scores.dsa}% Match
                 </div>
               </div>
             </div>
 
             <div style={{ marginBottom: '0.85rem' }}>
-              <span className="mono" style={{ fontSize: '0.68rem', display: 'block', marginBottom: '0.35rem', color: '#6a6861' }}>
+              <span className="mono" style={{ fontSize: '0.68rem', display: 'block', marginBottom: '0.35rem', color: 'var(--text-dark-muted)' }}>
                 PRIMARY TECHNOLOGIES COVERED:
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>

@@ -20,7 +20,7 @@ export default function NotFound() {
         
         {/* Top Status Pill */}
         <div style={{ marginBottom: '1.5rem' }}>
-          <span className="dark-pill" style={{ borderColor: 'rgba(214, 69, 78, 0.4)', color: '#d6454e' }}>
+          <span className="dark-pill" style={{ borderColor: 'rgba(214, 69, 78, 0.4)', color: 'var(--accent-red-bright)' }}>
             <span className="pill-dot"></span>
             <span>ERROR 404 &bull; ROUTE NOT FOUND</span>
           </span>
@@ -55,32 +55,32 @@ export default function NotFound() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-            <Link to="/" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'block' }}>
+            <Link to="/" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(186, 230, 253, 0.03)', border: '1px solid rgba(186, 230, 253, 0.09)', display: 'block' }}>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Overview</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Mission, syllabus &amp; stack</div>
             </Link>
 
-            <Link to="/domains" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'block' }}>
+            <Link to="/domains" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(186, 230, 253, 0.03)', border: '1px solid rgba(186, 230, 253, 0.09)', display: 'block' }}>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>3 Tracks</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>AI/ML, Fullstack &amp; DSA</div>
             </Link>
 
-            <Link to="/members" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'block' }}>
+            <Link to="/members" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(186, 230, 253, 0.03)', border: '1px solid rgba(186, 230, 253, 0.09)', display: 'block' }}>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Members &amp; Leads</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Faculty &amp; core team</div>
             </Link>
 
-            <Link to="/events" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'block' }}>
+            <Link to="/events" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(186, 230, 253, 0.03)', border: '1px solid rgba(186, 230, 253, 0.09)', display: 'block' }}>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Events &amp; Sprints</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Hackathons &amp; workshops</div>
             </Link>
 
-            <Link to="/news" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'block' }}>
+            <Link to="/news" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(186, 230, 253, 0.03)', border: '1px solid rgba(186, 230, 253, 0.09)', display: 'block' }}>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Official Newsroom</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Dispatches &amp; notices</div>
             </Link>
 
-            <Link to="/verify" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'block' }}>
+            <Link to="/verify" style={{ color: 'var(--text-primary)', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', background: 'rgba(186, 230, 253, 0.03)', border: '1px solid rgba(186, 230, 253, 0.09)', display: 'block' }}>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>Verify Certificate</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Credential authenticator</div>
             </Link>

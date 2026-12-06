@@ -188,7 +188,7 @@ export default function Events() {
               </div>
               <article className="event-card-modern" style={{ pointerEvents: 'none' }}>
                 {/* Skeleton Date Badge */}
-                <div className="event-date-badge" style={{ background: '#f5f4ee', border: '1px solid rgba(0,0,0,0.06)' }}>
+                <div className="event-date-badge" style={{ background: '#eef3fa', border: '1px solid rgba(15, 20, 30, 0.08)' }}>
                   <div className="skeleton-box-light" style={{ width: '32px', height: '11px', margin: '0 auto 6px', borderRadius: '3px' }} />
                   <div className="skeleton-box-light" style={{ width: '38px', height: '26px', margin: '0 auto 6px', borderRadius: '4px' }} />
                   <div className="skeleton-box-light" style={{ width: '28px', height: '9px', margin: '0 auto', borderRadius: '3px' }} />
@@ -206,7 +206,7 @@ export default function Events() {
                   <div className="skeleton-box-light" style={{ width: '82%', height: '14px', marginBottom: '1.25rem', borderRadius: '3px' }} />
 
                   {/* Metadata Chips Skeleton */}
-                  <div className="event-meta-chips" style={{ background: '#f5f4ee' }}>
+                  <div className="event-meta-chips" style={{ background: '#eef3fa' }}>
                     <div className="skeleton-box-light" style={{ width: '130px', height: '16px', borderRadius: '3px' }} />
                     <div className="skeleton-box-light" style={{ width: '160px', height: '16px', borderRadius: '3px' }} />
                     <div className="skeleton-box-light" style={{ width: '90px', height: '16px', borderRadius: '3px' }} />
@@ -230,12 +230,12 @@ export default function Events() {
                 return (
                   <article key={evt._id} className="event-card-modern">
                     {/* Visual Date Badge / Calendar Chip */}
-                    <div className="event-date-badge" style={dateInfo.isComingSoon ? { background: '#f5f4ee', border: '1px solid rgba(0,0,0,0.08)' } : {}}>
+                    <div className="event-date-badge" style={dateInfo.isComingSoon ? { background: '#eef3fa', border: '1px solid rgba(15, 20, 30, 0.09)' } : {}}>
                       {dateInfo.isComingSoon ? (
                         <>
-                          <span className="event-date-month" style={{ color: '#e27d60', fontWeight: 700, letterSpacing: '0.08em' }}>SOON</span>
-                          <span className="event-date-day" style={{ fontSize: '1.2rem', color: '#141413', fontWeight: 600 }}>TBA</span>
-                          <span className="event-date-weekday" style={{ fontSize: '0.62rem', color: '#8c8a82' }}>PENDING</span>
+                          <span className="event-date-month" style={{ color: '#bc363e', fontWeight: 700, letterSpacing: '0.08em' }}>SOON</span>
+                          <span className="event-date-day" style={{ fontSize: '1.2rem', color: '#0f141e', fontWeight: 600 }}>TBA</span>
+                          <span className="event-date-weekday" style={{ fontSize: '0.62rem', color: '#526075' }}>PENDING</span>
                         </>
                       ) : (
                         <>
@@ -249,19 +249,19 @@ export default function Events() {
                     {/* Main Event Information */}
                     <div className="event-content-main">
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', flexWrap: 'wrap' }}>
-                        <span className="dark-pill" style={{ fontSize: '0.68rem', padding: '0.15rem 0.55rem', background: '#eeece5', color: '#141413', border: '1px solid rgba(0,0,0,0.08)' }}>
+                        <span className="dark-pill" style={{ fontSize: '0.68rem', padding: '0.15rem 0.55rem', background: '#e8eef7', color: '#0f141e', border: '1px solid rgba(15, 20, 30, 0.08)' }}>
                           {evt.category || 'WORKSHOP'}
                         </span>
-                        <span className="mono" style={{ fontSize: '0.72rem', color: evt.status === 'UPCOMING' ? '#16a34a' : '#6a6861', fontWeight: 600 }}>
+                        <span className="mono" style={{ fontSize: '0.72rem', color: evt.status === 'UPCOMING' ? '#16a34a' : '#526075', fontWeight: 600 }}>
                           ● {evt.status || 'UPCOMING'}
                         </span>
                       </div>
 
-                      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.35rem, 2.8vw, 1.75rem)', fontWeight: 400, color: '#141413', margin: '0.2rem 0 0.5rem', lineHeight: 1.25 }}>
+                      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.35rem, 2.8vw, 1.75rem)', fontWeight: 400, color: '#0f141e', margin: '0.2rem 0 0.5rem', lineHeight: 1.25 }}>
                         {evt.title}
                       </h2>
 
-                      <p style={{ color: '#52504a', fontSize: '0.88rem', lineHeight: 1.55, marginBottom: '1rem' }}>
+                      <p style={{ color: '#465468', fontSize: '0.88rem', lineHeight: 1.55, marginBottom: '1rem' }}>
                         {evt.description}
                       </p>
 
@@ -326,8 +326,8 @@ export default function Events() {
                               gap: '0.45rem',
                               borderRadius: 'var(--radius-pill)',
                               background: '#ffffff',
-                              color: '#141413',
-                              borderColor: 'rgba(0,0,0,0.2)',
+                              color: '#0f141e',
+                              borderColor: 'rgba(15, 20, 30, 0.2)',
                               fontWeight: 600,
                               textDecoration: 'none'
                             }}
@@ -391,8 +391,8 @@ export default function Events() {
                             </button>
                           </>
                         ) : (
-                          <span style={{ fontSize: '0.78rem', color: '#787670', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0' }}>
-                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#e27d60' }}></span>
+                          <span style={{ fontSize: '0.78rem', color: '#526075', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0' }}>
+                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#bc363e' }}></span>
                             Schedule finalizing soon
                           </span>
                         )}
@@ -404,7 +404,7 @@ export default function Events() {
             </div>
           ) : (
             /* State 3: Authentic In-Planning Notice Card (When no events exist) */
-            <div className="coming-soon-block">
+            <div className="coming-soon-block spotlight-surface" data-reveal="">
               <span className="coming-soon-badge">STATUS: UNDER COMMITTEE FORMULATION</span>
               <h2 className="coming-soon-title">Events Calendar Under Planning</h2>
               <p className="coming-soon-desc">

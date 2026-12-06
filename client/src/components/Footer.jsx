@@ -15,6 +15,10 @@ export default function Footer() {
               <img 
                 src="/assets/logo.png" 
                 alt="CodeLABS Logo" 
+                width={28}
+                height={28}
+                loading="lazy"
+                decoding="async"
                 className="brand-logo-img" 
               />
               <span className="brand-wordmark">
@@ -28,6 +32,17 @@ export default function Footer() {
             <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
               Contact us at <a href="mailto:codelabs@jmit.ac.in" style={{ color: 'var(--accent-red-bright)', textDecoration: 'none' }}>codelabs@jmit.ac.in</a>
             </p>
+            <div className="footer-barcode-wrap" title="CodeLABS">
+              <img
+                src="/assets/logo-barcode.png"
+                alt="CodeLABS Barcode Logo"
+                width={1024}
+                height={351}
+                loading="lazy"
+                decoding="async"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+              />
+            </div>
           </div>
 
           <div>
@@ -65,8 +80,8 @@ export default function Footer() {
         <div className="footer-bottom-line">
           <div>&copy; 2026 CodeLABS JMIT Radaur. All rights reserved.</div>
           <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
-            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
-              Press <kbd style={{ padding: '2px 5px', background: 'rgba(255,255,255,0.06)', borderRadius: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>Ctrl+K</kbd> / <kbd style={{ padding: '2px 5px', background: 'rgba(255,255,255,0.06)', borderRadius: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>⌘K</kbd> for quick jump
+            <span className="mono footer-kbd-hint" style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
+              Press <kbd style={{ padding: '2px 5px', background: 'rgba(186, 230, 253, 0.08)', borderRadius: '3px', border: '1px solid rgba(186, 230, 253, 0.16)' }}>Ctrl+K</kbd> / <kbd style={{ padding: '2px 5px', background: 'rgba(186, 230, 253, 0.08)', borderRadius: '3px', border: '1px solid rgba(186, 230, 253, 0.16)' }}>⌘K</kbd> for quick jump
             </span>
             <span>Student Computing &amp; Engineering Community • JMIT Radaur</span>
           </div>
