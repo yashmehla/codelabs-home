@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   getArticles,
@@ -14,6 +14,8 @@ import {
   getCertificates,
   createCertificate,
   bulkCreateCertificates,
+  bulkUpdateCertificates,
+  bulkDeleteCertificates,
   updateCertificate,
   deleteCertificate,
   getMembers,
@@ -103,6 +105,16 @@ export default function AdminDashboard() {
   const [certBulkData, setCertBulkData] = useState(null);
   const [isBulkIssuing, setIsBulkIssuing] = useState(false);
   const [certSearch, setCertSearch] = useState('');
+  const [certTypeFilter, setCertTypeFilter] = useState('all');
+  const [certTrackFilter, setCertTrackFilter] = useState('all');
+  const [selectedCertIds, setSelectedCertIds] = useState(() => new Set());
+  const [bulkEditDate, setBulkEditDate] = useState('');
+  const [bulkEditTrack, setBulkEditTrack] = useState('');
+  const [bulkEditEvent, setBulkEditEvent] = useState('');
+  const [bulkEditRole, setBulkEditRole] = useState('');
+  const [bulkActionField, setBulkActionField] = useState('');
+  const [bulkFeedback, setBulkFeedback] = useState({ text: '', type: '' });
+  const [isBulkModifying, setIsBulkModifying] = useState(false);
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
     certificateId: '',
@@ -645,6 +657,196 @@ export default function AdminDashboard() {
     const a = document.createElement('a');
     a.href = url;
     a.download = 'codelabs-certificates-template.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const availableCertTracks = Array.from(
+    new Set(certificates.map((c) => String(c.track || '').trim()).filter(Boolean))
+  ).sort();
+
+  const filteredCertificates = certificates.filter((c) => {
+    const q = certSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      c.studentName?.toLowerCase().includes(q) ||
+      c.certificateId?.toLowerCase().includes(q) ||
+      c.rollNumber?.toLowerCase().includes(q) ||
+      c.eventOrDomain?.toLowerCase().includes(q) ||
+      c.track?.toLowerCase().includes(q);
+    if (!matchesSearch) return false;
+
+    const cType = String(c.certificateType || '').toLowerCase() === 'participation' || (!c.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(c.roleOrRank || '')))
+      ? 'participation'
+      : 'achievement';
+    if (certTypeFilter !== 'all' && cType !== certTypeFilter) return false;
+    if (certTrackFilter !== 'all' && String(c.track || '').trim() !== certTrackFilter) return false;
+    return true;
+  });
+
+  const allFilteredCertsSelected =
+    filteredCertificates.length > 0 && filteredCertificates.every((c) => selectedCertIds.has(c._id));
+
+  const toggleCertSelect = (id) => {
+    setSelectedCertIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAllCerts = () => {
+    if (allFilteredCertsSelected) {
+      setSelectedCertIds((prev) => {
+        const next = new Set(prev);
+        filteredCertificates.forEach((c) => next.delete(c._id));
+        return next;
+      });
+    } else {
+      setSelectedCertIds((prev) => {
+        const next = new Set(prev);
+        filteredCertificates.forEach((c) => next.add(c._id));
+        return next;
+      });
+    }
+  };
+
+  const selectedCerts = useMemo(
+    () => certificates.filter((c) => selectedCertIds.has(c._id)),
+    [certificates, selectedCertIds]
+  );
+
+  const selectedCertShared = useMemo(() => {
+    if (selectedCerts.length === 0) {
+      return {
+        date: '',
+        track: '',
+        event: '',
+        role: '',
+        type: null,
+        mixedDate: false,
+        mixedTrack: false,
+        mixedEvent: false,
+        mixedRole: false,
+        mixedType: false
+      };
+    }
+
+    const pickShared = (getter) => {
+      const vals = selectedCerts.map((c) => getter(c) || '');
+      const unique = new Set(vals);
+      return unique.size === 1 ? { value: vals[0], mixed: false } : { value: '', mixed: true };
+    };
+
+    const dateRes = pickShared((c) => (c.issueDate ? new Date(c.issueDate).toISOString().slice(0, 10) : ''));
+    const trackRes = pickShared((c) => (c.track || '').trim());
+    const eventRes = pickShared((c) => (c.eventOrDomain || '').trim());
+    const roleRes = pickShared((c) => (c.roleOrRank || '').trim());
+    const typeRes = pickShared((c) => (c.certificateType === 'participation' ? 'participation' : 'achievement'));
+
+    return {
+      date: dateRes.value,
+      track: trackRes.value,
+      event: eventRes.value,
+      role: roleRes.value,
+      type: typeRes.mixed ? 'mixed' : typeRes.value,
+      mixedDate: dateRes.mixed,
+      mixedTrack: trackRes.mixed,
+      mixedEvent: eventRes.mixed,
+      mixedRole: roleRes.mixed,
+      mixedType: typeRes.mixed
+    };
+  }, [selectedCerts]);
+
+  useEffect(() => {
+    setBulkEditDate(selectedCertShared.date);
+    setBulkEditTrack(selectedCertShared.track);
+    setBulkEditEvent(selectedCertShared.event);
+    setBulkEditRole(selectedCertShared.role);
+    if (selectedCertIds.size === 0) {
+      setBulkFeedback({ text: '', type: '' });
+    }
+  }, [selectedCertIds, selectedCertShared]);
+
+  const handleBulkCertUpdate = async (updates, field = '') => {
+    const ids = Array.from(selectedCertIds);
+    if (ids.length === 0 || isBulkModifying) return;
+    setIsBulkModifying(true);
+    setBulkActionField(field);
+    setBulkFeedback({ text: '', type: '' });
+    setMessage({ text: '', type: '' });
+    const adminKey = getStoredKey();
+    try {
+      const res = await bulkUpdateCertificates({ ids, updates }, adminKey);
+      const msg = res.message || `Updated ${ids.length} certificate(s).`;
+      setBulkFeedback({ text: msg, type: 'success' });
+      setMessage({ text: msg, type: 'success' });
+      fetchCertificatesList(adminKey);
+    } catch (err) {
+      const errMsg = err.response?.data?.message || err.message || 'Bulk update failed.';
+      setBulkFeedback({ text: errMsg, type: 'error' });
+      setMessage({ text: errMsg, type: 'error' });
+    } finally {
+      setIsBulkModifying(false);
+      setBulkActionField('');
+    }
+  };
+
+  const applyBulkField = (field, value, updates, emptyLabel) => {
+    const trimmed = typeof value === 'string' ? value.trim() : value;
+    if (!trimmed) {
+      const warnMsg = `Please enter ${emptyLabel} before applying.`;
+      setBulkFeedback({ text: warnMsg, type: 'error' });
+      setMessage({ text: warnMsg, type: 'error' });
+      return;
+    }
+    handleBulkCertUpdate(updates, field);
+  };
+
+  const handleBulkCertDelete = async () => {
+    const ids = Array.from(selectedCertIds);
+    if (ids.length === 0 || isBulkModifying) return;
+    if (!window.confirm(`Are you sure you want to revoke & delete ${ids.length} selected certificate(s)?`)) return;
+    setIsBulkModifying(true);
+    setMessage({ text: '', type: '' });
+    const adminKey = getStoredKey();
+    try {
+      const res = await bulkDeleteCertificates(ids, adminKey);
+      setSelectedCertIds(new Set());
+      setMessage({ text: res.message || `Revoked ${ids.length} certificate(s).`, type: 'success' });
+      fetchCertificatesList(adminKey);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || err.message || 'Bulk delete failed.', type: 'error' });
+    } finally {
+      setIsBulkModifying(false);
+    }
+  };
+
+  const handleExportCertsCsv = () => {
+    const source = selectedCertIds.size > 0
+      ? certificates.filter((c) => selectedCertIds.has(c._id))
+      : filteredCertificates;
+    if (!source.length) return;
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['Certificate ID', 'Name', 'Roll Number', 'Event', 'Role', 'Track', 'Issue Date', 'Certificate Type'].join(',');
+    const rows = source.map((c) => [
+      esc(c.certificateId),
+      esc(c.studentName),
+      esc(c.rollNumber),
+      esc(c.eventOrDomain),
+      esc(c.roleOrRank),
+      esc(c.track),
+      esc(c.issueDate ? new Date(c.issueDate).toISOString().slice(0, 10) : ''),
+      esc(c.certificateType || 'participation')
+    ].join(','));
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `codelabs-certificates-export-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2146,69 +2348,303 @@ export default function AdminDashboard() {
 
             {/* Issued Certificates List */}
             <div className="admin-card-compact">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
-                  Issued Records ({certificates.length})
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
+                <h3 className="admin-section-heading">
+                  Issued Records ({filteredCertificates.length}{filteredCertificates.length !== certificates.length ? ` / ${certificates.length}` : ''})
                 </h3>
-                <button type="button" onClick={() => fetchCertificatesList()} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
-                  Refresh
-                </button>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={handleExportCertsCsv}
+                    disabled={filteredCertificates.length === 0}
+                    className="admin-btn-secondary"
+                    style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}
+                  >
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fetchCertificatesList()}
+                    className="admin-btn-secondary"
+                    style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}
+                  >
+                    Refresh
+                  </button>
+                </div>
               </div>
 
-              {/* Search Filter */}
-              <input 
-                type="text" 
-                placeholder="Filter by name or ID..." 
-                value={certSearch}
-                onChange={e => setCertSearch(e.target.value)}
-                className="admin-input"
-                style={{ padding: '0.45rem 0.75rem', marginBottom: '0.75rem', fontSize: '0.8rem', borderRadius: 'var(--radius-pill)' }}
-              />
+              {/* Search + Type + Track Filters */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.85rem' }}>
+                <input
+                  type="text"
+                  placeholder="Search by name, Cert ID, roll no, event, or track..."
+                  value={certSearch}
+                  onChange={e => setCertSearch(e.target.value)}
+                  className="admin-input"
+                  style={{ padding: '0.48rem 0.75rem', fontSize: '0.82rem' }}
+                />
+                <div className="admin-form-grid-2">
+                  <select
+                    value={certTypeFilter}
+                    onChange={e => setCertTypeFilter(e.target.value)}
+                    className="admin-select"
+                    style={{ padding: '0.44rem 0.65rem', fontSize: '0.78rem' }}
+                  >
+                    <option value="all">All Types</option>
+                    <option value="achievement">Achievement Only</option>
+                    <option value="participation">Participation Only</option>
+                  </select>
+                  <select
+                    value={certTrackFilter}
+                    onChange={e => setCertTrackFilter(e.target.value)}
+                    className="admin-select"
+                    style={{ padding: '0.44rem 0.65rem', fontSize: '0.78rem' }}
+                  >
+                    <option value="all">All Tracks</option>
+                    {availableCertTracks.map((trk) => (
+                      <option key={trk} value={trk}>{trk}</option>
+                    ))}
+                  </select>
+                </div>
+                {filteredCertificates.length > 0 && (
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.76rem', color: '#a1a1aa', cursor: 'pointer', userSelect: 'none' }}>
+                    <input
+                      type="checkbox"
+                      checked={allFilteredCertsSelected}
+                      onChange={toggleSelectAllCerts}
+                      style={{ accentColor: '#ffffff', width: '14px', height: '14px' }}
+                    />
+                    <span>Select all {filteredCertificates.length} shown</span>
+                  </label>
+                )}
+              </div>
+
+              {/* Bulk Modify Toolbar when 1+ Certificates Selected */}
+              {selectedCertIds.size > 0 && (
+                <div style={{
+                  background: '#18181b',
+                  border: '1px solid #3f3f46',
+                  borderRadius: '8px',
+                  padding: '0.85rem',
+                  marginBottom: '0.9rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.65rem'
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem' }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fafafa', fontFamily: 'var(--font-mono)' }}>
+                      {selectedCertIds.size} SELECTED &bull; BULK ACTIONS
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        disabled={isBulkModifying}
+                        onClick={handleBulkCertDelete}
+                        className="admin-btn-danger"
+                        style={{ padding: '0.24rem 0.55rem', fontSize: '0.72rem' }}
+                      >
+                        Revoke Selected
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCertIds(new Set())}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.24rem 0.55rem', fontSize: '0.72rem' }}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Convert Type */}
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span className="admin-label" style={{ minWidth: '88px' }}>
+                      Convert Type:{selectedCertShared.mixedType ? ' (Mixed)' : ''}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isBulkModifying}
+                      onClick={() => handleBulkCertUpdate({ certificateType: 'achievement' }, 'type-achievement')}
+                      className={selectedCertShared.type === 'achievement' ? 'admin-btn-primary' : 'admin-btn-secondary'}
+                      style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem' }}
+                    >
+                      {bulkActionField === 'type-achievement' ? 'Applying...' : `${selectedCertShared.type === 'achievement' ? '✓ ' : '→ '}Achievement`}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isBulkModifying}
+                      onClick={() => handleBulkCertUpdate({ certificateType: 'participation' }, 'type-participation')}
+                      className={selectedCertShared.type === 'participation' ? 'admin-btn-primary' : 'admin-btn-secondary'}
+                      style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem' }}
+                    >
+                      {bulkActionField === 'type-participation' ? 'Applying...' : `${selectedCertShared.type === 'participation' ? '✓ ' : '→ '}Participation`}
+                    </button>
+                  </div>
+
+                  {/* Bulk Change Issue Date */}
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span className="admin-label" style={{ minWidth: '88px' }}>
+                      Issue Date:{selectedCertShared.mixedDate ? ' (Mixed)' : ''}
+                    </span>
+                    <input
+                      type="date"
+                      value={bulkEditDate}
+                      onChange={e => setBulkEditDate(e.target.value)}
+                      className="admin-input"
+                      style={{ flex: '1 1 130px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('date', bulkEditDate, { issueDate: bulkEditDate }, 'an issue date')}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.32rem 0.65rem', fontSize: '0.74rem' }}
+                    >
+                      {bulkActionField === 'date' ? 'Applying...' : 'Apply Date'}
+                    </button>
+                  </div>
+
+                  {/* Bulk Change Track */}
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span className="admin-label" style={{ minWidth: '88px' }}>Track:</span>
+                    <input
+                      type="text"
+                      value={bulkEditTrack}
+                      onChange={e => setBulkEditTrack(e.target.value)}
+                      placeholder={selectedCertShared.mixedTrack ? 'Mixed tracks (enter new)...' : 'New track...'}
+                      className="admin-input"
+                      style={{ flex: '1 1 130px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('track', bulkEditTrack, { track: bulkEditTrack }, 'a track')}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.32rem 0.65rem', fontSize: '0.74rem' }}
+                    >
+                      {bulkActionField === 'track' ? 'Applying...' : 'Apply Track'}
+                    </button>
+                  </div>
+
+                  {/* Bulk Change Event / Role */}
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span className="admin-label" style={{ minWidth: '88px' }}>Event / Role:</span>
+                    <input
+                      type="text"
+                      value={bulkEditEvent}
+                      onChange={e => setBulkEditEvent(e.target.value)}
+                      placeholder={selectedCertShared.mixedEvent ? 'Mixed events...' : 'Event name...'}
+                      className="admin-input"
+                      style={{ flex: '1 1 110px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('event', bulkEditEvent, { eventOrDomain: bulkEditEvent }, 'an event name')}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
+                    >
+                      {bulkActionField === 'event' ? 'Applying...' : 'Apply Event'}
+                    </button>
+                    <input
+                      type="text"
+                      value={bulkEditRole}
+                      onChange={e => setBulkEditRole(e.target.value)}
+                      placeholder={selectedCertShared.mixedRole ? 'Mixed roles...' : 'Role / Rank...'}
+                      className="admin-input"
+                      style={{ flex: '1 1 100px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('role', bulkEditRole, { roleOrRank: bulkEditRole }, 'a role / rank')}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
+                    >
+                      {bulkActionField === 'role' ? 'Applying...' : 'Apply Role'}
+                    </button>
+                  </div>
+
+                  {bulkFeedback.text && (
+                    <div
+                      style={{
+                        fontSize: '0.75rem',
+                        padding: '0.35rem 0.55rem',
+                        borderRadius: '4px',
+                        border: `1px solid ${bulkFeedback.type === 'error' ? '#7f1d1d' : '#14532d'}`,
+                        background: bulkFeedback.type === 'error' ? 'rgba(127, 29, 29, 0.25)' : 'rgba(20, 83, 45, 0.25)',
+                        color: bulkFeedback.type === 'error' ? '#fca5a5' : '#86efac'
+                      }}
+                    >
+                      {bulkFeedback.text}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {certificatesLoading ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading records...</div>
-              ) : certificates.length === 0 ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>No certificates issued yet.</div>
+                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading records...</div>
+              ) : filteredCertificates.length === 0 ? (
+                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>No certificates match your filters.</div>
               ) : (
                 <div className="admin-list-container">
-                  {certificates
-                    .filter(c => {
-                      const q = certSearch.toLowerCase();
-                      return !q || c.studentName?.toLowerCase().includes(q) || c.certificateId?.toLowerCase().includes(q);
-                    })
-                    .map(cert => (
-                      <div key={cert._id} className="admin-item-card">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.45rem' }}>
-                          <div>
-                            <div style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.88rem' }}>
-                              {cert.studentName}
-                            </div>
-                            <div className="mono text-muted" style={{ fontSize: '0.7rem' }}>
-                              {cert.certificateId} {cert.rollNumber ? `• ${cert.rollNumber}` : ''}
+                  {filteredCertificates.map(cert => {
+                    const checked = selectedCertIds.has(cert._id);
+                    const isPart = String(cert.certificateType || '').toLowerCase() === 'participation' || (!cert.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(cert.roleOrRank || '')));
+                    return (
+                      <div
+                        key={cert._id}
+                        className="admin-item-card"
+                        style={{ borderColor: checked ? '#fafafa' : undefined, background: checked ? '#18181b' : undefined }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.55rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem', minWidth: 0 }}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleCertSelect(cert._id)}
+                              aria-label={`Select ${cert.studentName}`}
+                              style={{ accentColor: '#ffffff', width: '15px', height: '15px', marginTop: '3px', flexShrink: 0 }}
+                            />
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ color: '#fafafa', fontWeight: 600, fontSize: '0.9rem' }}>
+                                {cert.studentName}
+                              </div>
+                              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#a1a1aa' }}>
+                                {cert.certificateId} {cert.rollNumber ? `• ${cert.rollNumber}` : ''}
+                              </div>
                             </div>
                           </div>
-                          <span className="mono" style={{ fontSize: '0.62rem', color: '#4ade80', background: 'rgba(34, 197, 94, 0.12)', padding: '0.15rem 0.4rem', borderRadius: '3px', flexShrink: 0 }}>
-                            VERIFIED
+                          <span className="admin-badge" style={{
+                            color: isPart ? '#38bdf8' : '#facc15',
+                            borderColor: isPart ? 'rgba(56, 189, 248, 0.35)' : 'rgba(250, 204, 21, 0.35)',
+                            background: isPart ? 'rgba(56, 189, 248, 0.12)' : 'rgba(250, 204, 21, 0.12)'
+                          }}>
+                            {isPart ? 'PARTICIPATION' : 'ACHIEVEMENT'}
                           </span>
                         </div>
 
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-                          {cert.eventOrDomain} &bull; <span style={{ color: 'var(--accent-red-bright)' }}>{cert.roleOrRank}</span>
+                        <div style={{ fontSize: '0.76rem', color: '#d4d4d8', marginTop: '0.35rem', paddingLeft: '1.4rem' }}>
+                          {cert.eventOrDomain} &bull; {cert.roleOrRank}
+                        </div>
+                        <div style={{ fontSize: '0.71rem', color: '#71717a', fontFamily: 'var(--font-mono)', marginTop: '0.18rem', paddingLeft: '1.4rem' }}>
+                          {cert.track || 'General'} &bull; {cert.issueDate ? new Date(cert.issueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                         </div>
 
-                        <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}>
-                          <Link to={`/verify/${cert.certificateId}`} target="_blank" className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
+                        <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.48rem', paddingLeft: '1.4rem', flexWrap: 'wrap' }}>
+                          <Link to={`/verify/${cert.certificateId}`} target="_blank" className="admin-btn-secondary" style={{ padding: '0.2rem 0.52rem', fontSize: '0.7rem' }}>
                             View Badge &rarr;
                           </Link>
-                          <button type="button" onClick={() => handleEditCert(cert)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
+                          <button type="button" onClick={() => handleEditCert(cert)} className="admin-btn-secondary" style={{ padding: '0.2rem 0.52rem', fontSize: '0.7rem' }}>
                             Edit
                           </button>
-                          <button type="button" onClick={() => handleDeleteCert(cert._id)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>
+                          <button type="button" onClick={() => handleDeleteCert(cert._id)} className="admin-btn-danger" style={{ padding: '0.2rem 0.52rem', fontSize: '0.7rem' }}>
                             Revoke
                           </button>
                         </div>
                       </div>
-                    ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

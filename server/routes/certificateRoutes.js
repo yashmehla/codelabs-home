@@ -226,6 +226,80 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
   }
 });
 
+// Admin: Bulk Update Certificates (type, issueDate, track, eventOrDomain, roleOrRank)
+router.patch('/bulk-update', authenticateAdmin, async (req, res) => {
+  try {
+    const { ids, updates = {} } = req.body || {};
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'At least one certificate ID is required.' });
+    }
+
+    const $set = {};
+    if (updates.certificateType) {
+      $set.certificateType = String(updates.certificateType).toLowerCase().includes('ach')
+        ? 'achievement'
+        : 'participation';
+    }
+    if (updates.issueDate) {
+      const parsed = new Date(updates.issueDate);
+      if (Number.isNaN(parsed.getTime())) {
+        return res.status(400).json({ success: false, message: 'Invalid issueDate provided.' });
+      }
+      $set.issueDate = parsed;
+    }
+    if (typeof updates.track === 'string' && updates.track.trim()) {
+      $set.track = updates.track.trim();
+    }
+    if (typeof updates.eventOrDomain === 'string' && updates.eventOrDomain.trim()) {
+      $set.eventOrDomain = updates.eventOrDomain.trim();
+    }
+    if (typeof updates.roleOrRank === 'string' && updates.roleOrRank.trim()) {
+      $set.roleOrRank = updates.roleOrRank.trim();
+    }
+
+    if (Object.keys($set).length === 0) {
+      return res.status(400).json({ success: false, message: 'No valid update fields provided.' });
+    }
+
+    const result = await Certificate.updateMany(
+      { _id: { $in: ids } },
+      { $set },
+      { runValidators: true }
+    );
+
+    const matchedCount = result.matchedCount ?? result.n ?? ids.length;
+    const modifiedCount = result.modifiedCount ?? result.nModified ?? 0;
+
+    res.json({
+      success: true,
+      matchedCount,
+      modifiedCount,
+      message: `Updated ${matchedCount} certificate(s).`
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message || 'Bulk update failed.' });
+  }
+});
+
+// Admin: Bulk Revoke / Delete Certificates
+router.post('/bulk-delete', authenticateAdmin, async (req, res) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'At least one certificate ID is required.' });
+    }
+
+    const result = await Certificate.deleteMany({ _id: { $in: ids } });
+    res.json({
+      success: true,
+      deletedCount: result.deletedCount || 0,
+      message: `Revoked ${result.deletedCount || 0} certificate(s).`
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message || 'Bulk delete failed.' });
+  }
+});
+
 // Explicit Public Verification Route: /api/certificates/verify/:certId
 router.get('/verify/:certId', async (req, res) => {
   try {
