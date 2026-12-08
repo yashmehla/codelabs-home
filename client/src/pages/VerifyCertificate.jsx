@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { verifyCertificate } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 import LabsLogoSvg from '../components/LabsLogoSvg';
-import CertificateSheet from '../components/CertificateSheet';
+import CertificateSheet, { renderCertificateDataUrl } from '../components/CertificateSheet';
 
 export default function VerifyCertificate() {
   const { certId: paramCertId } = useParams();
@@ -31,22 +30,6 @@ export default function VerifyCertificate() {
   const [copied, setCopied] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [showCertPreview, setShowCertPreview] = useState(false);
-  const [previewScale, setPreviewScale] = useState(0.72);
-  const certSheetRef = useRef(null);
-  const previewWrapRef = useRef(null);
-
-  useEffect(() => {
-    if (!showCertPreview || !previewWrapRef.current) return undefined;
-    const el = previewWrapRef.current;
-    const updateScale = () => {
-      const w = el.clientWidth;
-      if (w > 0) setPreviewScale(Math.min(1, w / 1000));
-    };
-    updateScale();
-    const ro = new ResizeObserver(updateScale);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [showCertPreview]);
 
   useEffect(() => {
     setPageSEO({
@@ -123,16 +106,10 @@ export default function VerifyCertificate() {
   };
 
   const handleDownloadPdf = async () => {
-    if (!certificate || !certSheetRef.current || downloadingPdf) return;
+    if (!certificate || downloadingPdf) return;
     setDownloadingPdf(true);
     try {
-      const canvas = await html2canvas(certSheetRef.current, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-      const imgData = canvas.toDataURL('image/png');
+      const imgData = await renderCertificateDataUrl(certificate);
       const pdf = new jsPDF({
         orientation: 'landscape',
         unit: 'mm',
@@ -140,12 +117,12 @@ export default function VerifyCertificate() {
       });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
       const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
       pdf.save(`${safeId}_CodeLABS_Certificate.pdf`);
     } catch (err) {
       console.error('Failed to generate certificate PDF:', err);
-      alert('Unable to generate PDF right now. Please try Print Receipt.');
+      alert('Unable to generate PDF right now. Please try Print.');
     } finally {
       setDownloadingPdf(false);
     }
@@ -346,34 +323,10 @@ export default function VerifyCertificate() {
             {showCertPreview && (
               <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(15, 20, 30, 0.08)' }}>
                 <div style={{ borderRadius: '8px', border: '1px solid rgba(15, 20, 30, 0.14)', background: '#f8fafc', padding: '0.5rem' }}>
-                  <div
-                    ref={previewWrapRef}
-                    style={{
-                      width: '100%',
-                      height: `${Math.round(707 * previewScale)}px`,
-                      overflow: 'hidden',
-                      position: 'relative'
-                    }}
-                  >
-                    <div
-                      style={{
-                        transform: `scale(${previewScale})`,
-                        transformOrigin: 'top left',
-                        width: '1000px',
-                        height: '707px'
-                      }}
-                    >
-                      <CertificateSheet certificate={certificate} />
-                    </div>
-                  </div>
+                  <CertificateSheet certificate={certificate} />
                 </div>
               </div>
             )}
-
-            {/* Off-screen Full-Resolution 1000x707 Certificate for Crisp PDF Capture */}
-            <div style={{ position: 'fixed', left: '-10000px', top: 0, pointerEvents: 'none', zIndex: -1 }} aria-hidden="true">
-              <CertificateSheet ref={certSheetRef} certificate={certificate} />
-            </div>
           </article>
         )}
 
