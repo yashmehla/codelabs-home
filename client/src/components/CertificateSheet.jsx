@@ -85,7 +85,7 @@ export async function renderCertificateDataUrl(certificate) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Recipient Name (regular serif, slightly larger and nudged down slightly)
+  // Recipient Name (regular serif, larger and positioned slightly higher)
   ctx.fillStyle = '#09090b';
   let nameFontSize = 86;
   ctx.font = `400 ${nameFontSize}px Georgia, "Times New Roman", serif`;
@@ -93,7 +93,7 @@ export async function renderCertificateDataUrl(certificate) {
     nameFontSize -= 4;
     ctx.font = `400 ${nameFontSize}px Georgia, "Times New Roman", serif`;
   }
-  ctx.fillText(certificate.studentName || '', centerX, 540);
+  ctx.fillText(certificate.studentName || '', centerX, 528);
 
   // Achievement or Participation Line (cleanly above signatures at y~1045)
   const roleText = certificate.roleOrRank || (isParticipation ? 'Participant' : 'Certificate of Excellence');
