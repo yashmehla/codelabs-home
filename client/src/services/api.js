@@ -202,6 +202,13 @@ export const createCertificate = async (certData, adminKey) => {
   return res.data;
 };
 
+export const bulkCreateCertificates = async (payload, adminKey) => {
+  const res = await api.post('/certificates/bulk', payload, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const updateCertificate = async (id, certData, adminKey) => {
   const res = await api.put(`/certificates/${id}`, certData, {
     headers: { 'x-admin-key': adminKey }

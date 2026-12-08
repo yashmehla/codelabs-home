@@ -57,9 +57,10 @@ router.post('/', authenticateAdmin, async (req, res) => {
     }
 
     // Auto-generate certificateId if omitted
+    const year = new Date().getFullYear();
     const finalCertId = certificateId && certificateId.trim()
       ? certificateId.trim().toUpperCase()
-      : `CL-2026-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+      : `CL-${year}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
 
     // Check duplicate
     const existing = await Certificate.findOne({ certificateId: finalCertId });
@@ -89,6 +90,124 @@ router.post('/', authenticateAdmin, async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Admin: Bulk Issue Certificates from Excel / CSV
+router.post('/bulk', authenticateAdmin, async (req, res) => {
+  try {
+    const { certificates, defaults = {} } = req.body || {};
+    if (!Array.isArray(certificates) || certificates.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'At least one certificate row is required.'
+      });
+    }
+    if (certificates.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Maximum 500 certificates can be issued in a single upload.'
+      });
+    }
+
+    const year = (defaults.issueDate ? new Date(defaults.issueDate) : new Date()).getFullYear() || new Date().getFullYear();
+    const defaultEvent = String(defaults.eventOrDomain || '').trim();
+    const defaultRole = String(defaults.roleOrRank || 'Participant').trim();
+    const defaultTrack = String(defaults.track || 'General / Club Event').trim();
+    const defaultDate = defaults.issueDate ? new Date(defaults.issueDate) : new Date();
+    const defaultIssuer = String(defaults.issuer || 'CodeLABS Executive Council • JMIT Radaur').trim();
+
+    const usedIds = new Set();
+    const makeUniqueId = () => {
+      let candidate = '';
+      do {
+        const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+        candidate = `CL-${year}-CERT-${rand}`;
+      } while (usedIds.has(candidate));
+      usedIds.add(candidate);
+      return candidate;
+    };
+
+    const prepared = [];
+    const skipped = [];
+
+    for (let i = 0; i < certificates.length; i += 1) {
+      const row = certificates[i] || {};
+      const studentName = String(row.studentName || '').trim();
+      const eventOrDomain = String(row.eventOrDomain || defaultEvent).trim();
+      if (!studentName || !eventOrDomain) {
+        skipped.push({ row: i + 1, reason: !studentName ? 'Missing student name' : 'Missing event/domain' });
+        continue;
+      }
+
+      let certId = row.certificateId ? String(row.certificateId).trim().toUpperCase() : '';
+      if (certId) {
+        if (usedIds.has(certId)) {
+          skipped.push({ row: i + 1, certificateId: certId, reason: 'Duplicate ID in upload file' });
+          continue;
+        }
+        usedIds.add(certId);
+      } else {
+        certId = makeUniqueId();
+      }
+
+      const parsedDate = row.issueDate ? new Date(row.issueDate) : defaultDate;
+      prepared.push({
+        certificateId: certId,
+        studentName,
+        rollNumber: row.rollNumber ? String(row.rollNumber).trim() : '',
+        eventOrDomain,
+        roleOrRank: String(row.roleOrRank || defaultRole).trim(),
+        track: String(row.track || defaultTrack).trim(),
+        issueDate: Number.isNaN(parsedDate.getTime()) ? defaultDate : parsedDate,
+        issuer: String(row.issuer || defaultIssuer).trim(),
+        isActive: true
+      });
+    }
+
+    if (prepared.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No valid certificate rows found.',
+        skipped
+      });
+    }
+
+    // Filter out IDs that already exist in MongoDB
+    const candidateIds = prepared.map((p) => p.certificateId);
+    const existingDocs = await Certificate.find({ certificateId: { $in: candidateIds } })
+      .select('certificateId')
+      .lean();
+    const existingSet = new Set(existingDocs.map((d) => String(d.certificateId).toUpperCase()));
+
+    const toInsert = [];
+    for (const item of prepared) {
+      if (existingSet.has(item.certificateId)) {
+        skipped.push({ certificateId: item.certificateId, studentName: item.studentName, reason: 'Certificate ID already exists' });
+      } else {
+        toInsert.push(item);
+      }
+    }
+
+    if (toInsert.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'All rows were skipped (duplicate Certificate IDs already exist).',
+        skipped
+      });
+    }
+
+    const inserted = await Certificate.insertMany(toInsert, { ordered: false });
+    res.status(201).json({
+      success: true,
+      createdCount: inserted.length,
+      skippedCount: skipped.length,
+      skipped,
+      message: `Issued ${inserted.length} certificate(s)${skipped.length ? ` (${skipped.length} skipped)` : ''}.`,
+      data: inserted
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message || 'Bulk certificate generation failed.' });
   }
 });
 
