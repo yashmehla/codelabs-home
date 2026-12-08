@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 
 /**
- * Exact A4 Landscape (1123 x 794 px @ 96dpi) CodeLABS Certificate of Achievement
- * matching the official CodeLABS / JMIT geometric crimson-maroon template.
+ * A4 Landscape (1123 x 794 px @ 96dpi) CodeLABS Certificate of Achievement
+ * matching the official CodeLABS / JMIT certificate design.
  */
 const CertificateSheet = React.forwardRef(function CertificateSheet({ certificate }, ref) {
   const [qrDataUrl, setQrDataUrl] = useState('');
@@ -12,7 +12,7 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
     if (!certificate?.certificateId) return;
     const verifyUrl = `${window.location.origin}/verify/${encodeURIComponent(certificate.certificateId)}`;
     QRCode.toDataURL(verifyUrl, {
-      width: 240,
+      width: 260,
       margin: 1,
       color: { dark: '#09090b', light: '#ffffff' }
     })
@@ -47,7 +47,7 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
         userSelect: 'none'
       }}
     >
-      {/* Exact Geometric Crimson / Maroon Corner Background + Inner Border Frame */}
+      {/* Background Layer: Rectangular Crimson Frame + Exact Geometric Corners */}
       <svg
         viewBox="0 0 1123 794"
         width="1123"
@@ -55,56 +55,79 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
         aria-hidden="true"
       >
-        {/* Top-Left Geometric Mosaic */}
-        <polygon points="0,0 135,0 0,135" fill="#5e0d12" />
-        <polygon points="75,0 155,0 115,52" fill="#d11919" />
-        <polygon points="155,0 245,0 205,52 115,52" fill="#9c141a" />
-        <polygon points="245,0 320,0 245,65" fill="#d11919" opacity="0.92" />
-        <polygon points="0,72 68,72 0,145" fill="#b8181f" />
-        <polygon points="0,145 78,145 0,218" fill="#d11919" />
-        <polygon points="0,235 45,235 0,280" fill="#c9181f" />
-        <rect x="42" y="55" width="76" height="58" fill="#f5f5f5" opacity="0.65" />
-        <rect x="118" y="55" width="70" height="58" fill="#fafafa" opacity="0.85" />
-        <polygon points="155,55 215,55 185,95" fill="#d11919" />
+        {/* Crisp White Base */}
+        <rect x="0" y="0" width="1123" height="794" fill="#ffffff" />
 
-        {/* Top-Right Sweeping Diagonal Wedges */}
-        <polygon points="620,0 1123,0 1123,195" fill="#4f0a0e" />
-        <polygon points="760,0 1123,0 1123,125 900,55" fill="#d11919" />
-        <polygon points="940,0 1123,0 1123,290 1055,155" fill="#7c1016" />
-        <polygon points="1035,140 1123,225 1123,375" fill="#540b0f" />
-
-        {/* Bottom-Left Sweeping Diagonal Wedges */}
-        <polygon points="0,555 295,794 0,794" fill="#4f0a0e" />
-        <polygon points="0,635 465,794 185,794 0,710" fill="#d11919" />
-        <polygon points="0,605 140,705 0,745" fill="#8c1218" />
-
-        {/* Bottom-Right Geometric Mosaic */}
-        <polygon points="855,794 1123,550 1123,794" fill="#5e0d12" opacity="0.12" />
-        <polygon points="1075,525 1123,485 1123,535 1075,535" fill="#a8151c" />
-        <polygon points="1055,575 1123,575 1123,635" fill="#b8181f" />
-        <polygon points="960,695 1035,695 960,765" fill="#d11919" />
-        <polygon points="960,765 1055,765 1015,794 900,794" fill="#a8151c" />
-        <polygon points="860,794 960,794 920,745" fill="#d11919" />
-        <polygon points="1035,695 1123,695 1123,794 1035,794" fill="#6b0d12" />
-        <polygon points="1035,695 1123,695 1078,745" fill="#d11919" />
-
-        {/* Crisp Inner Frame Border */}
-        <path
-          d="M 42 52 L 42 742 L 1068 742 L 1068 122 L 905 52 L 42 52 Z"
-          fill="none"
-          stroke="#9e161d"
-          strokeWidth="12"
-          strokeLinejoin="miter"
-        />
+        {/* Solid Inner Crimson Border Frame */}
         <rect
-          x="52"
-          y="60"
-          width="1010"
-          height="674"
+          x="36"
+          y="42"
+          width="1051"
+          height="710"
           fill="#ffffff"
-          opacity="0.96"
+          stroke="#99151b"
+          strokeWidth="10"
         />
+
+        {/* Subtle Light-Gray Mosaic Squares in Top-Left White Corner */}
+        <rect x="42" y="48" width="54" height="48" fill="#f4f4f5" />
+        <rect x="96" y="48" width="54" height="48" fill="#fafafa" />
+        <rect x="42" y="96" width="54" height="48" fill="#f8f8f9" />
+        <rect x="96" y="96" width="54" height="48" fill="#f3f3f5" />
+
+        {/* Top-Left Geometric Triangles */}
+        <polygon points="0,0 74,0 0,68" fill="#4f0a0e" />
+        <polygon points="74,0 146,0 110,48 40,48" fill="#c9171e" />
+        <polygon points="146,0 218,0 182,48 110,48" fill="#99151b" />
+        <polygon points="218,0 284,0 245,42" fill="#d11919" />
+        <polygon points="0,68 38,68 0,115" fill="#99151b" />
+        <polygon points="0,115 38,115 0,165" fill="#c9171e" />
+        <polygon points="0,185 32,185 0,224" fill="#b8151b" />
+        <polygon points="0,248 30,248 0,282" fill="#d11919" />
+        <polygon points="44,98 54,98 54,145 44,145" fill="#c9171e" />
+        <polygon points="196,42 246,42 222,60 196,60" fill="#c9171e" />
+
+        {/* Top-Right Diagonal Sweeps */}
+        <polygon points="640,0 1123,0 1123,195" fill="#3d0609" />
+        <polygon points="765,0 1123,0 1123,128 890,52" fill="#c9171e" />
+        <polygon points="945,0 1123,0 1123,275 1060,152" fill="#6e0e13" />
+        <polygon points="1045,148 1123,222 1123,372" fill="#4f0a0e" />
+        {/* Clean white cutout inside top-right border */}
+        <polygon points="620,47 1045,47 1082,118 1082,135 620,47" fill="#ffffff" opacity="0" />
+
+        {/* Bottom-Left Diagonal Sweeps */}
+        <polygon points="0,555 295,794 0,794" fill="#3d0609" />
+        <polygon points="0,632 460,794 180,794 0,708" fill="#c9171e" />
+        <polygon points="0,596 142,695 0,738" fill="#851016" />
+
+        {/* Bottom-Right Geometric Mosaic (outside QR area) */}
+        <polygon points="1090,498 1123,498 1123,530 1090,530" fill="#99151b" />
+        <polygon points="1090,530 1123,500 1123,530" fill="#c9171e" />
+        <polygon points="1080,558 1123,558 1123,602" fill="#b8151b" />
+        <polygon points="1080,624 1123,624 1123,672" fill="#7c1016" />
+        <polygon points="962,742 1030,742 995,794 930,794" fill="#c9171e" />
+        <polygon points="862,794 935,794 900,750" fill="#c9171e" />
+        <polygon points="1030,742 1123,742 1123,794 1030,794" fill="#590a0e" />
+        <polygon points="1030,742 1090,742 1060,775" fill="#d11919" />
       </svg>
+
+      {/* Top Center CL Hexagon Emblem sitting cleanly at top */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '10px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 3
+        }}
+      >
+        <img
+          src="/assets/logo.png"
+          alt="CodeLABS CL"
+          crossOrigin="anonymous"
+          style={{ width: '58px', height: '58px', objectFit: 'contain', display: 'block' }}
+        />
+      </div>
 
       {/* Main Content Layer */}
       <div
@@ -113,17 +136,17 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
           zIndex: 2,
           width: '100%',
           height: '100%',
-          padding: '68px 88px 66px',
+          padding: '66px 76px 58px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           boxSizing: 'border-box'
         }}
       >
-        {/* Top Logos Row */}
+        {/* Top Logos + Title Row */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          {/* Top-Left: Mukand Brand */}
-          <div style={{ width: '210px', paddingTop: '10px' }}>
+          {/* Top-Left: Mukand Logo */}
+          <div style={{ width: '190px', paddingTop: '6px' }}>
             <svg viewBox="0 0 180 56" width="142" height="44" aria-label="Mukand">
               <path d="M 38 18 Q 74 -4 114 18" fill="none" stroke="#e11d48" strokeWidth="3.2" strokeLinecap="round" />
               <path d="M 42 20 Q 74 2 110 20" fill="none" stroke="#f59e0b" strokeWidth="2.8" strokeLinecap="round" />
@@ -142,23 +165,15 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
             </svg>
           </div>
 
-          {/* Top-Center: CL Hexagon Logo + Title */}
-          <div style={{ textAlign: 'center', flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
-              <img
-                src="/assets/logo.png"
-                alt="CodeLABS CL"
-                crossOrigin="anonymous"
-                style={{ width: '58px', height: '58px', objectFit: 'contain' }}
-              />
-            </div>
+          {/* Top-Center: Title */}
+          <div style={{ textAlign: 'center', flex: 1, paddingTop: '14px' }}>
             <h1
               style={{
                 fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
                 fontWeight: 800,
-                fontSize: '39px',
+                fontSize: '42px',
                 lineHeight: 1.08,
-                letterSpacing: '0.03em',
+                letterSpacing: '0.02em',
                 color: '#09090b',
                 margin: 0,
                 textTransform: 'uppercase'
@@ -170,33 +185,19 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
             </h1>
           </div>
 
-          {/* Top-Right: CodeLABS Barcode Wordmark */}
-          <div style={{ width: '210px', display: 'flex', justifyContent: 'flex-end', paddingTop: '8px' }}>
-            <div
-              style={{
-                background: '#09090b',
-                border: '2px solid #9e161d',
-                padding: '6px 10px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
-            >
-              <img
-                src="/assets/logo-barcode.png"
-                alt="CodeLABS"
-                crossOrigin="anonymous"
-                style={{ height: '42px', width: 'auto', objectFit: 'contain', display: 'block' }}
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            </div>
+          {/* Top-Right: Official CodeLABS Barcode Asset (direct, no extra outer box) */}
+          <div style={{ width: '190px', display: 'flex', justifyContent: 'flex-end', paddingTop: '4px' }}>
+            <img
+              src="/assets/logo-barcode.png"
+              alt="CodeLABS"
+              crossOrigin="anonymous"
+              style={{ height: '58px', width: 'auto', objectFit: 'contain', display: 'block' }}
+            />
           </div>
         </div>
 
-        {/* Center Recipient & Body */}
-        <div style={{ textAlign: 'center', marginTop: '-6px', padding: '0 24px' }}>
+        {/* Center Recipient & Achievement Text */}
+        <div style={{ textAlign: 'center', padding: '0 24px', marginTop: '-10px' }}>
           <div style={{ fontSize: '18px', color: '#18181b', marginBottom: '8px', fontWeight: 400 }}>
             Awarded to:
           </div>
@@ -205,10 +206,10 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
             style={{
               fontFamily: "Georgia, 'Times New Roman', serif",
               fontSize: '46px',
-              fontWeight: 500,
+              fontWeight: 400,
               color: '#09090b',
               lineHeight: 1.15,
-              marginBottom: '12px'
+              marginBottom: '10px'
             }}
           >
             {certificate.studentName}
@@ -225,13 +226,13 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
             {certificate.track ? ` (${certificate.track})` : ''}
           </p>
 
-          <p style={{ fontSize: '15.5px', lineHeight: 1.5, color: '#18181b', margin: '0 0 14px' }}>
+          <p style={{ fontSize: '16px', lineHeight: 1.5, color: '#18181b', margin: '0 0 14px' }}>
             organized by CodeLABS{formattedDate ? ` on ${formattedDate},` : ','}
             <br />
             CSE Department, JMIT, Radaur.
           </p>
 
-          <p style={{ fontSize: '15px', lineHeight: 1.45, color: '#27272a', margin: '0 auto', maxWidth: '780px' }}>
+          <p style={{ fontSize: '15.5px', lineHeight: 1.45, color: '#18181b', margin: '0 auto', maxWidth: '800px' }}>
             We hope that this experience strengthens your coding, logical reasoning, and problem-solving
             <br />
             abilities and inspires you to take on greater challenges.
@@ -244,8 +245,7 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'space-between',
-            gap: '16px',
-            paddingTop: '8px'
+            gap: '20px'
           }}
         >
           {/* 3 Official Signatures */}
@@ -253,65 +253,67 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: '28px',
+              gap: '24px',
               flex: 1,
               maxWidth: '720px',
-              textAlign: 'center'
+              textAlign: 'center',
+              paddingLeft: '24px'
             }}
           >
             <div>
-              <div style={{ fontSize: '15px', color: '#18181b', fontWeight: 500, marginBottom: '4px' }}>
+              <div style={{ fontSize: '15.5px', color: '#18181b', fontWeight: 400, marginBottom: '2px' }}>
                 Club Faculty Mentor
               </div>
-              <svg viewBox="0 0 160 44" width="128" height="36" style={{ margin: '0 auto', display: 'block' }} aria-hidden="true">
-                <path d="M 18 32 C 26 10, 32 34, 42 22 C 50 14, 54 36, 68 20 C 76 12, 82 30, 96 18 C 110 8, 128 24, 142 16" fill="none" stroke="#18181b" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M 35 28 L 122 14" fill="none" stroke="#18181b" strokeWidth="1.2" strokeLinecap="round" />
+              <svg viewBox="0 0 180 56" width="136" height="42" style={{ margin: '0 auto', display: 'block' }} aria-hidden="true">
+                <path d="M 32 18 L 28 38 M 40 16 L 29 28 L 40 36" fill="none" stroke="#18181b" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 46 28 C 50 22, 54 34, 58 26 C 62 20, 66 34, 70 28 C 76 24, 80 42, 74 44 C 70 44, 76 22, 92 14 C 102 10, 96 36, 90 36 C 86 36, 98 20, 118 24 C 128 26, 138 14, 148 12" fill="none" stroke="#18181b" strokeWidth="1.7" strokeLinecap="round" />
+                <path d="M 96 34 L 138 24 M 106 38 L 146 28" fill="none" stroke="#18181b" strokeWidth="1.3" strokeLinecap="round" />
               </svg>
-              <div style={{ fontSize: '15px', color: '#09090b', fontWeight: 500, marginTop: '2px' }}>
+              <div style={{ fontSize: '15.5px', color: '#09090b', fontWeight: 400 }}>
                 Er. Kamal Gupta
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '15px', color: '#18181b', fontWeight: 500, marginBottom: '4px' }}>
+              <div style={{ fontSize: '15.5px', color: '#18181b', fontWeight: 400, marginBottom: '2px' }}>
                 HOD, C.S.E. Deptt.
               </div>
-              <svg viewBox="0 0 160 44" width="128" height="36" style={{ margin: '0 auto', display: 'block' }} aria-hidden="true">
-                <path d="M 28 24 C 34 6, 48 12, 44 28 C 40 40, 62 18, 76 22 C 88 26, 98 12, 112 20 C 120 24, 128 16, 136 18" fill="none" stroke="#3f3f46" strokeWidth="1.5" strokeLinecap="round" />
+              <svg viewBox="0 0 180 56" width="136" height="42" style={{ margin: '0 auto', display: 'block' }} aria-hidden="true">
+                <path d="M 56 16 C 42 20, 38 42, 54 40 C 66 38, 70 26, 60 28 C 68 34, 76 36, 84 30 C 90 26, 96 36, 102 28 C 108 20, 112 10, 116 14 C 118 18, 108 32, 118 30 C 128 28, 144 26, 152 34 C 142 40, 104 42, 74 48" fill="none" stroke="#52525b" strokeWidth="1.2" strokeLinecap="round" />
               </svg>
-              <div style={{ fontSize: '15px', color: '#09090b', fontWeight: 500, marginTop: '2px' }}>
+              <div style={{ fontSize: '15.5px', color: '#09090b', fontWeight: 400 }}>
                 Dr. Gaurav Sharma
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '15px', color: '#18181b', fontWeight: 500, marginBottom: '4px' }}>
+              <div style={{ fontSize: '15.5px', color: '#18181b', fontWeight: 400, marginBottom: '2px' }}>
                 The Director, JMIT
               </div>
-              <svg viewBox="0 0 160 44" width="128" height="36" style={{ margin: '0 auto', display: 'block' }} aria-hidden="true">
-                <path d="M 22 30 C 30 8, 42 8, 36 28 C 46 22, 60 16, 74 24 C 86 30, 96 14, 110 20 C 122 25, 132 10, 140 16" fill="none" stroke="#27272a" strokeWidth="1.6" strokeLinecap="round" />
+              <svg viewBox="0 0 180 56" width="136" height="42" style={{ margin: '0 auto', display: 'block' }} aria-hidden="true">
+                <path d="M 48 16 C 36 10, 32 34, 46 36 C 56 38, 54 20, 44 22 C 36 24, 34 40, 42 42 C 50 44, 58 26, 64 28 C 68 30, 72 34, 76 28 C 80 22, 84 34, 90 28 C 96 22, 100 32, 106 24 C 112 16, 118 14, 116 32 C 114 44, 122 22, 130 26 C 136 28, 142 14, 146 16 C 148 18, 142 36, 144 38" fill="none" stroke="#3f3f46" strokeWidth="1.35" strokeLinecap="round" />
               </svg>
-              <div style={{ fontSize: '15px', color: '#09090b', fontWeight: 500, marginTop: '2px' }}>
+              <div style={{ fontSize: '15.5px', color: '#09090b', fontWeight: 400 }}>
                 Dr. S. K. Garg
               </div>
             </div>
           </div>
 
           {/* Bottom-Right QR Verification Block */}
-          <div style={{ textAlign: 'center', width: '126px', flexShrink: 0 }}>
+          <div style={{ textAlign: 'center', width: '122px', flexShrink: 0, paddingRight: '6px' }}>
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
                 alt={`QR Verify ${certificate.certificateId}`}
-                style={{ width: '92px', height: '92px', display: 'block', margin: '0 auto', border: '2px solid #ffffff', background: '#ffffff' }}
+                style={{ width: '96px', height: '96px', display: 'block', margin: '0 auto', background: '#ffffff' }}
               />
             ) : (
-              <div style={{ width: '92px', height: '92px', margin: '0 auto', background: '#f4f4f5' }} />
+              <div style={{ width: '96px', height: '96px', margin: '0 auto', background: '#f4f4f5' }} />
             )}
-            <div style={{ fontSize: '12px', color: '#09090b', fontWeight: 600, marginTop: '3px' }}>
+            <div style={{ fontSize: '12px', color: '#09090b', fontWeight: 500, marginTop: '3px' }}>
               Scan to verify
             </div>
-            <div style={{ fontSize: '9.5px', fontFamily: "'JetBrains Mono', monospace", color: '#52525b', marginTop: '1px' }}>
+            <div style={{ fontSize: '9px', fontFamily: "'JetBrains Mono', monospace", color: '#52525b', marginTop: '1px' }}>
               {certificate.certificateId}
             </div>
           </div>
