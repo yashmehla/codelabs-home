@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const Certificate = require('../models/Certificate');
 const authenticateAdmin = require('../middleware/auth');
-const { generateCertificatePdfBuffer } = require('../utils/certificatePdf');
 
 const escapeRegex = (text) => {
   return typeof text === 'string' ? text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : '';
@@ -347,6 +346,7 @@ const sendCertificatePdfResponse = async (req, res, rawQuery) => {
   const host = req.headers['x-forwarded-host'] || req.get('host');
   const baseUrl = host ? `${proto}://${host}` : undefined;
 
+  const { generateCertificatePdfBuffer } = require('../utils/certificatePdf');
   const pdfBuffer = await generateCertificatePdfBuffer(certificate, baseUrl);
   const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
   const isInline =
