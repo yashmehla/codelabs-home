@@ -23,10 +23,12 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 export default function App() {
   const location = useLocation();
+  const isAdminRoute = location.pathname === '/admin' || location.pathname === '/news/admin';
 
   useEffect(() => {
+    if (isAdminRoute) return undefined;
     return initPointerSpotlight();
-  }, []);
+  }, [isAdminRoute]);
 
   useEffect(() => {
     const cleanup = initScrollReveals();
@@ -34,15 +36,18 @@ export default function App() {
   }, [location.pathname]);
 
   return (
-    <div className="app-layout">
+    <div
+      className="app-layout"
+      style={isAdminRoute ? { background: '#09090b', color: '#fafafa' } : undefined}
+    >
       {/* First-Visit Animated SVG Barcode Preloader */}
-      <Preloader />
+      {!isAdminRoute && <Preloader />}
 
       {/* Scroll restoration on every navigation */}
       <ScrollToTop />
 
-      {/* Hardware-tuned Ambient Winter Snowfall */}
-      <CyberLaserCanvas />
+      {/* Hardware-tuned Ambient Winter Snowfall (disabled on /admin) */}
+      {!isAdminRoute && <CyberLaserCanvas />}
 
       {/* Global Quick Command Palette (Cmd+K / Ctrl+K) */}
       <CommandPalette />
@@ -52,7 +57,7 @@ export default function App() {
 
       {/* Dynamic Route View + Zero-Lag Composited Roof Snow */}
       <div className="main-content-wrapper">
-        <RoofSnowOverlay routeKey={location.pathname} />
+        {!isAdminRoute && <RoofSnowOverlay routeKey={location.pathname} />}
         <Suspense fallback={<div style={{ minHeight: '72vh' }} aria-hidden="true" />}>
           <Routes>
             <Route path="/" element={<Home />} />
