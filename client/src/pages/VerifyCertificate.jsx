@@ -149,7 +149,7 @@ export default function VerifyCertificate() {
           <form onSubmit={handleSubmit} className="verify-search-form">
             <input
               type="text"
-              placeholder="Enter Certificate ID or Roll Number (e.g. CL-2026-FSD-042 or 1223001)..."
+              placeholder="Enter Certificate ID or Roll Number..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="verify-search-input"
@@ -163,7 +163,7 @@ export default function VerifyCertificate() {
             </button>
           </form>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.85rem', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <span>Search by Certificate ID (prefix <code>CL-</code>) or Roll Number</span>
+            <span>Search by Certificate ID or Roll Number</span>
             <span>Official CodeLABS Registry</span>
           </div>
         </div>

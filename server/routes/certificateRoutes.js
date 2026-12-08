@@ -300,6 +300,13 @@ router.post('/bulk-delete', authenticateAdmin, async (req, res) => {
   }
 });
 
+const buildHyphenFlexibleRegex = (compactUpper) => {
+  const escapedChars = compactUpper
+    .split('')
+    .map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`^${escapedChars.join('-*')}$`, 'i');
+};
+
 const findCertificatesByQuery = async (rawParam) => {
   const cleanInput = decodeURIComponent(rawParam || '').trim();
   if (!cleanInput) return { certificate: null, matches: [] };
@@ -310,12 +317,27 @@ const findCertificatesByQuery = async (rawParam) => {
     return { certificate: byCertId, matches: [byCertId] };
   }
 
+  const compact = upper.replace(/[-\s]+/g, '');
+  if (compact.length >= 4 && /^[A-Z0-9]+$/.test(compact)) {
+    const idCandidates = [buildHyphenFlexibleRegex(compact)];
+    if (!compact.startsWith('CL')) {
+      idCandidates.push(buildHyphenFlexibleRegex(`CL${compact}`));
+    }
+    const byFlexibleId = await Certificate.findOne({
+      certificateId: { $in: idCandidates },
+      isActive: true
+    }).lean();
+    if (byFlexibleId) {
+      return { certificate: byFlexibleId, matches: [byFlexibleId] };
+    }
+  }
+
   const escaped = cleanInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const byRoll = await Certificate.find({
     rollNumber: new RegExp(`^${escaped}$`, 'i'),
     isActive: true
   })
-    .sort({ issueDate: -1, createdAt: -1 })
+    .sort({ createdAt: -1, issueDate: -1 })
     .lean();
 
   if (byRoll.length > 0) {
@@ -361,10 +383,17 @@ const sendCertificatePdfResponse = async (req, res, rawQuery) => {
   return res.send(pdfBuffer);
 };
 
-// Public Binary Certificate PDF Route: /api/certificates/file?certificateID=CL-2026-...
+// Public Binary Certificate PDF Route: /api/certificates/file?certificateID=CL-2026-... or ?rollNumber=...
 router.get('/file', async (req, res) => {
   try {
-    const rawId = req.query.certificateID || req.query.certificateId || req.query.certId || req.query.id || '';
+    const rawId =
+      req.query.certificateID ||
+      req.query.certificateId ||
+      req.query.certId ||
+      req.query.id ||
+      req.query.rollNumber ||
+      req.query.roll ||
+      '';
     return await sendCertificatePdfResponse(req, res, rawId);
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message || 'Failed to generate certificate PDF.' });
