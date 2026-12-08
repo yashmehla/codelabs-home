@@ -216,7 +216,7 @@ export default function VerifyCertificate() {
         {!loading && certificate && (
           <article className="verify-cert-panel">
             {/* Top Verification Status Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(15, 20, 30, 0.08)', paddingBottom: '1.25rem', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(15, 20, 30, 0.08)', paddingBottom: '1.15rem', marginBottom: '1.85rem', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <span className="verify-badge-chip">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -226,33 +226,44 @@ export default function VerifyCertificate() {
                   OFFICIALLY VERIFIED &amp; AUTHENTIC
                 </span>
               </div>
-              <span className="mono" style={{ color: 'var(--text-dark-muted)', fontSize: '0.75rem', fontWeight: 600 }}>
-                ISSUED BY CODELABS CSE • JMIT
+              <span className="mono" style={{ color: '#475569', fontSize: '0.74rem', fontWeight: 600, letterSpacing: '0.04em' }}>
+                ISSUED BY CODELABS CSE &bull; JMIT
               </span>
             </div>
 
-            {/* Recipient Header with Seal */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', margin: '1rem 0 2rem' }}>
-              <div className="verify-seal-badge" style={{ marginBottom: '1rem' }}>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="8" r="7"></circle>
-                  <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
-                </svg>
+            {/* Recipient Header with Inverted CodeLABS Seal */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', margin: '0.5rem 0 2rem' }}>
+              <div className="verify-seal-badge" style={{ marginBottom: '1.1rem' }}>
+                <img
+                  src="/assets/logo-inverted.png"
+                  alt="CodeLABS Seal"
+                  style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                />
               </div>
-              <span style={{ color: 'var(--text-dark-muted)', fontSize: '0.78rem', letterSpacing: '0.08em', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>
+              <span className="mono" style={{ color: '#64748b', fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 600 }}>
                 THIS CREDENTIAL WAS PROUDLY CONFERRED UPON
               </span>
               <h2 style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(2rem, 4.5vw, 2.85rem)',
-                color: 'var(--text-dark)',
-                margin: '0.35rem 0 0.25rem',
-                fontWeight: 400
+                fontSize: 'clamp(2.2rem, 4.8vw, 3.05rem)',
+                color: '#0f172a',
+                margin: '0.45rem 0 0.55rem',
+                fontWeight: 600,
+                letterSpacing: '-0.02em',
+                lineHeight: 1.12
               }}>
                 {certificate.studentName}
               </h2>
               {certificate.rollNumber && (
-                <div className="mono" style={{ fontSize: '0.88rem', color: 'var(--accent-red)', fontWeight: 600 }}>
+                <div className="mono" style={{
+                  fontSize: '0.82rem',
+                  color: '#b91c1c',
+                  fontWeight: 600,
+                  background: 'rgba(185, 28, 28, 0.08)',
+                  border: '1px solid rgba(185, 28, 28, 0.2)',
+                  padding: '0.26rem 0.8rem',
+                  borderRadius: '999px'
+                }}>
                   Roll No / ID: {certificate.rollNumber}
                 </div>
               )}
@@ -260,32 +271,32 @@ export default function VerifyCertificate() {
 
             {/* Credential Attributes Grid */}
             <div className="verify-attr-grid">
-              <div>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>EVENT / PROGRAM</span>
-                <div style={{ color: 'var(--text-dark)', fontWeight: 600, fontSize: '0.96rem', marginTop: '0.25rem' }}>
+              <div className="verify-attr-item">
+                <span className="mono" style={{ fontSize: '0.68rem', color: '#64748b', letterSpacing: '0.07em', display: 'block', fontWeight: 600 }}>EVENT / PROGRAM</span>
+                <div style={{ color: '#0f172a', fontWeight: 600, fontSize: '1.02rem', marginTop: '0.32rem', lineHeight: 1.35 }}>
                   {certificate.eventOrDomain}
                 </div>
               </div>
 
-              <div>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>RECOGNITION / ROLE</span>
-                <div style={{ color: 'var(--accent-red)', fontWeight: 700, fontSize: '0.96rem', marginTop: '0.25rem' }}>
+              <div className="verify-attr-item">
+                <span className="mono" style={{ fontSize: '0.68rem', color: '#64748b', letterSpacing: '0.07em', display: 'block', fontWeight: 600 }}>RECOGNITION / ROLE</span>
+                <div style={{ color: 'var(--accent-red)', fontWeight: 700, fontSize: '1.02rem', marginTop: '0.32rem', lineHeight: 1.35 }}>
                   {certificate.roleOrRank || 'Certificate of Completion'}
                 </div>
               </div>
 
               {certificate.track && (
-                <div>
-                  <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>SPECIALIZATION / TRACK</span>
-                  <div style={{ color: 'var(--text-dark)', fontWeight: 500, fontSize: '0.96rem', marginTop: '0.25rem' }}>
+                <div className="verify-attr-item">
+                  <span className="mono" style={{ fontSize: '0.68rem', color: '#64748b', letterSpacing: '0.07em', display: 'block', fontWeight: 600 }}>SPECIALIZATION / TRACK</span>
+                  <div style={{ color: '#1e293b', fontWeight: 600, fontSize: '1.02rem', marginTop: '0.32rem', lineHeight: 1.35 }}>
                     {certificate.track}
                   </div>
                 </div>
               )}
 
-              <div>
-                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-dark-muted)', display: 'block' }}>ISSUE DATE</span>
-                <div className="mono" style={{ color: '#465468', fontSize: '0.9rem', marginTop: '0.25rem' }}>
+              <div className="verify-attr-item">
+                <span className="mono" style={{ fontSize: '0.68rem', color: '#64748b', letterSpacing: '0.07em', display: 'block', fontWeight: 600 }}>ISSUE DATE</span>
+                <div className="mono" style={{ color: '#334155', fontWeight: 600, fontSize: '0.94rem', marginTop: '0.34rem' }}>
                   {new Date(certificate.issueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </div>
               </div>
@@ -293,8 +304,15 @@ export default function VerifyCertificate() {
 
             {/* Certificate ID & Action Bar */}
             <div className="verify-actions-footer">
-              <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--text-dark-muted)' }}>
-                ID: <span style={{ color: 'var(--text-dark)', fontWeight: 700 }}>{certificate.certificateId}</span>
+              <div className="mono" style={{
+                fontSize: '0.8rem',
+                color: '#475569',
+                background: '#f1f5f9',
+                border: '1px solid rgba(15, 20, 30, 0.08)',
+                padding: '0.38rem 0.72rem',
+                borderRadius: '6px'
+              }}>
+                ID: <span style={{ color: '#0f172a', fontWeight: 700 }}>{certificate.certificateId}</span>
               </div>
 
               <div className="verify-actions-bar">
