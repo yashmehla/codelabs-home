@@ -64,10 +64,10 @@ const getArticleTag = (article) => {
 };
 
 const PERMISSION_OPTIONS = [
-  { key: 'news', label: 'Newsroom & Articles' },
-  { key: 'events', label: 'Events & Operations' },
   { key: 'certificates', label: 'Certificate Generation' },
-  { key: 'members', label: 'Media & Member Head' }
+  { key: 'events', label: 'Events' },
+  { key: 'members', label: 'Members List' },
+  { key: 'news', label: 'News & Articles' }
 ];
 
 export default function AdminDashboard() {
@@ -3496,7 +3496,7 @@ export default function AdminDashboard() {
                                 color: has ? '#6ee7b7' : '#71717a'
                               }}
                             >
-                              {has ? '✓ ' : '+ '}{opt.key.toUpperCase()}
+                              {has ? '✓ ' : '+ '}{opt.label}
                             </button>
                           );
                         })}
