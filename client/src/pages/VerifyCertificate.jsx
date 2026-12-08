@@ -31,7 +31,22 @@ export default function VerifyCertificate() {
   const [copied, setCopied] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [showCertPreview, setShowCertPreview] = useState(false);
+  const [previewScale, setPreviewScale] = useState(0.72);
   const certSheetRef = useRef(null);
+  const previewWrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!showCertPreview || !previewWrapRef.current) return undefined;
+    const el = previewWrapRef.current;
+    const updateScale = () => {
+      const w = el.clientWidth;
+      if (w > 0) setPreviewScale(Math.min(1, w / 1000));
+    };
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [showCertPreview]);
 
   useEffect(() => {
     setPageSEO({
@@ -309,9 +324,24 @@ export default function VerifyCertificate() {
             {/* Optional Responsive Visual Certificate Preview */}
             {showCertPreview && (
               <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(15, 20, 30, 0.08)' }}>
-                <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid rgba(15, 20, 30, 0.14)', background: '#f8fafc', padding: '0.5rem' }}>
-                  <div style={{ width: '100%', maxWidth: '760px', margin: '0 auto', aspectRatio: '1123 / 794', overflow: 'hidden', position: 'relative' }}>
-                    <div style={{ transform: 'scale(0.676)', transformOrigin: 'top left', width: '1123px', height: '794px' }}>
+                <div style={{ borderRadius: '8px', border: '1px solid rgba(15, 20, 30, 0.14)', background: '#f8fafc', padding: '0.5rem' }}>
+                  <div
+                    ref={previewWrapRef}
+                    style={{
+                      width: '100%',
+                      height: `${Math.round(707 * previewScale)}px`,
+                      overflow: 'hidden',
+                      position: 'relative'
+                    }}
+                  >
+                    <div
+                      style={{
+                        transform: `scale(${previewScale})`,
+                        transformOrigin: 'top left',
+                        width: '1000px',
+                        height: '707px'
+                      }}
+                    >
                       <CertificateSheet certificate={certificate} />
                     </div>
                   </div>
@@ -319,7 +349,7 @@ export default function VerifyCertificate() {
               </div>
             )}
 
-            {/* Off-screen Full-Resolution 1123x794 Certificate for Crisp PDF Capture */}
+            {/* Off-screen Full-Resolution 1000x707 Certificate for Crisp PDF Capture */}
             <div style={{ position: 'fixed', left: '-10000px', top: 0, pointerEvents: 'none', zIndex: -1 }} aria-hidden="true">
               <CertificateSheet ref={certSheetRef} certificate={certificate} />
             </div>
