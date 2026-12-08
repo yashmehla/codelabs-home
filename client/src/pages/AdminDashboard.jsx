@@ -93,7 +93,7 @@ export default function AdminDashboard() {
     permissions: ['news']
   });
   const [showChangePwd, setShowChangePwd] = useState(false);
-  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', displayName: '' });
+  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '', displayName: '' });
   const [isChangingPwd, setIsChangingPwd] = useState(false);
 
   // Common Feedback Message
@@ -388,16 +388,27 @@ export default function AdminDashboard() {
   const handleChangeOwnPassword = async (e) => {
     e.preventDefault();
     if (isChangingPwd) return;
+    if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+      setMessage({ text: 'New password and confirm password do not match.', type: 'error' });
+      return;
+    }
     setIsChangingPwd(true);
     setMessage({ text: '', type: '' });
     try {
-      const res = await changeAdminPassword(pwdForm, getStoredKey());
+      const res = await changeAdminPassword(
+        {
+          currentPassword: pwdForm.currentPassword,
+          newPassword: pwdForm.newPassword,
+          displayName: pwdForm.displayName
+        },
+        getStoredKey()
+      );
       if (res?.user) setCurrentUser(res.user);
-      setMessage({ text: res?.message || 'Password updated successfully.', type: 'success' });
-      setPwdForm({ currentPassword: '', newPassword: '', displayName: '' });
+      setMessage({ text: res?.message || 'Account settings updated successfully.', type: 'success' });
+      setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '', displayName: '' });
       setShowChangePwd(false);
     } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to change password.', type: 'error' });
+      setMessage({ text: err.response?.data?.message || 'Failed to update account settings.', type: 'error' });
     } finally {
       setIsChangingPwd(false);
     }
@@ -1502,22 +1513,32 @@ export default function AdminDashboard() {
             </h1>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.55rem', alignItems: 'center', flexWrap: 'wrap' }}>
             {currentUser && (
-              <span style={{ fontSize: '0.84rem', color: '#e4e4e7', fontWeight: 500, marginRight: '0.2rem' }}>
-                Welcome, <strong style={{ color: '#fafafa' }}>{currentUser.displayName}</strong>
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginRight: '0.2rem', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.84rem', color: '#e4e4e7', fontWeight: 500 }}>
+                  Welcome, <strong style={{ color: '#fafafa' }}>{currentUser.displayName}</strong>
+                </span>
+                <span className="admin-badge" style={{ fontSize: '0.64rem', padding: '0.16rem 0.5rem' }}>
+                  {currentUser.isSuperuser ? 'SUPERUSER' : (currentUser.roleLabel || 'OPERATOR').toUpperCase()}
+                </span>
+              </div>
             )}
-            {currentUser && !currentUser.isSuperuser && (
+            {currentUser && (
               <button
                 type="button"
                 onClick={() => {
-                  setPwdForm({ currentPassword: '', newPassword: '', displayName: currentUser.displayName || '' });
+                  setPwdForm({
+                    currentPassword: '',
+                    newPassword: '',
+                    confirmPassword: '',
+                    displayName: currentUser.displayName || ''
+                  });
                   setShowChangePwd((p) => !p);
                 }}
                 className="admin-btn-secondary"
-                title="Account Settings & Change Password"
-                aria-label="Account Settings & Change Password"
+                title="Account Settings"
+                aria-label="Account Settings"
                 style={{ padding: '0.44rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1543,51 +1564,88 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Self Password & Profile Update Panel (Non-Superuser Accounts) */}
-        {showChangePwd && currentUser && !currentUser.isSuperuser && (
-          <div className="admin-card-compact" style={{ marginBottom: '1.15rem', padding: '1rem 1.2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-              <h3 className="admin-section-heading" style={{ margin: 0 }}>Account Settings (@{currentUser.username})</h3>
-              <button type="button" onClick={() => setShowChangePwd(false)} className="admin-btn-secondary" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Close</button>
+        {/* Enhanced Account Settings Panel */}
+        {showChangePwd && currentUser && (
+          <div className="admin-card-compact" style={{ marginBottom: '1.15rem', padding: '1.15rem 1.3rem', borderColor: '#3f3f46' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem', paddingBottom: '0.85rem', marginBottom: '0.9rem', borderBottom: '1px solid #27272a' }}>
+              <div>
+                <h3 className="admin-section-heading" style={{ margin: '0 0 0.25rem' }}>
+                  Account Settings
+                </h3>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: '#a1a1aa' }}>
+                  @{currentUser.username} &bull; {currentUser.isSuperuser ? 'Superuser' : (currentUser.roleLabel || 'Operator')}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                {currentUser.isSuperuser ? (
+                  <span className="admin-badge" style={{ fontSize: '0.64rem' }}>FULL ACCESS</span>
+                ) : (
+                  PERMISSION_OPTIONS.filter((opt) => (currentUser.permissions || []).includes(opt.key)).map((opt) => (
+                    <span key={opt.key} className="admin-badge" style={{ fontSize: '0.64rem' }}>{opt.label}</span>
+                  ))
+                )}
+                <button type="button" onClick={() => setShowChangePwd(false)} className="admin-btn-secondary" style={{ padding: '0.24rem 0.6rem', fontSize: '0.72rem' }}>
+                  Close
+                </button>
+              </div>
             </div>
-            <form onSubmit={handleChangeOwnPassword} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.65rem', alignItems: 'end' }}>
-              <div className="admin-form-group" style={{ margin: 0 }}>
-                <label className="admin-label">DISPLAY NAME</label>
-                <input
-                  type="text"
-                  value={pwdForm.displayName}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, displayName: e.target.value }))}
-                  className="admin-input"
-                  placeholder="Display Name"
-                />
+
+            {currentUser.isSuperuser ? (
+              <div style={{ fontSize: '0.8rem', color: '#a1a1aa', lineHeight: 1.5 }}>
+                You are signed in as the root <strong style={{ color: '#fafafa' }}>Superuser</strong> account. You can create and manage admin/operator accounts in the <strong style={{ color: '#fafafa' }}>Accounts &amp; Roles</strong> tab. The superuser password is configured via <code style={{ color: '#e4e4e7' }}>ADMIN_SECRET_KEY</code> in server environment variables.
               </div>
-              <div className="admin-form-group" style={{ margin: 0 }}>
-                <label className="admin-label">CURRENT PASSWORD *</label>
-                <input
-                  type="password"
-                  value={pwdForm.currentPassword}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, currentPassword: e.target.value }))}
-                  required
-                  className="admin-input"
-                  placeholder="Current password"
-                />
-              </div>
-              <div className="admin-form-group" style={{ margin: 0 }}>
-                <label className="admin-label">NEW PASSWORD * (MIN 6)</label>
-                <input
-                  type="password"
-                  value={pwdForm.newPassword}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
-                  required
-                  minLength={6}
-                  className="admin-input"
-                  placeholder="New password"
-                />
-              </div>
-              <button type="submit" disabled={isChangingPwd} className="admin-btn-primary" style={{ padding: '0.52rem 0.9rem' }}>
-                {isChangingPwd ? 'Saving...' : 'Update Password'}
-              </button>
-            </form>
+            ) : (
+              <form onSubmit={handleChangeOwnPassword} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.75rem', alignItems: 'end' }}>
+                <div className="admin-form-group" style={{ margin: 0 }}>
+                  <label className="admin-label">DISPLAY NAME</label>
+                  <input
+                    type="text"
+                    value={pwdForm.displayName}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, displayName: e.target.value }))}
+                    className="admin-input"
+                    placeholder="Display Name"
+                  />
+                </div>
+                <div className="admin-form-group" style={{ margin: 0 }}>
+                  <label className="admin-label">CURRENT PASSWORD *</label>
+                  <input
+                    type="password"
+                    value={pwdForm.currentPassword}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, currentPassword: e.target.value }))}
+                    required
+                    className="admin-input"
+                    placeholder="Current password"
+                  />
+                </div>
+                <div className="admin-form-group" style={{ margin: 0 }}>
+                  <label className="admin-label">NEW PASSWORD * (MIN 6)</label>
+                  <input
+                    type="password"
+                    value={pwdForm.newPassword}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
+                    required
+                    minLength={6}
+                    className="admin-input"
+                    placeholder="New password"
+                  />
+                </div>
+                <div className="admin-form-group" style={{ margin: 0 }}>
+                  <label className="admin-label">CONFIRM NEW PASSWORD *</label>
+                  <input
+                    type="password"
+                    value={pwdForm.confirmPassword}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                    required
+                    minLength={6}
+                    className="admin-input"
+                    placeholder="Repeat new password"
+                  />
+                </div>
+                <button type="submit" disabled={isChangingPwd} className="admin-btn-primary" style={{ padding: '0.52rem 0.95rem' }}>
+                  {isChangingPwd ? 'Saving...' : 'Save Settings'}
+                </button>
+              </form>
+            )}
           </div>
         )}
 
