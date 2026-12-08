@@ -101,8 +101,8 @@ export async function renderCertificateDataUrl(certificate) {
   const eventName = String(certificate.eventOrDomain || '').trim();
   const trackName = String(certificate.track || '').trim();
 
-  const regularFont = '400 31px Inter, "Helvetica Neue", Arial, sans-serif';
-  const boldFont = '700 31px Inter, "Helvetica Neue", Arial, sans-serif';
+  const regularFont = '400 34px Inter, "Helvetica Neue", Arial, sans-serif';
+  const boldFont = '700 34px Inter, "Helvetica Neue", Arial, sans-serif';
 
   const richSegments = isParticipation
     ? roleText
@@ -129,10 +129,10 @@ export async function renderCertificateDataUrl(certificate) {
     segTotalWidth += ctx.measureText(s.text).width;
   }
 
-  let nextY = 612;
-  if (segTotalWidth <= 1560) {
+  let nextY = 608;
+  if (segTotalWidth <= 1580) {
     drawRichCenteredLine(ctx, richSegments, centerX, nextY);
-    nextY += 48;
+    nextY += 50;
   } else {
     ctx.font = regularFont;
     ctx.fillStyle = '#18181b';
@@ -141,10 +141,10 @@ export async function renderCertificateDataUrl(certificate) {
         ? `for actively participating as ${roleText} in ${eventName}`
         : `for actively participating in ${eventName}`
       : `for securing ${roleText} in ${eventName}`;
-    const wrapped = wrapTextLines(ctx, fullLine, 1560);
+    const wrapped = wrapTextLines(ctx, fullLine, 1580);
     for (const line of wrapped.slice(0, 3)) {
       ctx.fillText(line, centerX, nextY);
-      nextY += 42;
+      nextY += 45;
     }
     nextY += 8;
   }
@@ -153,13 +153,13 @@ export async function renderCertificateDataUrl(certificate) {
     drawRichCenteredLine(
       ctx,
       [
-        { text: 'Track: ', font: '400 28px Inter, "Helvetica Neue", Arial, sans-serif' },
-        { text: trackName, font: '600 28px Inter, "Helvetica Neue", Arial, sans-serif' }
+        { text: 'Track: ', font: '400 31px Inter, "Helvetica Neue", Arial, sans-serif' },
+        { text: trackName, font: '600 31px Inter, "Helvetica Neue", Arial, sans-serif' }
       ],
       centerX,
       nextY
     );
-    nextY += 44;
+    nextY += 46;
   }
 
   // Organizer, Issue Date & Department
@@ -171,22 +171,22 @@ export async function renderCertificateDataUrl(certificate) {
       })
     : '';
 
-  ctx.font = '400 28px Inter, "Helvetica Neue", Arial, sans-serif';
+  ctx.font = '400 31px Inter, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = '#18181b';
   ctx.fillText(`organized by CodeLABS${formattedDate ? ` on ${formattedDate},` : ','}`, centerX, nextY);
-  nextY += 40;
+  nextY += 43;
   ctx.fillText('CSE Department, JMIT, Radaur.', centerX, nextY);
 
   // Closing Motivational Line
-  nextY += 52;
-  ctx.font = '400 26px Inter, "Helvetica Neue", Arial, sans-serif';
+  nextY += 54;
+  ctx.font = '400 29px Inter, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = '#27272a';
   ctx.fillText(
     'We hope that this experience strengthens your coding, logical reasoning, and problem-solving',
     centerX,
     nextY
   );
-  ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 36);
+  ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 39);
 
   // Bottom-Right QR Replacement & Verification Metadata
   const qrImg = await loadImage(qrUrl);
