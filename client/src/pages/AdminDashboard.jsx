@@ -84,6 +84,7 @@ export default function AdminDashboard() {
   const [staffLoading, setStaffLoading] = useState(false);
   const [editingStaffId, setEditingStaffId] = useState(null);
   const [isSubmittingStaff, setIsSubmittingStaff] = useState(false);
+  const [pendingStaffConfirm, setPendingStaffConfirm] = useState(false);
   const [staffForm, setStaffForm] = useState({
     username: '',
     displayName: '',
@@ -311,20 +312,21 @@ export default function AdminDashboard() {
 
   const resetStaffForm = () => {
     setEditingStaffId(null);
+    setPendingStaffConfirm(false);
     setStaffForm({
       username: '',
       displayName: '',
       password: '',
       roleLabel: 'Operator',
-      permissions: ['news']
+      permissions: ['certificates']
     });
   };
 
-  const handleStaffSubmit = async (e) => {
-    e.preventDefault();
+  const executeStaffSave = async () => {
     setMessage({ text: '', type: '' });
     if (isSubmittingStaff) return;
     setIsSubmittingStaff(true);
+    setPendingStaffConfirm(false);
     const adminKey = getStoredKey();
 
     try {
@@ -352,6 +354,15 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleStaffSubmit = (e) => {
+    e.preventDefault();
+    if (editingStaffId) {
+      setPendingStaffConfirm(true);
+      return;
+    }
+    executeStaffSave();
+  };
+
   const handleToggleStaffActive = async (u) => {
     const adminKey = getStoredKey();
     try {
@@ -360,26 +371,6 @@ export default function AdminDashboard() {
       fetchStaffUsersList(adminKey);
     } catch (err) {
       setMessage({ text: err.response?.data?.message || 'Failed to update status.', type: 'error' });
-    }
-  };
-
-  const handleQuickToggleUserPerm = async (u, permKey) => {
-    const adminKey = getStoredKey();
-    const currentPerms = Array.isArray(u.permissions) ? u.permissions : [];
-    const nextPerms = currentPerms.includes(permKey)
-      ? currentPerms.filter((p) => p !== permKey)
-      : [...currentPerms, permKey];
-    const nextRoleLabel = nextPerms.length === PERMISSION_OPTIONS.length ? 'Admin' : (u.roleLabel === 'Admin' ? 'Operator' : (u.roleLabel || 'Operator'));
-    try {
-      const res = await updateAdminUser(u._id, { permissions: nextPerms, roleLabel: nextRoleLabel }, adminKey);
-      if (res?.user) {
-        setStaffUsers((prev) => prev.map((item) => (item._id === u._id ? res.user : item)));
-      } else {
-        fetchStaffUsersList(adminKey);
-      }
-      setMessage({ text: `Updated permissions for @${u.username}.`, type: 'success' });
-    } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to update permissions.', type: 'error' });
     }
   };
 
@@ -3428,6 +3419,43 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
+                {pendingStaffConfirm && editingStaffId && (
+                  <div style={{
+                    background: '#18181b',
+                    border: '1px solid #52525b',
+                    borderRadius: '6px',
+                    padding: '0.7rem 0.85rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.5rem'
+                  }}>
+                    <span style={{ fontSize: '0.78rem', color: '#fafafa' }}>
+                      Confirm updating roles &amp; settings for <strong>@{staffForm.username}</strong>?
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.4rem' }}>
+                      <button
+                        type="button"
+                        disabled={isSubmittingStaff}
+                        onClick={executeStaffSave}
+                        className="admin-btn-primary"
+                        style={{ padding: '0.28rem 0.65rem', fontSize: '0.72rem' }}
+                      >
+                        {isSubmittingStaff ? 'Saving...' : 'Confirm Save'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingStaffConfirm(false)}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button type="submit" disabled={isSubmittingStaff} className="admin-btn-primary" style={{ flex: 1 }}>
                     {isSubmittingStaff ? 'Saving...' : editingStaffId ? 'Update Account' : 'Create Account'}
@@ -3476,30 +3504,16 @@ export default function AdminDashboard() {
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.55rem' }}>
-                        {PERMISSION_OPTIONS.map((opt) => {
-                          const has = Array.isArray(u.permissions) && u.permissions.includes(opt.key);
-                          return (
-                            <button
-                              key={opt.key}
-                              type="button"
-                              onClick={() => handleQuickToggleUserPerm(u, opt.key)}
-                              title={`Click to ${has ? 'remove' : 'grant'} ${opt.label}`}
-                              style={{
-                                fontFamily: 'var(--font-mono)',
-                                fontSize: '0.64rem',
-                                padding: '0.18rem 0.5rem',
-                                borderRadius: '999px',
-                                cursor: 'pointer',
-                                border: has ? '1px solid rgba(110, 231, 183, 0.45)' : '1px solid #27272a',
-                                background: has ? 'rgba(16, 185, 129, 0.14)' : '#09090b',
-                                color: has ? '#6ee7b7' : '#71717a'
-                              }}
-                            >
-                              {has ? '✓ ' : '+ '}{opt.label}
-                            </button>
-                          );
-                        })}
+                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                        {(u.permissions || []).length === 0 ? (
+                          <span style={{ fontSize: '0.72rem', color: '#71717a' }}>No permissions assigned</span>
+                        ) : (
+                          PERMISSION_OPTIONS.filter((opt) => u.permissions.includes(opt.key)).map((opt) => (
+                            <span key={opt.key} className="admin-badge" style={{ fontSize: '0.64rem', padding: '0.14rem 0.45rem' }}>
+                              {opt.label}
+                            </span>
+                          ))
+                        )}
                       </div>
 
                       <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.6rem', flexWrap: 'wrap' }}>
@@ -3507,6 +3521,7 @@ export default function AdminDashboard() {
                           type="button"
                           onClick={() => {
                             setEditingStaffId(u._id);
+                            setPendingStaffConfirm(false);
                             setStaffForm({
                               username: u.username,
                               displayName: u.displayName,
