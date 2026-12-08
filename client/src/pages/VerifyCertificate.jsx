@@ -90,11 +90,11 @@ export default function VerifyCertificate() {
   const getLinkedInAddUrl = () => {
     if (!certificate) return 'https://www.linkedin.com';
     const d = certificate.issueDate ? new Date(certificate.issueDate) : new Date();
-    const issueYear = d.getFullYear();
-    const issueMonth = d.getMonth() + 1;
+    const issueYear = d.getUTCFullYear();
+    const issueMonth = d.getUTCMonth() + 1;
     const verifyUrl = `${window.location.origin}/verify/${encodeURIComponent(certificate.certificateId)}`;
-    const certName = certificate.roleOrRank && !/^participant$/i.test(certificate.roleOrRank)
-      ? `${certificate.eventOrDomain} — ${certificate.roleOrRank}`
+    const certName = certificate.roleOrRank && !/^participant$/i.test(certificate.roleOrRank.trim())
+      ? `${certificate.eventOrDomain} (${certificate.roleOrRank.trim()})`
       : certificate.eventOrDomain;
     const params = new URLSearchParams({
       startTask: 'CERTIFICATION_NAME',
