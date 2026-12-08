@@ -267,10 +267,14 @@ router.patch('/bulk-update', authenticateAdmin, async (req, res) => {
       { runValidators: true }
     );
 
+    const matchedCount = result.matchedCount ?? result.n ?? ids.length;
+    const modifiedCount = result.modifiedCount ?? result.nModified ?? 0;
+
     res.json({
       success: true,
-      modifiedCount: result.modifiedCount ?? result.nModified ?? 0,
-      message: `Updated ${result.modifiedCount ?? result.nModified ?? ids.length} certificate(s).`
+      matchedCount,
+      modifiedCount,
+      message: `Updated ${matchedCount} certificate(s).`
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message || 'Bulk update failed.' });

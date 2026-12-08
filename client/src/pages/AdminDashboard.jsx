@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   getArticles,
@@ -108,10 +108,12 @@ export default function AdminDashboard() {
   const [certTypeFilter, setCertTypeFilter] = useState('all');
   const [certTrackFilter, setCertTrackFilter] = useState('all');
   const [selectedCertIds, setSelectedCertIds] = useState(() => new Set());
-  const [bulkEditDate, setBulkEditDate] = useState(new Date().toISOString().split('T')[0]);
+  const [bulkEditDate, setBulkEditDate] = useState('');
   const [bulkEditTrack, setBulkEditTrack] = useState('');
   const [bulkEditEvent, setBulkEditEvent] = useState('');
   const [bulkEditRole, setBulkEditRole] = useState('');
+  const [bulkActionField, setBulkActionField] = useState('');
+  const [bulkFeedback, setBulkFeedback] = useState({ text: '', type: '' });
   const [isBulkModifying, setIsBulkModifying] = useState(false);
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
@@ -712,21 +714,96 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleBulkCertUpdate = async (updates) => {
+  const selectedCerts = useMemo(
+    () => certificates.filter((c) => selectedCertIds.has(c._id)),
+    [certificates, selectedCertIds]
+  );
+
+  const selectedCertShared = useMemo(() => {
+    if (selectedCerts.length === 0) {
+      return {
+        date: '',
+        track: '',
+        event: '',
+        role: '',
+        type: null,
+        mixedDate: false,
+        mixedTrack: false,
+        mixedEvent: false,
+        mixedRole: false,
+        mixedType: false
+      };
+    }
+
+    const pickShared = (getter) => {
+      const vals = selectedCerts.map((c) => getter(c) || '');
+      const unique = new Set(vals);
+      return unique.size === 1 ? { value: vals[0], mixed: false } : { value: '', mixed: true };
+    };
+
+    const dateRes = pickShared((c) => (c.issueDate ? new Date(c.issueDate).toISOString().slice(0, 10) : ''));
+    const trackRes = pickShared((c) => (c.track || '').trim());
+    const eventRes = pickShared((c) => (c.eventOrDomain || '').trim());
+    const roleRes = pickShared((c) => (c.roleOrRank || '').trim());
+    const typeRes = pickShared((c) => (c.certificateType === 'participation' ? 'participation' : 'achievement'));
+
+    return {
+      date: dateRes.value,
+      track: trackRes.value,
+      event: eventRes.value,
+      role: roleRes.value,
+      type: typeRes.mixed ? 'mixed' : typeRes.value,
+      mixedDate: dateRes.mixed,
+      mixedTrack: trackRes.mixed,
+      mixedEvent: eventRes.mixed,
+      mixedRole: roleRes.mixed,
+      mixedType: typeRes.mixed
+    };
+  }, [selectedCerts]);
+
+  useEffect(() => {
+    setBulkEditDate(selectedCertShared.date);
+    setBulkEditTrack(selectedCertShared.track);
+    setBulkEditEvent(selectedCertShared.event);
+    setBulkEditRole(selectedCertShared.role);
+    if (selectedCertIds.size === 0) {
+      setBulkFeedback({ text: '', type: '' });
+    }
+  }, [selectedCertIds, selectedCertShared]);
+
+  const handleBulkCertUpdate = async (updates, field = '') => {
     const ids = Array.from(selectedCertIds);
     if (ids.length === 0 || isBulkModifying) return;
     setIsBulkModifying(true);
+    setBulkActionField(field);
+    setBulkFeedback({ text: '', type: '' });
     setMessage({ text: '', type: '' });
     const adminKey = getStoredKey();
     try {
       const res = await bulkUpdateCertificates({ ids, updates }, adminKey);
-      setMessage({ text: res.message || `Updated ${ids.length} certificate(s).`, type: 'success' });
+      const msg = res.message || `Updated ${ids.length} certificate(s).`;
+      setBulkFeedback({ text: msg, type: 'success' });
+      setMessage({ text: msg, type: 'success' });
       fetchCertificatesList(adminKey);
     } catch (err) {
-      setMessage({ text: err.response?.data?.message || err.message || 'Bulk update failed.', type: 'error' });
+      const errMsg = err.response?.data?.message || err.message || 'Bulk update failed.';
+      setBulkFeedback({ text: errMsg, type: 'error' });
+      setMessage({ text: errMsg, type: 'error' });
     } finally {
       setIsBulkModifying(false);
+      setBulkActionField('');
     }
+  };
+
+  const applyBulkField = (field, value, updates, emptyLabel) => {
+    const trimmed = typeof value === 'string' ? value.trim() : value;
+    if (!trimmed) {
+      const warnMsg = `Please enter ${emptyLabel} before applying.`;
+      setBulkFeedback({ text: warnMsg, type: 'error' });
+      setMessage({ text: warnMsg, type: 'error' });
+      return;
+    }
+    handleBulkCertUpdate(updates, field);
   };
 
   const handleBulkCertDelete = async () => {
@@ -2381,30 +2458,34 @@ export default function AdminDashboard() {
 
                   {/* Convert Type */}
                   <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="admin-label" style={{ minWidth: '88px' }}>Convert Type:</span>
+                    <span className="admin-label" style={{ minWidth: '88px' }}>
+                      Convert Type:{selectedCertShared.mixedType ? ' (Mixed)' : ''}
+                    </span>
                     <button
                       type="button"
                       disabled={isBulkModifying}
-                      onClick={() => handleBulkCertUpdate({ certificateType: 'achievement' })}
-                      className="admin-btn-primary"
+                      onClick={() => handleBulkCertUpdate({ certificateType: 'achievement' }, 'type-achievement')}
+                      className={selectedCertShared.type === 'achievement' ? 'admin-btn-primary' : 'admin-btn-secondary'}
                       style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem' }}
                     >
-                      &rarr; Achievement
+                      {bulkActionField === 'type-achievement' ? 'Applying...' : `${selectedCertShared.type === 'achievement' ? '✓ ' : '→ '}Achievement`}
                     </button>
                     <button
                       type="button"
                       disabled={isBulkModifying}
-                      onClick={() => handleBulkCertUpdate({ certificateType: 'participation' })}
-                      className="admin-btn-secondary"
+                      onClick={() => handleBulkCertUpdate({ certificateType: 'participation' }, 'type-participation')}
+                      className={selectedCertShared.type === 'participation' ? 'admin-btn-primary' : 'admin-btn-secondary'}
                       style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem' }}
                     >
-                      &rarr; Participation
+                      {bulkActionField === 'type-participation' ? 'Applying...' : `${selectedCertShared.type === 'participation' ? '✓ ' : '→ '}Participation`}
                     </button>
                   </div>
 
                   {/* Bulk Change Issue Date */}
                   <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="admin-label" style={{ minWidth: '88px' }}>Issue Date:</span>
+                    <span className="admin-label" style={{ minWidth: '88px' }}>
+                      Issue Date:{selectedCertShared.mixedDate ? ' (Mixed)' : ''}
+                    </span>
                     <input
                       type="date"
                       value={bulkEditDate}
@@ -2414,12 +2495,12 @@ export default function AdminDashboard() {
                     />
                     <button
                       type="button"
-                      disabled={isBulkModifying || !bulkEditDate}
-                      onClick={() => handleBulkCertUpdate({ issueDate: bulkEditDate })}
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('date', bulkEditDate, { issueDate: bulkEditDate }, 'an issue date')}
                       className="admin-btn-secondary"
                       style={{ padding: '0.32rem 0.65rem', fontSize: '0.74rem' }}
                     >
-                      Apply Date
+                      {bulkActionField === 'date' ? 'Applying...' : 'Apply Date'}
                     </button>
                   </div>
 
@@ -2430,18 +2511,18 @@ export default function AdminDashboard() {
                       type="text"
                       value={bulkEditTrack}
                       onChange={e => setBulkEditTrack(e.target.value)}
-                      placeholder="New track..."
+                      placeholder={selectedCertShared.mixedTrack ? 'Mixed tracks (enter new)...' : 'New track...'}
                       className="admin-input"
                       style={{ flex: '1 1 130px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
                     />
                     <button
                       type="button"
-                      disabled={isBulkModifying || !bulkEditTrack.trim()}
-                      onClick={() => { handleBulkCertUpdate({ track: bulkEditTrack }); setBulkEditTrack(''); }}
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('track', bulkEditTrack, { track: bulkEditTrack }, 'a track')}
                       className="admin-btn-secondary"
                       style={{ padding: '0.32rem 0.65rem', fontSize: '0.74rem' }}
                     >
-                      Apply Track
+                      {bulkActionField === 'track' ? 'Applying...' : 'Apply Track'}
                     </button>
                   </div>
 
@@ -2452,37 +2533,52 @@ export default function AdminDashboard() {
                       type="text"
                       value={bulkEditEvent}
                       onChange={e => setBulkEditEvent(e.target.value)}
-                      placeholder="Event name..."
+                      placeholder={selectedCertShared.mixedEvent ? 'Mixed events...' : 'Event name...'}
                       className="admin-input"
                       style={{ flex: '1 1 110px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
                     />
                     <button
                       type="button"
-                      disabled={isBulkModifying || !bulkEditEvent.trim()}
-                      onClick={() => { handleBulkCertUpdate({ eventOrDomain: bulkEditEvent }); setBulkEditEvent(''); }}
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('event', bulkEditEvent, { eventOrDomain: bulkEditEvent }, 'an event name')}
                       className="admin-btn-secondary"
                       style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
                     >
-                      Apply Event
+                      {bulkActionField === 'event' ? 'Applying...' : 'Apply Event'}
                     </button>
                     <input
                       type="text"
                       value={bulkEditRole}
                       onChange={e => setBulkEditRole(e.target.value)}
-                      placeholder="Role / Rank..."
+                      placeholder={selectedCertShared.mixedRole ? 'Mixed roles...' : 'Role / Rank...'}
                       className="admin-input"
                       style={{ flex: '1 1 100px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
                     />
                     <button
                       type="button"
-                      disabled={isBulkModifying || !bulkEditRole.trim()}
-                      onClick={() => { handleBulkCertUpdate({ roleOrRank: bulkEditRole }); setBulkEditRole(''); }}
+                      disabled={isBulkModifying}
+                      onClick={() => applyBulkField('role', bulkEditRole, { roleOrRank: bulkEditRole }, 'a role / rank')}
                       className="admin-btn-secondary"
                       style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
                     >
-                      Apply Role
+                      {bulkActionField === 'role' ? 'Applying...' : 'Apply Role'}
                     </button>
                   </div>
+
+                  {bulkFeedback.text && (
+                    <div
+                      style={{
+                        fontSize: '0.75rem',
+                        padding: '0.35rem 0.55rem',
+                        borderRadius: '4px',
+                        border: `1px solid ${bulkFeedback.type === 'error' ? '#7f1d1d' : '#14532d'}`,
+                        background: bulkFeedback.type === 'error' ? 'rgba(127, 29, 29, 0.25)' : 'rgba(20, 83, 45, 0.25)',
+                        color: bulkFeedback.type === 'error' ? '#fca5a5' : '#86efac'
+                      }}
+                    >
+                      {bulkFeedback.text}
+                    </div>
+                  )}
                 </div>
               )}
 
