@@ -44,6 +44,10 @@ const memberSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  profileLink: {
+    type: String,
+    default: ''
+  },
   email: {
     type: String,
     default: ''

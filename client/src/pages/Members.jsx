@@ -51,6 +51,9 @@ export function getMemberRoles(m) {
 function MemberProfileCard({ member, featured = false }) {
   const linkedinUrl = normalizeExternalUrl(member.linkedin);
   const githubUrl = normalizeExternalUrl(member.github);
+  const profileUrl = normalizeExternalUrl(member.profileLink);
+  const primaryLink = linkedinUrl || profileUrl;
+  const primaryLabel = linkedinUrl ? 'LinkedIn' : 'Profile';
   const avatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name || 'CL')}&background=111621&color=f6f9fe&size=512`;
 
   const portraitNode = (
@@ -79,13 +82,13 @@ function MemberProfileCard({ member, featured = false }) {
 
   return (
     <article className={`leader-card ${featured ? 'leader-card--featured' : ''}`}>
-      {linkedinUrl ? (
+      {primaryLink ? (
         <a
-          href={linkedinUrl}
+          href={primaryLink}
           target="_blank"
           rel="noopener noreferrer"
           className="leader-portrait-link"
-          aria-label={`View ${member.name}'s profile on LinkedIn`}
+          aria-label={`View ${member.name}'s profile on ${primaryLabel}`}
         >
           {portraitNode}
         </a>
@@ -95,13 +98,13 @@ function MemberProfileCard({ member, featured = false }) {
 
       <div className="leader-info">
         <h3 className="leader-name">
-          {linkedinUrl ? (
+          {primaryLink ? (
             <a
-              href={linkedinUrl}
+              href={primaryLink}
               target="_blank"
               rel="noopener noreferrer"
               className="leader-name-link"
-              title={`${member.name} on LinkedIn`}
+              title={`${member.name} (${primaryLabel})`}
             >
               <span>{member.name}</span>
             </a>
@@ -114,20 +117,38 @@ function MemberProfileCard({ member, featured = false }) {
         {member.department && <div className="leader-dept">{member.department}</div>}
         {member.bio && <p className="leader-bio">{member.bio}</p>}
 
-        {githubUrl && (
-          <div className="leader-social-row">
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="leader-github-btn"
-              title={`${member.name}'s GitHub Profile`}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-              </svg>
-              <span>GitHub</span>
-            </a>
+        {(githubUrl || profileUrl) && (
+          <div className="leader-social-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="leader-github-btn"
+                title={`${member.name}'s GitHub Profile`}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                </svg>
+                <span>GitHub</span>
+              </a>
+            )}
+            {profileUrl && (
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="leader-github-btn"
+                title={`${member.name}'s Profile`}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                <span>Profile</span>
+              </a>
+            )}
           </div>
         )}
       </div>

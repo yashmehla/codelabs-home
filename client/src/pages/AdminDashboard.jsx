@@ -18,7 +18,8 @@ import {
   getMembers,
   createMember,
   updateMember,
-  deleteMember
+  deleteMember,
+  uploadMemberPhoto
 } from '../services/api';
 
 import { setPageSEO } from '../utils/seo';
@@ -112,6 +113,7 @@ export default function AdminDashboard() {
   const [members, setMembers] = useState([]);
   const [membersLoading, setMembersLoading] = useState(false);
   const [isSubmittingMember, setIsSubmittingMember] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
 
   const [memberForm, setMemberForm] = useState({
@@ -125,6 +127,7 @@ export default function AdminDashboard() {
     avatar: '/assets/avatar-placeholder.png',
     github: '',
     linkedin: '',
+    profileLink: '',
     email: '',
     order: 10
   });
@@ -650,6 +653,7 @@ export default function AdminDashboard() {
       avatar: mem.avatar || '/assets/avatar-placeholder.png',
       github: mem.github || '',
       linkedin: mem.linkedin || '',
+      profileLink: mem.profileLink || '',
       email: mem.email || '',
       order: mem.order !== undefined ? mem.order : 10
     });
@@ -684,67 +688,125 @@ export default function AdminDashboard() {
       avatar: '/assets/avatar-placeholder.png',
       github: '',
       linkedin: '',
+      profileLink: '',
       email: '',
       order: 10
     });
   };
 
+  const handleMemberPhotoUpload = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setMessage({ text: 'Please select a valid image file (PNG, JPG, WebP).', type: 'error' });
+      return;
+    }
+
+    setUploadingPhoto(true);
+    setMessage({ text: '', type: '' });
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const maxDim = 1000;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUri = canvas.toDataURL('image/jpeg', 0.9);
+
+          const adminKey = getStoredKey();
+          const uploaded = await uploadMemberPhoto(
+            { fileData: dataUri, fileName: file.name, folder: '/codelabs-members' },
+            adminKey
+          );
+          if (!uploaded?.success || !uploaded?.url) {
+            throw new Error(uploaded?.message || 'ImageKit upload failed.');
+          }
+          setMemberForm(prev => ({ ...prev, avatar: uploaded.url }));
+          setMessage({ text: `Photo "${file.name}" uploaded to ImageKit.`, type: 'success' });
+        } catch (err) {
+          setMessage({
+            text: err.response?.data?.message || err.message || 'Failed to upload photo to ImageKit.',
+            type: 'error'
+          });
+        } finally {
+          setUploadingPhoto(false);
+        }
+      };
+      img.onerror = () => {
+        setUploadingPhoto(false);
+        setMessage({ text: 'Unable to read image file.', type: 'error' });
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   // 1. Password Gated Login Screen
   if (!isAuthenticated) {
     return (
-      <main className="section" style={{ minHeight: '70vh', display: 'flex', alignItems: 'center' }}>
-        <div className="container" style={{ maxWidth: '440px' }}>
-          <div className="claude-card" style={{ padding: '2.5rem 2rem', textAlign: 'center' }}>
-            <span className="dark-pill" style={{ marginBottom: '1rem', display: 'inline-block' }}>
-              ADMINISTRATIVE STUDIO
-            </span>
-
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '0.65rem' }}>
-              Restricted Access
+      <main className="admin-studio-shell" style={{ display: 'flex', alignItems: 'center', minHeight: '78vh' }}>
+        <div className="container" style={{ maxWidth: '420px', width: '100%' }}>
+          <div className="admin-card-compact" style={{ padding: '2rem 1.75rem' }}>
+            <div className="admin-dash-kicker" style={{ marginBottom: '0.45rem' }}>
+              CodeLABS &bull; Operations
+            </div>
+            <h1 style={{ fontSize: '1.55rem', fontWeight: 700, letterSpacing: '-0.025em', color: '#fafafa', margin: '0 0 0.4rem' }}>
+              Admin Portal
             </h1>
-
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '1.75rem', lineHeight: 1.55 }}>
-              Enter the <code>ADMIN_SECRET_KEY</code> environment secret to manage news dispatches, events calendar, member roster, and certificate verification.
+            <p style={{ color: '#a1a1aa', fontSize: '0.84rem', marginBottom: '1.4rem', lineHeight: 1.5 }}>
+              Sign in with your administrative credentials to manage articles, events, member roster, and certificates.
             </p>
 
-            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <input 
-                type="password" 
-                placeholder="Enter ADMIN_SECRET_KEY..." 
-                value={passcode}
-                onChange={e => setPasscode(e.target.value)}
-                required
-                style={{
-                  width: '100%',
-                  padding: '0.75rem 1rem',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: 'var(--border-subtle)',
-                  borderRadius: 'var(--radius-pill)',
-                  color: '#ffffff',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.88rem',
-                  outline: 'none'
-                }}
-              />
+            <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="admin-form-group">
+                <label htmlFor="admin-secret-input" className="admin-label">Secret Key</label>
+                <input
+                  id="admin-secret-input"
+                  type="password"
+                  placeholder="Enter access key"
+                  value={passcode}
+                  onChange={e => setPasscode(e.target.value)}
+                  required
+                  autoFocus
+                  className="admin-input"
+                />
+              </div>
 
               {authError && (
-                <div style={{ color: 'var(--accent-red-bright)', fontSize: '0.82rem', textAlign: 'center' }}>
+                <div style={{ color: '#fda4af', background: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '6px', padding: '0.5rem 0.75rem', fontSize: '0.8rem' }}>
                   {authError}
                 </div>
               )}
 
-              <button 
-                type="submit" 
-                className="btn-white" 
-                style={{ width: '100%', justifyContent: 'center' }}
+              <button
+                type="submit"
+                className="admin-btn-primary"
+                style={{ width: '100%', padding: '0.62rem 1rem' }}
                 disabled={isVerifying}
               >
-                {isVerifying ? 'Verifying...' : 'Authenticate Studio →'}
+                {isVerifying ? 'Verifying...' : 'Sign In'}
               </button>
             </form>
 
-            <div style={{ marginTop: '1.5rem', borderTop: 'var(--border-subtle)', paddingTop: '1rem' }}>
-              <Link to="/" style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textDecoration: 'none' }}>
+            <div style={{ marginTop: '1.35rem', borderTop: '1px solid #27272a', paddingTop: '0.9rem', textAlign: 'center' }}>
+              <Link to="/" style={{ color: '#a1a1aa', fontSize: '0.8rem', textDecoration: 'none' }}>
                 &larr; Return to Public Portal
               </Link>
             </div>
@@ -756,38 +818,51 @@ export default function AdminDashboard() {
 
   // 2. Authenticated Multi-Module Studio
   return (
-    <main className="section" style={{ paddingTop: '1.75rem', paddingBottom: '3rem' }}>
-      <div className="container" style={{ maxWidth: '1200px' }}>
-        {/* Studio Top Bar - Compact */}
+    <main className="admin-studio-shell">
+      <div className="container" style={{ maxWidth: '1240px' }}>
+        {/* Studio Top Bar */}
         <div className="admin-header-compact">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent-red-bright)', boxShadow: '0 0 8px var(--accent-red-bright)' }}></div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
-                  CodeLABS Studio
-                </h1>
-                <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.5rem' }}>
-                  EXECUTIVE SUITE
-                </span>
-              </div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', margin: '0.1rem 0 0' }}>
-                Articles, Events Calendar, Member Roster &amp; Credentials
-              </p>
+          <div>
+            <div className="admin-dash-kicker">
+              CodeLABS &bull; Management Studio
             </div>
+            <h1 className="admin-dash-title">
+              Operations <span className="admin-dash-sub">Dashboard</span>
+            </h1>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <Link to="/verify" target="_blank" className="btn-outline btn-sm" style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Link to="/verify" target="_blank" className="admin-btn-secondary">
               Public Verify &rarr;
             </Link>
-            <button type="button" onClick={handleLogout} className="btn-outline btn-sm" style={{ color: 'var(--accent-red-bright)', fontSize: '0.75rem', padding: '0.35rem 0.75rem' }}>
-              Lock
+            <button type="button" onClick={handleLogout} className="admin-btn-secondary">
+              Sign Out
             </button>
           </div>
         </div>
 
-        {/* Tab Selector Navigation - Compact Pill Bar */}
+        {/* KPI Summary Cards */}
+        <div className="admin-stats-grid">
+          {[
+            { key: 'news', label: 'Articles', value: articles.length, sub: 'News & dispatches' },
+            { key: 'events', label: 'Events', value: events.length, sub: 'Workshops & sprints' },
+            { key: 'members', label: 'Members', value: members.length, sub: 'Council & leads' },
+            { key: 'certificates', label: 'Certificates', value: certificates.length, sub: 'Issued credentials' }
+          ].map((stat) => (
+            <button
+              key={stat.key}
+              type="button"
+              onClick={() => { setActiveTab(stat.key); setMessage({ text: '', type: '' }); }}
+              className={`admin-stat-card ${activeTab === stat.key ? 'is-active' : ''}`}
+            >
+              <span className="admin-stat-label">{stat.label}</span>
+              <span className="admin-stat-value">{stat.value}</span>
+              <span className="admin-stat-sub">{stat.sub}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Selector Navigation */}
         <div className="admin-tabs-nav">
           <button
             type="button"
@@ -802,7 +877,7 @@ export default function AdminDashboard() {
             onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
             className={`admin-tab-btn ${activeTab === 'news' ? 'active' : ''}`}
           >
-            News &amp; Dispatches <span className="admin-tab-count">{articles.length}</span>
+            News <span className="admin-tab-count">{articles.length}</span>
           </button>
 
           <button
@@ -810,7 +885,7 @@ export default function AdminDashboard() {
             onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
             className={`admin-tab-btn ${activeTab === 'events' ? 'active' : ''}`}
           >
-            Events &amp; Sprints <span className="admin-tab-count">{events.length}</span>
+            Events <span className="admin-tab-count">{events.length}</span>
           </button>
 
           <button
@@ -818,7 +893,7 @@ export default function AdminDashboard() {
             onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
             className={`admin-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
           >
-            Members &amp; Roster <span className="admin-tab-count">{members.length}</span>
+            Members <span className="admin-tab-count">{members.length}</span>
           </button>
 
           <button
@@ -833,154 +908,72 @@ export default function AdminDashboard() {
         {/* Global Feedback Alert */}
         {message.text && (
           <div style={{
-            padding: '0.65rem 1rem',
-            borderRadius: 'var(--radius-card-sm)',
+            padding: '0.68rem 0.95rem',
+            borderRadius: '8px',
             marginBottom: '1.25rem',
-            background: message.type === 'success' ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-            border: message.type === 'success' ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid rgba(239, 68, 68, 0.35)',
-            color: message.type === 'success' ? '#4ade80' : '#f87171',
-            fontSize: '0.82rem',
+            background: message.type === 'success' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)',
+            border: message.type === 'success' ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(244, 63, 94, 0.35)',
+            color: message.type === 'success' ? '#6ee7b7' : '#fda4af',
+            fontSize: '0.84rem',
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center'
+            alignItems: 'center',
+            gap: '0.5rem'
           }}>
             <span>{message.text}</span>
-            <button type="button" onClick={() => setMessage({ text: '', type: '' })} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '0.9rem' }}>&times;</button>
+            <button type="button" onClick={() => setMessage({ text: '', type: '' })} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: '1rem', lineHeight: 1 }}>&times;</button>
           </div>
         )}
 
         {/* ====================================================================
-            TAB 0: STUDIO OVERVIEW / HOME HUB (COMPACT)
+            TAB 0: STUDIO OVERVIEW / HOME HUB
             ==================================================================== */}
         {activeTab === 'home' && (
           <div>
-            {/* 4-Module Compact Cards Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-              
-              {/* Module 1: Newsroom */}
-              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                      01 / NEWSROOM
-                    </span>
-                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
-                      {articles.length} Articles
-                    </span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.9rem', marginBottom: '1.25rem' }}>
+              {[
+                { key: 'news', num: '01 / NEWSROOM', title: 'News & Articles', count: `${articles.length} Articles`, desc: 'Publish announcements, recruitment notices, and technical dispatches.', cta: 'Manage News' },
+                { key: 'events', num: '02 / EVENTS', title: 'Events & Sprints', count: `${events.length} Events`, desc: 'Schedule competitions, bootcamps, and technical workshops.', cta: 'Manage Events' },
+                { key: 'members', num: '03 / ROSTER', title: 'Member Roster', count: `${members.length} Members`, desc: 'Update advisors, council officers, photos, and profile links.', cta: 'Manage Roster' },
+                { key: 'certificates', num: '04 / CREDENTIALS', title: 'Certificates', count: `${certificates.length} Records`, desc: 'Issue verified credentials and manage public verification IDs.', cta: 'Manage Credentials' }
+              ].map((mod) => (
+                <div key={mod.key} className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem' }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', fontWeight: 600, color: '#a1a1aa' }}>
+                        {mod.num}
+                      </span>
+                      <span className="admin-badge">{mod.count}</span>
+                    </div>
+                    <h3 className="admin-section-heading" style={{ marginBottom: '0.35rem' }}>
+                      {mod.title}
+                    </h3>
+                    <p style={{ color: '#a1a1aa', fontSize: '0.82rem', lineHeight: 1.5, margin: 0 }}>
+                      {mod.desc}
+                    </p>
                   </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    Newsroom &amp; Articles
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
-                    Publish announcements, recruitment notices, and technical dispatches.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { setActiveTab(mod.key); setMessage({ text: '', type: '' }); }}
+                    className="admin-btn-primary"
+                    style={{ width: '100%' }}
+                  >
+                    {mod.cta} &rarr;
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white btn-sm"
-                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
-                >
-                  Manage News &rarr;
-                </button>
-              </div>
-
-              {/* Module 2: Events */}
-              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                      02 / EVENTS
-                    </span>
-                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
-                      {events.length} Events
-                    </span>
-                  </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    Events &amp; Sprints
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
-                    Schedule competitions, bootcamps, and technical workshops.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white btn-sm"
-                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
-                >
-                  Manage Events &rarr;
-                </button>
-              </div>
-
-              {/* Module 3: Members */}
-              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                      03 / ROSTER
-                    </span>
-                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
-                      {members.length} Members
-                    </span>
-                  </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    Member Roster
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
-                    Update advisors, council officers, and domain leads in MongoDB.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white btn-sm"
-                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
-                >
-                  Manage Roster &rarr;
-                </button>
-              </div>
-
-              {/* Module 4: Certificates */}
-              <div className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                    <span className="mono text-accent" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                      04 / CREDENTIALS
-                    </span>
-                    <span className="dark-pill" style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
-                      {certificates.length} Records
-                    </span>
-                  </div>
-                  <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', color: 'var(--text-primary)', fontWeight: 500, marginBottom: '0.35rem' }}>
-                    Certificates
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '1rem' }}>
-                    Issue verified credentials and manage public verification IDs.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
-                  className="btn-white btn-sm"
-                  style={{ width: '100%', justifyContent: 'center', padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
-                >
-                  Manage Credentials &rarr;
-                </button>
-              </div>
-
+              ))}
             </div>
 
             {/* Compact System Footer Bar */}
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.015)', border: 'var(--border-subtle)', borderRadius: 'var(--radius-card-sm)' }}>
-              <div className="mono text-muted" style={{ fontSize: '0.74rem' }}>
-                DB: MongoDB Atlas &bull; JMIT Radaur
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', padding: '0.8rem 1rem', background: '#111113', border: '1px solid #27272a', borderRadius: '8px' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: '#a1a1aa' }}>
+                MongoDB Atlas &bull; ImageKit Storage Ready
               </div>
               <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'center' }}>
-                <span className="mono" style={{ fontSize: '0.72rem', color: '#4ade80' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: '#34d399' }}>
                   &bull; Systems Online
                 </span>
-                <Link to="/verify" target="_blank" className="btn-outline btn-sm" style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem' }}>
+                <Link to="/verify" target="_blank" className="admin-btn-secondary" style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem' }}>
                   Verification Portal &rarr;
                 </Link>
               </div>
@@ -1023,14 +1016,13 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">CATEGORY</label>
                     <select 
                       value={articleForm.category} 
                       onChange={e => setArticleForm(p => ({ ...p, category: e.target.value }))}
                       className="admin-select"
-                      style={{ background: '#10151f' }}
                     >
                       <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
                       <option value="RECRUITMENT">RECRUITMENT</option>
@@ -1261,14 +1253,13 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">CATEGORY</label>
                     <select 
                       value={eventForm.category} 
                       onChange={e => setEventForm(p => ({ ...p, category: e.target.value }))}
                       className="admin-select"
-                      style={{ background: '#10151f' }}
                     >
                       <option value="WORKSHOP">WORKSHOP</option>
                       <option value="HACKATHON">HACKATHON</option>
@@ -1294,7 +1285,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <label className="admin-label">EVENT DATE (OPTIONAL)</label>
@@ -1335,7 +1326,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">VENUE / LOCATION</label>
                     <input 
@@ -1359,7 +1350,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">REGISTRATION LINK (OPTIONAL)</label>
                     <input 
@@ -1486,24 +1477,24 @@ export default function AdminDashboard() {
             {/* Form */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
+                <h2 className="admin-section-heading">
                   {editingMemberId ? 'Edit Member Profile' : 'Add Member to Roster'}
                 </h2>
                 {editingMemberId && (
-                  <button type="button" onClick={resetMemberForm} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                  <button type="button" onClick={resetMemberForm} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
                     + New
                   </button>
                 )}
               </div>
 
               <form onSubmit={handleMemberSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">FULL NAME *</label>
-                    <input 
-                      type="text" 
-                      value={memberForm.name} 
-                      onChange={e => setMemberForm(p => ({ ...p, name: e.target.value }))} 
+                    <input
+                      type="text"
+                      value={memberForm.name}
+                      onChange={e => setMemberForm(p => ({ ...p, name: e.target.value }))}
                       placeholder="e.g. Sourav Dhiman"
                       required
                       className="admin-input"
@@ -1528,12 +1519,12 @@ export default function AdminDashboard() {
                             style={{
                               cursor: 'pointer',
                               padding: '0.3rem 0.55rem',
-                              fontSize: '0.7rem',
-                              borderRadius: '4px',
-                              border: active ? '1px solid #f6f9fe' : '1px solid rgba(226, 238, 255, 0.16)',
-                              background: active ? '#f6f9fe' : '#10151f',
-                              color: active ? '#0f141e' : '#7f8ea3',
-                              fontWeight: active ? 600 : 400,
+                              fontSize: '0.72rem',
+                              borderRadius: '5px',
+                              border: active ? '1px solid #ffffff' : '1px solid #27272a',
+                              background: active ? '#ffffff' : '#09090b',
+                              color: active ? '#09090b' : '#a1a1aa',
+                              fontWeight: active ? 600 : 500,
                               transition: 'all 0.12s ease'
                             }}
                           >
@@ -1547,23 +1538,23 @@ export default function AdminDashboard() {
 
                 <div className="admin-form-group">
                   <label className="admin-label">ROLE / TITLE *</label>
-                  <input 
-                    type="text" 
-                    value={memberForm.role} 
-                    onChange={e => setMemberForm(p => ({ ...p, role: e.target.value }))} 
+                  <input
+                    type="text"
+                    value={memberForm.role}
+                    onChange={e => setMemberForm(p => ({ ...p, role: e.target.value }))}
                     placeholder="e.g. President, Co-Founder & Head of Domain: Full Stack"
                     required
                     className="admin-input"
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">DEPARTMENT / YEAR</label>
-                    <input 
-                      type="text" 
-                      value={memberForm.department} 
-                      onChange={e => setMemberForm(p => ({ ...p, department: e.target.value }))} 
+                    <input
+                      type="text"
+                      value={memberForm.department}
+                      onChange={e => setMemberForm(p => ({ ...p, department: e.target.value }))}
                       placeholder="e.g. B.Tech CSE • 3rd Year"
                       className="admin-input"
                     />
@@ -1571,10 +1562,10 @@ export default function AdminDashboard() {
 
                   <div className="admin-form-group">
                     <label className="admin-label">DISPLAY ORDER</label>
-                    <input 
-                      type="number" 
-                      value={memberForm.order} 
-                      onChange={e => setMemberForm(p => ({ ...p, order: Number(e.target.value) }))} 
+                    <input
+                      type="number"
+                      value={memberForm.order}
+                      onChange={e => setMemberForm(p => ({ ...p, order: Number(e.target.value) }))}
                       className="admin-input"
                     />
                   </div>
@@ -1582,34 +1573,91 @@ export default function AdminDashboard() {
 
                 <div className="admin-form-group">
                   <label className="admin-label">BIO / DIRECTIVE</label>
-                  <textarea 
-                    value={memberForm.bio} 
-                    onChange={e => setMemberForm(p => ({ ...p, bio: e.target.value }))} 
+                  <textarea
+                    value={memberForm.bio}
+                    onChange={e => setMemberForm(p => ({ ...p, bio: e.target.value }))}
                     rows="2"
                     placeholder="Brief description of responsibilities and technical focus..."
                     className="admin-textarea"
-                    style={{ fontSize: '0.82rem' }}
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                {/* Member Photo: Direct ImageKit Upload OR URL */}
+                <div className="admin-form-group">
+                  <label className="admin-label">MEMBER PHOTO (UPLOAD VIA IMAGEKIT OR PASTE URL)</label>
+                  <div className="admin-photo-box">
+                    <div className="admin-photo-preview">
+                      <img
+                        src={memberForm.avatar || '/assets/avatar-placeholder.png'}
+                        alt={memberForm.name || 'Preview'}
+                        onError={(e) => {
+                          e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(memberForm.name || 'CL')}&background=18181b&color=fafafa`;
+                        }}
+                      />
+                    </div>
+                    <div style={{ flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <label
+                          htmlFor="member-photo-upload"
+                          className="admin-btn-secondary"
+                          style={{
+                            padding: '0.38rem 0.72rem',
+                            fontSize: '0.76rem',
+                            cursor: uploadingPhoto ? 'wait' : 'pointer',
+                            opacity: uploadingPhoto ? 0.65 : 1
+                          }}
+                        >
+                          {uploadingPhoto ? 'Uploading...' : 'Upload Photo'}
+                        </label>
+                        <input
+                          id="member-photo-upload"
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingPhoto}
+                          onChange={handleMemberPhotoUpload}
+                          style={{ display: 'none' }}
+                        />
+                        {memberForm.avatar && memberForm.avatar !== '/assets/avatar-placeholder.png' && (
+                          <button
+                            type="button"
+                            onClick={() => setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }))}
+                            className="admin-btn-danger"
+                            style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={memberForm.avatar}
+                        onChange={e => setMemberForm(p => ({ ...p, avatar: e.target.value }))}
+                        placeholder="https://ik.imagekit.io/... or /assets/..."
+                        className="admin-input"
+                        style={{ fontSize: '0.8rem', padding: '0.44rem 0.68rem' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
-                    <label className="admin-label">AVATAR URL</label>
-                    <input 
-                      type="text" 
-                      value={memberForm.avatar} 
-                      onChange={e => setMemberForm(p => ({ ...p, avatar: e.target.value }))} 
-                      placeholder="/assets/avatar-placeholder.png"
+                    <label className="admin-label">PROFILE LINK</label>
+                    <input
+                      type="url"
+                      value={memberForm.profileLink}
+                      onChange={e => setMemberForm(p => ({ ...p, profileLink: e.target.value }))}
+                      placeholder="https://portfolio.dev/..."
                       className="admin-input"
                     />
                   </div>
 
                   <div className="admin-form-group">
                     <label className="admin-label">GITHUB URL</label>
-                    <input 
-                      type="text" 
-                      value={memberForm.github} 
-                      onChange={e => setMemberForm(p => ({ ...p, github: e.target.value }))} 
+                    <input
+                      type="text"
+                      value={memberForm.github}
+                      onChange={e => setMemberForm(p => ({ ...p, github: e.target.value }))}
                       placeholder="https://github.com/..."
                       className="admin-input"
                     />
@@ -1618,27 +1666,21 @@ export default function AdminDashboard() {
 
                 <div className="admin-form-group">
                   <label className="admin-label">LINKEDIN URL</label>
-                  <input 
-                    type="text" 
-                    value={memberForm.linkedin} 
-                    onChange={e => setMemberForm(p => ({ ...p, linkedin: e.target.value }))} 
+                  <input
+                    type="text"
+                    value={memberForm.linkedin}
+                    onChange={e => setMemberForm(p => ({ ...p, linkedin: e.target.value }))}
                     placeholder="https://www.linkedin.com/in/..."
                     className="admin-input"
                   />
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <button 
-                    type="submit" 
-                    disabled={isSubmittingMember}
-                    className="btn-white btn-sm" 
-                    style={{ 
-                      flex: 1, 
-                      justifyContent: 'center', 
-                      padding: '0.55rem',
-                      opacity: isSubmittingMember ? 0.7 : 1,
-                      cursor: isSubmittingMember ? 'not-allowed' : 'pointer'
-                    }}
+                  <button
+                    type="submit"
+                    disabled={isSubmittingMember || uploadingPhoto}
+                    className="admin-btn-primary"
+                    style={{ flex: 1 }}
                   >
                     {isSubmittingMember ? (
                       <span>{editingMemberId ? 'Updating Member...' : 'Saving to Roster...'}</span>
@@ -1647,12 +1689,11 @@ export default function AdminDashboard() {
                     )}
                   </button>
                   {editingMemberId && (
-                    <button 
-                      type="button" 
-                      onClick={resetMemberForm} 
+                    <button
+                      type="button"
+                      onClick={resetMemberForm}
                       disabled={isSubmittingMember}
-                      className="btn-outline btn-sm" 
-                      style={{ padding: '0.55rem 0.85rem' }}
+                      className="admin-btn-secondary"
                     >
                       Cancel
                     </button>
@@ -1665,51 +1706,56 @@ export default function AdminDashboard() {
             {/* Members Roster List */}
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
+                <h3 className="admin-section-heading">
                   Roster ({members.length})
                 </h3>
-                <button type="button" onClick={fetchMembersList} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem', padding: '0.15rem 0.5rem' }}>
+                <button type="button" onClick={fetchMembersList} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
                   Refresh
                 </button>
               </div>
 
               {membersLoading ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading roster...</div>
+                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading roster...</div>
               ) : members.length === 0 ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', padding: '1.5rem 0' }}>No members registered yet.</div>
+                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>No members registered yet.</div>
               ) : (
                 <div className="admin-list-container">
                   {members.map(mem => {
-                    const activeTiers = Array.isArray(mem.tiers) && mem.tiers.length > 0 
-                      ? mem.tiers 
+                    const activeTiers = Array.isArray(mem.tiers) && mem.tiers.length > 0
+                      ? mem.tiers
                       : (mem.tier ? [mem.tier] : ['exec']);
                     return (
-                      <div key={mem._id} className="admin-item-card" style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
-                        <div style={{ width: '34px', height: '34px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#0e1726', border: '1px solid rgba(186, 230, 253, 0.16)' }}>
-                          <img 
-                            src={mem.avatar || "/assets/avatar-placeholder.png"} 
-                            alt={mem.name} 
+                      <div key={mem._id} className="admin-item-card" style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#18181b', border: '1px solid #27272a' }}>
+                          <img
+                            src={mem.avatar || '/assets/avatar-placeholder.png'}
+                            alt={mem.name}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            onError={(e) => { e.target.src = "https://ui-avatars.com/api/?name=" + encodeURIComponent(mem.name) + "&background=111621&color=f6f9fe"; }}
+                            onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(mem.name)}&background=18181b&color=fafafa`; }}
                           />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.25rem' }}>
-                            <h4 style={{ color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.3rem' }}>
+                            <h4 style={{ color: '#fafafa', fontSize: '0.9rem', fontWeight: 600, margin: 0 }}>{mem.name}</h4>
                             <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
                               {activeTiers.map((t, idx) => (
-                                <span key={idx} className="dark-pill" style={{ fontSize: '0.55rem', padding: '0.08rem 0.35rem', flexShrink: 0 }}>
+                                <span key={idx} className="admin-badge" style={{ fontSize: '0.58rem', padding: '0.1rem 0.38rem' }}>
                                   {t === 'head' ? 'DOMAIN HEAD' : t === 'exec' ? 'EXECUTIVE' : t === 'mentor' ? 'MENTOR' : t.toUpperCase()}
                                 </span>
                               ))}
                             </div>
                           </div>
-                          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          <div style={{ fontSize: '0.76rem', color: '#a1a1aa', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {mem.role}
                           </div>
-                          <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem' }}>
-                            <button type="button" onClick={() => handleEditMember(mem)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>Edit</button>
-                            <button type="button" onClick={() => handleDeleteMember(mem._id)} className="btn-outline btn-sm" style={{ padding: '0.15rem 0.45rem', fontSize: '0.68rem', color: 'var(--accent-red-bright)' }}>Remove</button>
+                          <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <button type="button" onClick={() => handleEditMember(mem)} className="admin-btn-secondary" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Edit</button>
+                            <button type="button" onClick={() => handleDeleteMember(mem._id)} className="admin-btn-danger" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Remove</button>
+                            {mem.profileLink && (
+                              <a href={mem.profileLink} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: '#a1a1aa', textDecoration: 'underline', marginLeft: 'auto' }}>
+                                Profile Link
+                              </a>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1758,7 +1804,7 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">STUDENT NAME *</label>
                     <input 
@@ -1795,7 +1841,7 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">RECOGNITION / ROLE</label>
                     <input 

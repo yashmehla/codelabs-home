@@ -107,7 +107,7 @@ router.get('/', async (req, res) => {
   try {
     await ensureMembersSeeded();
     const members = await Member.find({ isActive: { $ne: false } })
-      .select('name role department tier tiers domain bio avatar github linkedin email order isActive')
+      .select('name role department tier tiers domain bio avatar github linkedin profileLink email order isActive')
       .sort({ order: 1, createdAt: 1 })
       .lean();
 
@@ -122,10 +122,74 @@ router.get('/', async (req, res) => {
   }
 });
 
+// POST /api/members/upload-photo - Upload member photo to ImageKit using IMAGEAPI secret (Admin Protected)
+router.post('/upload-photo', authenticateAdmin, async (req, res) => {
+  try {
+    const rawKey = process.env.IMAGEAPI || '';
+    const imageApiKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
+    if (!imageApiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'IMAGEAPI environment secret is not configured on the server.'
+      });
+    }
+
+    const { fileData, fileName, folder } = req.body || {};
+    if (!fileData || typeof fileData !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'fileData (base64 or data URI) is required.'
+      });
+    }
+
+    const safeFileName = String(fileName || `member-${Date.now()}.jpg`)
+      .replace(/[^a-zA-Z0-9._-]/g, '_')
+      .slice(0, 120);
+    const targetFolder = folder && String(folder).startsWith('/')
+      ? String(folder).slice(0, 80)
+      : '/codelabs-members';
+
+    const formData = new FormData();
+    formData.append('file', fileData);
+    formData.append('fileName', safeFileName);
+    formData.append('folder', targetFolder);
+    formData.append('useUniqueFileName', 'true');
+
+    const authToken = Buffer.from(`${imageApiKey}:`).toString('base64');
+    const ikRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${authToken}`
+      },
+      body: formData
+    });
+
+    const ikData = await ikRes.json().catch(() => ({}));
+    if (!ikRes.ok || !ikData.url) {
+      return res.status(ikRes.status >= 400 ? ikRes.status : 502).json({
+        success: false,
+        message: ikData.message || 'ImageKit upload failed.'
+      });
+    }
+
+    res.json({
+      success: true,
+      url: ikData.url,
+      fileId: ikData.fileId || '',
+      name: ikData.name || safeFileName
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to upload photo to ImageKit.'
+    });
+  }
+});
+
 // POST /api/members - Create new member (Admin Protected)
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
-    const { name, role, department, tier, tiers, domain, bio, avatar, github, linkedin, email, order } = req.body;
+    const { name, role, department, tier, tiers, domain, bio, avatar, github, linkedin, profileLink, email, order } = req.body;
 
     if (!name || !role) {
       return res.status(400).json({ success: false, message: 'Name and role are required.' });
@@ -142,6 +206,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
       avatar: avatar || '/assets/avatar-placeholder.png',
       github: github || '',
       linkedin: linkedin || '',
+      profileLink: profileLink || '',
       email: email || '',
       order: Number(order) || 10,
       isActive: true

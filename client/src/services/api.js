@@ -121,6 +121,15 @@ export const updateMember = async (id, memberData, adminKey) => {
   return res.data;
 };
 
+export const uploadMemberPhoto = async ({ fileData, fileName, folder = '/codelabs-members' }, adminKey) => {
+  const res = await api.post(
+    '/members/upload-photo',
+    { fileData, fileName, folder },
+    { headers: { 'x-admin-key': adminKey } }
+  );
+  return res.data;
+};
+
 export const deleteMember = async (id, adminKey) => {
   memoryCache.clear();
   const res = await api.delete(`/members/${id}`, {
