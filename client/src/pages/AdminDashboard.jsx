@@ -26,7 +26,9 @@ import {
   updateMember,
   deleteMember,
   uploadMemberPhoto,
-  deleteMemberPhoto
+  deleteMemberPhoto,
+  mergeMemberAvatar,
+  mergeAllMemberAvatars
 } from '../services/api';
 
 import { setPageSEO } from '../utils/seo';
@@ -140,6 +142,8 @@ export default function AdminDashboard() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadedPhotoFileId, setUploadedPhotoFileId] = useState('');
   const [deletingPhoto, setDeletingPhoto] = useState(false);
+  const [mergingMemberId, setMergingMemberId] = useState('');
+  const [mergingAllAvatars, setMergingAllAvatars] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
 
   const [memberForm, setMemberForm] = useState({
@@ -965,6 +969,64 @@ export default function AdminDashboard() {
       })
       .catch(err => console.error('Failed to load members in admin:', err))
       .finally(() => setMembersLoading(false));
+  };
+
+  const needsImageApiMerge = (mem) =>
+    Boolean(
+      mem?.avatar &&
+      String(mem.avatar).trim() &&
+      !/ik\.imagekit\.io/i.test(mem.avatar) &&
+      !/avatar-placeholder\.png/i.test(mem.avatar)
+    );
+
+  const nonImageKitMembersCount = useMemo(
+    () => members.filter(needsImageApiMerge).length,
+    [members]
+  );
+
+  const handleMergeSingleMemberAvatar = async (mem) => {
+    if (!mem?._id || mergingMemberId || mergingAllAvatars) return;
+    setMergingMemberId(mem._id);
+    setMessage({ text: '', type: '' });
+    const adminKey = getStoredKey();
+    try {
+      const res = await mergeMemberAvatar(mem._id, adminKey);
+      if (res?.data) {
+        setMembers((prev) => prev.map((m) => (m._id === mem._id ? res.data : m)));
+      } else {
+        fetchMembersList();
+      }
+      setMessage({ text: res?.message || `Merged ${mem.name}'s photo to ImageAPI.`, type: 'success' });
+    } catch (err) {
+      setMessage({
+        text: err.response?.data?.message || err.message || 'Failed to merge photo to ImageAPI.',
+        type: 'error'
+      });
+    } finally {
+      setMergingMemberId('');
+    }
+  };
+
+  const handleMergeAllMemberAvatars = async () => {
+    if (mergingAllAvatars || nonImageKitMembersCount === 0) return;
+    setMergingAllAvatars(true);
+    setMessage({ text: '', type: '' });
+    const adminKey = getStoredKey();
+    try {
+      const res = await mergeAllMemberAvatars(adminKey);
+      setMessage({
+        text: res?.message || `Merged ${res?.migratedCount || 0} member avatar(s) to ImageAPI.`,
+        type: res?.failedCount > 0 && res?.migratedCount === 0 ? 'error' : 'success'
+      });
+      fetchMembersList();
+    } catch (err) {
+      setMessage({
+        text: err.response?.data?.message || err.message || 'Failed to merge member avatars.',
+        type: 'error'
+      });
+    } finally {
+      setMergingAllAvatars(false);
+    }
   };
 
   const handleMemberSubmit = async (e) => {
@@ -2122,13 +2184,28 @@ export default function AdminDashboard() {
 
             {/* Members Roster List */}
             <div className="admin-card-compact">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.85rem' }}>
                 <h3 className="admin-section-heading">
                   Roster ({members.length})
                 </h3>
-                <button type="button" onClick={fetchMembersList} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
-                  Refresh
-                </button>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  {nonImageKitMembersCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={mergingAllAvatars}
+                      onClick={handleMergeAllMemberAvatars}
+                      className="admin-btn-primary"
+                      style={{ padding: '0.28rem 0.65rem', fontSize: '0.72rem' }}
+                    >
+                      {mergingAllAvatars
+                        ? 'Merging to ImageAPI...'
+                        : `Merge All to ImageAPI (${nonImageKitMembersCount})`}
+                    </button>
+                  )}
+                  <button type="button" onClick={fetchMembersList} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
+                    Refresh
+                  </button>
+                </div>
               </div>
 
               {membersLoading ? (
@@ -2167,6 +2244,17 @@ export default function AdminDashboard() {
                           </div>
                           <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
                             <button type="button" onClick={() => handleEditMember(mem)} className="admin-btn-secondary" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Edit</button>
+                            {needsImageApiMerge(mem) && (
+                              <button
+                                type="button"
+                                disabled={mergingMemberId === mem._id || mergingAllAvatars}
+                                onClick={() => handleMergeSingleMemberAvatar(mem)}
+                                className="admin-btn-primary"
+                                style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
+                              >
+                                {mergingMemberId === mem._id ? 'Merging...' : 'Merge to ImageAPI'}
+                              </button>
+                            )}
                             <button type="button" onClick={() => handleDeleteMember(mem._id)} className="admin-btn-danger" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Remove</button>
                             {mem.profileLink && (
                               <a href={mem.profileLink} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: '#a1a1aa', textDecoration: 'underline', marginLeft: 'auto' }}>
