@@ -1520,9 +1520,6 @@ export default function AdminDashboard() {
                 Change Password
               </button>
             )}
-            <Link to="/verify" target="_blank" className="admin-btn-secondary">
-              Public Verify &rarr;
-            </Link>
             <button type="button" onClick={handleLogout} className="admin-btn-secondary">
               Sign Out
             </button>
