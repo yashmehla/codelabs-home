@@ -146,6 +146,14 @@ export default function VerifyCertificate() {
 
         {/* Search Bar */}
         <div className="claude-card verify-search-card spotlight-surface">
+          <div className="verify-search-top">
+            <span className="mono" style={{ fontSize: '0.68rem', letterSpacing: '0.1em', color: '#94a3b8', fontWeight: 600 }}>
+              CREDENTIAL LOOKUP
+            </span>
+            <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+              Certificate ID or Roll Number
+            </span>
+          </div>
           <form onSubmit={handleSubmit} className="verify-search-form">
             <span className="verify-search-icon" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -183,15 +191,6 @@ export default function VerifyCertificate() {
               {loading ? 'Verifying...' : 'Verify Credential \u2192'}
             </button>
           </form>
-          <div className="verify-search-meta">
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px rgba(34, 197, 94, 0.65)' }} />
-              Search by Certificate ID or Roll Number
-            </span>
-            <span className="mono" style={{ fontSize: '0.7rem', letterSpacing: '0.04em' }}>
-              OFFICIAL CODELABS REGISTRY
-            </span>
-          </div>
         </div>
 
         {/* State: Loading */}
