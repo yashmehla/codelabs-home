@@ -2782,12 +2782,12 @@ a.leader-portrait-link:hover .leader-linkedin-corner {
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: #0f141e;
-  border: 2px solid rgba(15, 20, 30, 0.14);
+  background: #ffffff;
+  border: 1px solid rgba(15, 20, 30, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(15, 20, 30, 0.14);
+  box-shadow: 0 6px 18px rgba(15, 20, 30, 0.08);
   overflow: hidden;
 }
 

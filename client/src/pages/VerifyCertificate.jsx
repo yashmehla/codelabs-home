@@ -231,13 +231,13 @@ export default function VerifyCertificate() {
               </span>
             </div>
 
-            {/* Recipient Header with Inverted CodeLABS Seal */}
+            {/* Recipient Header with CodeLABS Seal */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', margin: '0.5rem 0 2rem' }}>
               <div className="verify-seal-badge" style={{ marginBottom: '1.1rem' }}>
                 <img
-                  src="/assets/logo-inverted.png"
+                  src="/assets/logo.png"
                   alt="CodeLABS Seal"
-                  style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                  style={{ width: '42px', height: '42px', objectFit: 'contain' }}
                 />
               </div>
               <span className="mono" style={{ color: '#64748b', fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 600 }}>
