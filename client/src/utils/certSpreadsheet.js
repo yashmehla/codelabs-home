@@ -137,3 +137,26 @@ export async function parseCertificateFile(file) {
     rows
   };
 }
+
+export function downloadSampleCertXlsx() {
+  const sampleRows = [
+    {
+      Name: 'Aarav Sharma',
+      'Roll Number': '1221045',
+      Event: 'CodeWars 2026',
+      Role: 'Certificate of Excellence',
+      Track: 'Web Engineering'
+    },
+    {
+      Name: 'Diya Verma',
+      'Roll Number': '1221088',
+      Event: 'CodeWars 2026',
+      Role: 'Participant',
+      Track: 'AI & ML'
+    }
+  ];
+  const worksheet = XLSX.utils.json_to_sheet(sampleRows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Certificates');
+  XLSX.writeFile(workbook, 'codelabs-certificates-template.xlsx');
+}

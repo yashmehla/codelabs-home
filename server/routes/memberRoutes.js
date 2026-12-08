@@ -147,7 +147,7 @@ router.post('/upload-photo', authenticateAdmin, async (req, res) => {
       .slice(0, 120);
     const targetFolder = folder && String(folder).startsWith('/')
       ? String(folder).slice(0, 80)
-      : '/codelabs-members';
+      : '/CodeLABS/Members';
 
     const formData = new FormData();
     formData.append('file', fileData);
@@ -182,6 +182,48 @@ router.post('/upload-photo', authenticateAdmin, async (req, res) => {
     res.status(500).json({
       success: false,
       message: error.message || 'Failed to upload photo to ImageKit.'
+    });
+  }
+});
+
+// DELETE /api/members/upload-photo/:fileId - Delete uploaded photo from ImageKit (Admin Protected)
+router.delete('/upload-photo/:fileId', authenticateAdmin, async (req, res) => {
+  try {
+    const rawKey = process.env.IMAGEAPI || '';
+    const imageApiKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
+    if (!imageApiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'IMAGEAPI environment secret is not configured on the server.'
+      });
+    }
+
+    const fileId = String(req.params.fileId || '').trim();
+    if (!fileId) {
+      return res.status(400).json({ success: false, message: 'fileId is required.' });
+    }
+
+    const authToken = Buffer.from(`${imageApiKey}:`).toString('base64');
+    const ikRes = await fetch(`https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Basic ${authToken}`
+      }
+    });
+
+    if (!ikRes.ok && ikRes.status !== 404) {
+      const ikData = await ikRes.json().catch(() => ({}));
+      return res.status(ikRes.status).json({
+        success: false,
+        message: ikData.message || 'Failed to delete file from ImageKit.'
+      });
+    }
+
+    res.json({ success: true, message: 'Uploaded photo deleted from ImageKit.' });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to delete photo from ImageKit.'
     });
   }
 });

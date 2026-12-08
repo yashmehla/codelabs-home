@@ -20,12 +20,13 @@ import {
   createMember,
   updateMember,
   deleteMember,
-  uploadMemberPhoto
+  uploadMemberPhoto,
+  deleteMemberPhoto
 } from '../services/api';
 
 import { setPageSEO } from '../utils/seo';
 import MarkdownRenderer from '../components/MarkdownRenderer';
-import { parseCertificateFile } from '../utils/certSpreadsheet';
+import { parseCertificateFile, downloadSampleCertXlsx } from '../utils/certSpreadsheet';
 
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
@@ -118,6 +119,8 @@ export default function AdminDashboard() {
   const [membersLoading, setMembersLoading] = useState(false);
   const [isSubmittingMember, setIsSubmittingMember] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadedPhotoFileId, setUploadedPhotoFileId] = useState('');
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
 
   const [memberForm, setMemberForm] = useState({
@@ -753,6 +756,7 @@ export default function AdminDashboard() {
 
   const resetMemberForm = () => {
     setEditingMemberId(null);
+    setUploadedPhotoFileId('');
     setMemberForm({
       name: '',
       role: '',
@@ -806,15 +810,19 @@ export default function AdminDashboard() {
           const dataUri = canvas.toDataURL('image/jpeg', 0.9);
 
           const adminKey = getStoredKey();
+          if (uploadedPhotoFileId) {
+            await deleteMemberPhoto(uploadedPhotoFileId, adminKey).catch(() => {});
+          }
           const uploaded = await uploadMemberPhoto(
-            { fileData: dataUri, fileName: file.name, folder: '/codelabs-members' },
+            { fileData: dataUri, fileName: file.name, folder: '/CodeLABS/Members' },
             adminKey
           );
           if (!uploaded?.success || !uploaded?.url) {
             throw new Error(uploaded?.message || 'ImageKit upload failed.');
           }
+          setUploadedPhotoFileId(uploaded.fileId || '');
           setMemberForm(prev => ({ ...prev, avatar: uploaded.url }));
-          setMessage({ text: `Photo "${file.name}" uploaded to ImageKit.`, type: 'success' });
+          setMessage({ text: `Photo "${file.name}" uploaded to ImageKit (/CodeLABS/Members).`, type: 'success' });
         } catch (err) {
           setMessage({
             text: err.response?.data?.message || err.message || 'Failed to upload photo to ImageKit.',
@@ -832,6 +840,29 @@ export default function AdminDashboard() {
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleResetMemberPhoto = async () => {
+    if (deletingPhoto) return;
+    const adminKey = getStoredKey();
+    if (uploadedPhotoFileId) {
+      setDeletingPhoto(true);
+      try {
+        await deleteMemberPhoto(uploadedPhotoFileId, adminKey);
+        setUploadedPhotoFileId('');
+        setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }));
+        setMessage({ text: 'Uploaded photo deleted from ImageKit storage.', type: 'success' });
+      } catch (err) {
+        setMessage({
+          text: err.response?.data?.message || err.message || 'Failed to delete uploaded photo from ImageKit.',
+          type: 'error'
+        });
+      } finally {
+        setDeletingPhoto(false);
+      }
+      return;
+    }
+    setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }));
   };
 
   // 1. Password Gated Login Screen
@@ -1696,11 +1727,16 @@ export default function AdminDashboard() {
                         {memberForm.avatar && memberForm.avatar !== '/assets/avatar-placeholder.png' && (
                           <button
                             type="button"
-                            onClick={() => setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }))}
+                            disabled={deletingPhoto || uploadingPhoto}
+                            onClick={handleResetMemberPhoto}
                             className="admin-btn-danger"
                             style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
                           >
-                            Reset
+                            {deletingPhoto
+                              ? 'Deleting...'
+                              : uploadedPhotoFileId
+                                ? 'Reset & Delete'
+                                : 'Reset'}
                           </button>
                         )}
                       </div>
@@ -1993,9 +2029,14 @@ export default function AdminDashboard() {
                 <h3 className="admin-section-heading">
                   Mass Upload (Excel / CSV)
                 </h3>
-                <button type="button" onClick={downloadSampleCertCsv} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
-                  Sample CSV
-                </button>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <button type="button" onClick={downloadSampleCertCsv} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
+                    Demo CSV
+                  </button>
+                  <button type="button" onClick={downloadSampleCertXlsx} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
+                    Demo Excel (.xlsx)
+                  </button>
+                </div>
               </div>
               <p style={{ color: '#a1a1aa', fontSize: '0.78rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
                 Upload an <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> sheet. If the 1st column is Certificate ID, those IDs are used; if the 1st column is Name, unique IDs are auto-generated. Blank Event/Role/Track/Date columns inherit from the form above.
