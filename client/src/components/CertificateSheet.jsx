@@ -1,28 +1,144 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 
-/**
- * Official CodeLABS Certificate of Achievement (1000 x 707 base = 2000 x 1414 aspect ratio).
- * Uses the official /assets/certificate-template.png background (with logos & signatures)
- * and overlays only the dynamic recipient text and verification QR code.
- */
-const CertificateSheet = React.forwardRef(function CertificateSheet({ certificate }, ref) {
-  const [qrDataUrl, setQrDataUrl] = useState('');
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
+    img.src = src;
+  });
+}
 
-  useEffect(() => {
-    if (!certificate?.certificateId) return;
-    const verifyUrl = `${window.location.origin}/verify/${encodeURIComponent(certificate.certificateId)}`;
+function wrapTextLines(ctx, text, maxWidth) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = '';
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function drawRichCenteredLine(ctx, segments, centerX, y) {
+  let totalWidth = 0;
+  for (const seg of segments) {
+    ctx.font = seg.font;
+    totalWidth += ctx.measureText(seg.text).width;
+  }
+  let cursorX = centerX - totalWidth / 2;
+  ctx.textAlign = 'left';
+  for (const seg of segments) {
+    ctx.font = seg.font;
+    ctx.fillStyle = seg.color || '#18181b';
+    ctx.fillText(seg.text, cursorX, y);
+    cursorX += ctx.measureText(seg.text).width;
+  }
+  ctx.textAlign = 'center';
+}
+
+/**
+ * Render the 2000x1414 official CodeLABS certificate directly on an HTML5 Canvas.
+ * Fast and reliable on iOS Safari, Android, and Desktop (no html2canvas hangs).
+ */
+export async function renderCertificateDataUrl(certificate) {
+  const width = 2000;
+  const height = 1414;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  const isParticipation =
+    String(certificate.certificateType || '').toLowerCase() === 'participation' ||
+    (!certificate.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(certificate.roleOrRank || '')));
+
+  const templateSrc = isParticipation
+    ? '/assets/certificate-template-participation.png'
+    : '/assets/certificate-template.png';
+
+  const verifyUrl = `${window.location.origin}/verify/${encodeURIComponent(certificate.certificateId)}`;
+
+  const [bgImg, qrUrl] = await Promise.all([
+    loadImage(templateSrc),
     QRCode.toDataURL(verifyUrl, {
-      width: 300,
+      width: 260,
       margin: 1,
       color: { dark: '#09090b', light: '#ffffff' }
     })
-      .then((url) => setQrDataUrl(url))
-      .catch(() => setQrDataUrl(''));
-  }, [certificate?.certificateId]);
+  ]);
 
-  if (!certificate) return null;
+  ctx.drawImage(bgImg, 0, 0, width, height);
 
+  const centerX = width / 2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+
+  // Recipient Name (bolder serif, safely below "Awarded to:" at y~420)
+  ctx.fillStyle = '#09090b';
+  let nameFontSize = 78;
+  ctx.font = `600 ${nameFontSize}px Georgia, "Times New Roman", serif`;
+  while (ctx.measureText(certificate.studentName || '').width > 1560 && nameFontSize > 48) {
+    nameFontSize -= 4;
+    ctx.font = `600 ${nameFontSize}px Georgia, "Times New Roman", serif`;
+  }
+  ctx.fillText(certificate.studentName || '', centerX, 535);
+
+  // Achievement or Participation Line (cleanly above signatures at y~1045)
+  const roleText = certificate.roleOrRank || (isParticipation ? 'Participant' : 'Certificate of Excellence');
+  const eventText = `${certificate.eventOrDomain || ''}${certificate.track ? ` (${certificate.track})` : ''}`;
+
+  const regularFont = '400 31px Inter, "Helvetica Neue", Arial, sans-serif';
+  const boldFont = '700 31px Inter, "Helvetica Neue", Arial, sans-serif';
+
+  const richSegments = isParticipation
+    ? [
+        { text: 'for actively participating in ', font: regularFont },
+        { text: eventText, font: boldFont }
+      ]
+    : [
+        { text: 'for securing ', font: regularFont },
+        { text: roleText, font: boldFont },
+        { text: ' in ', font: regularFont },
+        { text: eventText, font: boldFont }
+      ];
+
+  let segTotalWidth = 0;
+  for (const s of richSegments) {
+    ctx.font = s.font;
+    segTotalWidth += ctx.measureText(s.text).width;
+  }
+
+  let nextY = 612;
+  if (segTotalWidth <= 1560) {
+    drawRichCenteredLine(ctx, richSegments, centerX, nextY);
+    nextY += 54;
+  } else {
+    ctx.font = regularFont;
+    ctx.fillStyle = '#18181b';
+    const fullLine = isParticipation
+      ? `for actively participating in ${eventText}`
+      : `for securing ${roleText} in ${eventText}`;
+    const wrapped = wrapTextLines(ctx, fullLine, 1560);
+    for (const line of wrapped.slice(0, 2)) {
+      ctx.fillText(line, centerX, nextY);
+      nextY += 42;
+    }
+    nextY += 12;
+  }
+
+  // Organizer, Issue Date & Department
   const formattedDate = certificate.issueDate
     ? new Date(certificate.issueDate).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -31,113 +147,89 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
       })
     : '';
 
-  const roleText = certificate.roleOrRank || 'Participant';
+  ctx.font = '400 28px Inter, "Helvetica Neue", Arial, sans-serif';
+  ctx.fillStyle = '#18181b';
+  ctx.fillText(`organized by CodeLABS${formattedDate ? ` on ${formattedDate},` : ','}`, centerX, nextY);
+  nextY += 40;
+  ctx.fillText('CSE Department, JMIT, Radaur.', centerX, nextY);
+
+  // Closing Motivational Line
+  nextY += 58;
+  ctx.font = '400 26px Inter, "Helvetica Neue", Arial, sans-serif';
+  ctx.fillStyle = '#27272a';
+  ctx.fillText(
+    'We hope that this experience strengthens your coding, logical reasoning, and problem-solving',
+    centerX,
+    nextY
+  );
+  ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 36);
+
+  // Bottom-Right QR Replacement
+  const qrImg = await loadImage(qrUrl);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(1710, 1094, 212, 240);
+  ctx.drawImage(qrImg, 1726, 1100, 180, 180);
+
+  ctx.fillStyle = '#09090b';
+  ctx.font = '500 22px Inter, "Helvetica Neue", Arial, sans-serif';
+  ctx.fillText('Scan to verify', 1816, 1302);
+
+  ctx.fillStyle = '#52525b';
+  ctx.font = '500 16px "JetBrains Mono", monospace';
+  ctx.fillText(certificate.certificateId || '', 1816, 1326);
+
+  return canvas.toDataURL('image/jpeg', 0.95);
+}
+
+/**
+ * Responsive Certificate Preview Component backed by the exact same 2000x1414 Canvas output.
+ */
+export default function CertificateSheet({ certificate }) {
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    if (!certificate) return undefined;
+    setError('');
+    renderCertificateDataUrl(certificate)
+      .then((url) => {
+        if (active) setPreviewUrl(url);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Unable to render certificate.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [certificate]);
+
+  if (error) {
+    return (
+      <div style={{ padding: '1.5rem', textAlign: 'center', color: '#dc2626', fontSize: '0.85rem' }}>
+        {error}
+      </div>
+    );
+  }
+
+  if (!previewUrl) {
+    return (
+      <div style={{ padding: '3rem 1rem', textAlign: 'center', color: '#64748b', fontSize: '0.85rem' }}>
+        Rendering certificate preview...
+      </div>
+    );
+  }
 
   return (
-    <div
-      ref={ref}
+    <img
+      src={previewUrl}
+      alt={`CodeLABS Certificate - ${certificate.studentName}`}
       style={{
-        width: '1000px',
-        height: '707px',
-        position: 'relative',
-        backgroundColor: '#ffffff',
-        color: '#09090b',
-        overflow: 'hidden',
-        fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
-        boxSizing: 'border-box',
-        userSelect: 'none'
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+        borderRadius: '6px'
       }}
-    >
-      {/* Official Template Image Background */}
-      <img
-        src="/assets/certificate-template.png"
-        alt="CodeLABS Certificate Template"
-        crossOrigin="anonymous"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'fill',
-          display: 'block',
-          pointerEvents: 'none'
-        }}
-      />
-
-      {/* Dynamic Text Overlay positioned in the open center band below "Awarded to:" */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '31.5%',
-          left: '7.5%',
-          right: '7.5%',
-          textAlign: 'center',
-          zIndex: 2
-        }}
-      >
-        <div
-          style={{
-            fontFamily: "Georgia, 'Times New Roman', serif",
-            fontSize: '43px',
-            fontWeight: 400,
-            color: '#09090b',
-            lineHeight: 1.15,
-            marginBottom: '10px'
-          }}
-        >
-          {certificate.studentName}
-        </div>
-
-        <p style={{ fontSize: '15.5px', lineHeight: 1.48, color: '#18181b', margin: '0 0 8px' }}>
-          for securing <strong>{roleText}</strong> in <strong>{certificate.eventOrDomain}</strong>
-          {certificate.track ? ` (${certificate.track})` : ''}
-          {certificate.rollNumber ? ` • ID: ${certificate.rollNumber}` : ''}
-        </p>
-
-        <p style={{ fontSize: '14.5px', lineHeight: 1.48, color: '#18181b', margin: '0 0 12px' }}>
-          organized by CodeLABS{formattedDate ? ` on ${formattedDate},` : ','}
-          <br />
-          held in CSE Department, JMIT, Radaur.
-        </p>
-
-        <p style={{ fontSize: '14px', lineHeight: 1.45, color: '#18181b', margin: '0 auto', maxWidth: '760px' }}>
-          We hope that this experience strengthens your coding, logical reasoning, and problem-solving
-          <br />
-          abilities and inspires you to take on greater challenges.
-        </p>
-      </div>
-
-      {/* Bottom-Right QR Overlay replacing the template's placeholder QR */}
-      <div
-        style={{
-          position: 'absolute',
-          right: '4.4%',
-          bottom: '7.4%',
-          width: '102px',
-          backgroundColor: '#ffffff',
-          padding: '4px 4px 2px',
-          textAlign: 'center',
-          zIndex: 3
-        }}
-      >
-        {qrDataUrl ? (
-          <img
-            src={qrDataUrl}
-            alt={`QR Verify ${certificate.certificateId}`}
-            style={{ width: '90px', height: '90px', display: 'block', margin: '0 auto' }}
-          />
-        ) : (
-          <div style={{ width: '90px', height: '90px', margin: '0 auto', background: '#f4f4f5' }} />
-        )}
-        <div style={{ fontSize: '11.5px', color: '#09090b', fontWeight: 500, marginTop: '2px', lineHeight: 1.15 }}>
-          Scan to verify
-        </div>
-        <div style={{ fontSize: '8.5px', fontFamily: "'JetBrains Mono', monospace", color: '#52525b', marginTop: '1px', lineHeight: 1.1 }}>
-          {certificate.certificateId}
-        </div>
-      </div>
-    </div>
+    />
   );
-});
-
-export default CertificateSheet;
+}

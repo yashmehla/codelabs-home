@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { verifyCertificate } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 import LabsLogoSvg from '../components/LabsLogoSvg';
-import CertificateSheet from '../components/CertificateSheet';
+import CertificateSheet, { renderCertificateDataUrl } from '../components/CertificateSheet';
 
 export default function VerifyCertificate() {
   const { certId: paramCertId } = useParams();
@@ -31,22 +30,6 @@ export default function VerifyCertificate() {
   const [copied, setCopied] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [showCertPreview, setShowCertPreview] = useState(false);
-  const [previewScale, setPreviewScale] = useState(0.72);
-  const certSheetRef = useRef(null);
-  const previewWrapRef = useRef(null);
-
-  useEffect(() => {
-    if (!showCertPreview || !previewWrapRef.current) return undefined;
-    const el = previewWrapRef.current;
-    const updateScale = () => {
-      const w = el.clientWidth;
-      if (w > 0) setPreviewScale(Math.min(1, w / 1000));
-    };
-    updateScale();
-    const ro = new ResizeObserver(updateScale);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [showCertPreview]);
 
   useEffect(() => {
     setPageSEO({
@@ -101,17 +84,32 @@ export default function VerifyCertificate() {
     setTimeout(() => setCopied(false), 2200);
   };
 
+  const getLinkedInAddUrl = () => {
+    if (!certificate) return 'https://www.linkedin.com';
+    const d = certificate.issueDate ? new Date(certificate.issueDate) : new Date();
+    const issueYear = d.getFullYear();
+    const issueMonth = d.getMonth() + 1;
+    const verifyUrl = `${window.location.origin}/verify/${encodeURIComponent(certificate.certificateId)}`;
+    const certName = certificate.roleOrRank && !/^participant$/i.test(certificate.roleOrRank)
+      ? `${certificate.eventOrDomain} — ${certificate.roleOrRank}`
+      : certificate.eventOrDomain;
+    const params = new URLSearchParams({
+      startTask: 'CERTIFICATION_NAME',
+      name: certName,
+      organizationName: 'CodeLABS JMIT',
+      issueYear: String(issueYear),
+      issueMonth: String(issueMonth),
+      certUrl: verifyUrl,
+      certId: certificate.certificateId
+    });
+    return `https://www.linkedin.com/profile/add?${params.toString()}`;
+  };
+
   const handleDownloadPdf = async () => {
-    if (!certificate || !certSheetRef.current || downloadingPdf) return;
+    if (!certificate || downloadingPdf) return;
     setDownloadingPdf(true);
     try {
-      const canvas = await html2canvas(certSheetRef.current, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-      const imgData = canvas.toDataURL('image/png');
+      const imgData = await renderCertificateDataUrl(certificate);
       const pdf = new jsPDF({
         orientation: 'landscape',
         unit: 'mm',
@@ -119,12 +117,12 @@ export default function VerifyCertificate() {
       });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
       const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
       pdf.save(`${safeId}_CodeLABS_Certificate.pdf`);
     } catch (err) {
       console.error('Failed to generate certificate PDF:', err);
-      alert('Unable to generate PDF right now. Please try Print Receipt.');
+      alert('Unable to generate PDF right now. Please try Print.');
     } finally {
       setDownloadingPdf(false);
     }
@@ -257,26 +255,17 @@ export default function VerifyCertificate() {
             </div>
 
             {/* Certificate ID & Action Bar */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '1rem',
-              paddingTop: '1.25rem',
-              borderTop: '1px solid rgba(15, 20, 30, 0.08)'
-            }}>
+            <div className="verify-actions-footer">
               <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--text-dark-muted)' }}>
                 ID: <span style={{ color: 'var(--text-dark)', fontWeight: 700 }}>{certificate.certificateId}</span>
               </div>
 
-              <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <div className="verify-actions-bar">
                 <button
                   type="button"
                   disabled={downloadingPdf}
                   onClick={handleDownloadPdf}
-                  className="quiz-btn-dark"
-                  style={{ fontSize: '0.8rem', padding: '0.55rem 1.05rem', fontWeight: 600 }}
+                  className="quiz-btn-dark verify-btn-primary"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -285,38 +274,47 @@ export default function VerifyCertificate() {
                   </svg>
                   <span>{downloadingPdf ? 'Generating PDF...' : 'Download e-Copy (PDF)'}</span>
                 </button>
+                <a
+                  href={getLinkedInAddUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="event-cal-btn verify-btn-action"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
+                  </svg>
+                  <span>Add to LinkedIn</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => setShowCertPreview((p) => !p)}
-                  className="event-cal-btn"
-                  style={{ fontSize: '0.8rem', padding: '0.55rem 1rem' }}
+                  className="event-cal-btn verify-btn-action"
                 >
-                  <span>{showCertPreview ? 'Hide Preview' : 'Preview Certificate'}</span>
+                  <span>{showCertPreview ? 'Hide Preview' : 'Preview e-Copy'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={copyVerifyLink}
-                  className="event-cal-btn"
-                  style={{ fontSize: '0.8rem', padding: '0.55rem 1rem' }}
+                  className="event-cal-btn verify-btn-action"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                   </svg>
-                  <span>{copied ? 'Link Copied!' : 'Copy Verification Link'}</span>
+                  <span>{copied ? 'Link Copied!' : 'Copy Link'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="event-cal-btn"
-                  style={{ fontSize: '0.8rem', padding: '0.55rem 1rem' }}
+                  className="event-cal-btn verify-btn-action"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="6 9 6 2 18 2 18 9"></polyline>
                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                     <rect x="6" y="14" width="12" height="8"></rect>
                   </svg>
-                  <span>Print Receipt</span>
+                  <span>Print</span>
                 </button>
               </div>
             </div>
@@ -325,34 +323,10 @@ export default function VerifyCertificate() {
             {showCertPreview && (
               <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(15, 20, 30, 0.08)' }}>
                 <div style={{ borderRadius: '8px', border: '1px solid rgba(15, 20, 30, 0.14)', background: '#f8fafc', padding: '0.5rem' }}>
-                  <div
-                    ref={previewWrapRef}
-                    style={{
-                      width: '100%',
-                      height: `${Math.round(707 * previewScale)}px`,
-                      overflow: 'hidden',
-                      position: 'relative'
-                    }}
-                  >
-                    <div
-                      style={{
-                        transform: `scale(${previewScale})`,
-                        transformOrigin: 'top left',
-                        width: '1000px',
-                        height: '707px'
-                      }}
-                    >
-                      <CertificateSheet certificate={certificate} />
-                    </div>
-                  </div>
+                  <CertificateSheet certificate={certificate} />
                 </div>
               </div>
             )}
-
-            {/* Off-screen Full-Resolution 1000x707 Certificate for Crisp PDF Capture */}
-            <div style={{ position: 'fixed', left: '-10000px', top: 0, pointerEvents: 'none', zIndex: -1 }} aria-hidden="true">
-              <CertificateSheet ref={certSheetRef} certificate={certificate} />
-            </div>
           </article>
         )}
 

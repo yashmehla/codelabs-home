@@ -66,6 +66,8 @@ export async function parseCertificateFile(file) {
         colMap.roleOrRank = idx;
       } else if (colMap.track === undefined && /(track|specialization|stream)/.test(h)) {
         colMap.track = idx;
+      } else if (colMap.certificateType === undefined && /(certificate\s*type|cert\s*type|^type$|category|kind)/.test(h)) {
+        colMap.certificateType = idx;
       } else if (colMap.issueDate === undefined && /(date|issued)/.test(h)) {
         colMap.issueDate = idx;
       }
@@ -91,7 +93,8 @@ export async function parseCertificateFile(file) {
         rollNumber: 2,
         eventOrDomain: 3,
         roleOrRank: 4,
-        track: 5
+        track: 5,
+        certificateType: 6
       };
     } else {
       firstColMode = 'name';
@@ -100,7 +103,8 @@ export async function parseCertificateFile(file) {
         rollNumber: 1,
         eventOrDomain: 2,
         roleOrRank: 3,
-        track: 4
+        track: 4,
+        certificateType: 5
       };
     }
   }
@@ -120,6 +124,11 @@ export async function parseCertificateFile(file) {
 
     if (!studentName) continue;
 
+    const rawType = getCell(colMap.certificateType).toLowerCase();
+    const certificateType = rawType
+      ? (rawType.includes('part') ? 'participation' : 'achievement')
+      : '';
+
     rows.push({
       certificateId: certificateId ? certificateId.toUpperCase() : '',
       studentName,
@@ -127,7 +136,8 @@ export async function parseCertificateFile(file) {
       eventOrDomain: getCell(colMap.eventOrDomain),
       roleOrRank: getCell(colMap.roleOrRank),
       track: getCell(colMap.track),
-      issueDate: getCell(colMap.issueDate)
+      issueDate: getCell(colMap.issueDate),
+      certificateType
     });
   }
 
@@ -144,15 +154,17 @@ export function downloadSampleCertXlsx() {
       Name: 'Aarav Sharma',
       'Roll Number': '1221045',
       Event: 'CodeWars 2026',
-      Role: 'Certificate of Excellence',
-      Track: 'Web Engineering'
+      Role: 'Rank 1',
+      Track: 'Web Engineering',
+      'Certificate Type': 'achievement'
     },
     {
       Name: 'Diya Verma',
       'Roll Number': '1221088',
       Event: 'CodeWars 2026',
       Role: 'Participant',
-      Track: 'AI & ML'
+      Track: 'AI & ML',
+      'Certificate Type': 'participation'
     }
   ];
   const worksheet = XLSX.utils.json_to_sheet(sampleRows);
