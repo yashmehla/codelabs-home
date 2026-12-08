@@ -99,7 +99,7 @@ export default function VerifyCertificate() {
     const params = new URLSearchParams({
       startTask: 'CERTIFICATION_NAME',
       name: certName,
-      organizationName: 'CodeLABS JMIT',
+      organizationName: 'CodeLABS',
       issueYear: String(issueYear),
       issueMonth: String(issueMonth),
       certUrl: verifyUrl,
