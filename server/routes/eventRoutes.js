@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const Event = require('../models/Event');
-const authenticateAdmin = require('../middleware/auth');
+const { requirePermission } = require('../middleware/auth');
+const requireEventsAccess = requirePermission('events');
 
 // GET /api/events - List club events with Lean Query & CDN Caching
 router.get('/', async (req, res) => {
@@ -37,7 +38,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/events - Create new event (Admin Protected)
-router.post('/', authenticateAdmin, async (req, res) => {
+router.post('/', requireEventsAccess, async (req, res) => {
   try {
     const {
       title,
@@ -92,7 +93,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
 });
 
 // PUT /api/events/:id - Update event (Admin Protected)
-router.put('/:id', authenticateAdmin, async (req, res) => {
+router.put('/:id', requireEventsAccess, async (req, res) => {
   try {
     const updated = await Event.findByIdAndUpdate(
       req.params.id,
@@ -115,7 +116,7 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
 });
 
 // DELETE /api/events/:id - Delete event (Admin Protected)
-router.delete('/:id', authenticateAdmin, async (req, res) => {
+router.delete('/:id', requireEventsAccess, async (req, res) => {
   try {
     const deleted = await Event.findByIdAndDelete(req.params.id);
     if (!deleted) {

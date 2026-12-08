@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Article = require('../models/Article');
 const authenticateAdmin = require('../middleware/auth');
+const { requirePermission } = require('../middleware/auth');
+const requireNewsAccess = requirePermission('news');
 
 // Helper to safely escape special characters in regex search inputs
 const escapeRegex = (text) => {
@@ -149,12 +151,13 @@ router.get('/:id', async (req, res) => {
 router.post('/verify-admin', authenticateAdmin, (req, res) => {
   res.json({
     success: true,
-    message: 'Administrative credentials authenticated successfully.'
+    message: 'Administrative credentials authenticated successfully.',
+    user: req.adminUser
   });
 });
 
 // POST /api/articles - Protected Admin Create
-router.post('/', authenticateAdmin, async (req, res) => {
+router.post('/', requireNewsAccess, async (req, res) => {
   try {
     const { title, content, image, coverImage, summary, tags, category, author, customId, slug } = req.body;
 
@@ -201,7 +204,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
 });
 
 // PUT /api/articles/:id - Protected Admin Update
-router.put('/:id', authenticateAdmin, async (req, res) => {
+router.put('/:id', requireNewsAccess, async (req, res) => {
   try {
     const { id } = req.params;
     const { title, content, image, coverImage, summary, tags, category, author, slug, customId } = req.body;
@@ -252,7 +255,7 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
 });
 
 // DELETE /api/articles/:id - Protected Admin Delete
-router.delete('/:id', authenticateAdmin, async (req, res) => {
+router.delete('/:id', requireNewsAccess, async (req, res) => {
   try {
     const { id } = req.params;
 

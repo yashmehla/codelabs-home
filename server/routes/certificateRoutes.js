@@ -1,14 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const Certificate = require('../models/Certificate');
-const authenticateAdmin = require('../middleware/auth');
+const { requirePermission } = require('../middleware/auth');
+const requireCertificatesAccess = requirePermission('certificates');
 
 const escapeRegex = (text) => {
   return typeof text === 'string' ? text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : '';
 };
 
 // Admin: List all certificates
-router.get('/', authenticateAdmin, async (req, res) => {
+router.get('/', requireCertificatesAccess, async (req, res) => {
   try {
     const { search = '', track = '' } = req.query;
     let query = {};
@@ -35,7 +36,7 @@ router.get('/', authenticateAdmin, async (req, res) => {
 });
 
 // Admin: Issue / Create Certificate
-router.post('/', authenticateAdmin, async (req, res) => {
+router.post('/', requireCertificatesAccess, async (req, res) => {
   try {
     const {
       certificateId,
@@ -100,7 +101,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
 });
 
 // Admin: Bulk Issue Certificates from Excel / CSV
-router.post('/bulk', authenticateAdmin, async (req, res) => {
+router.post('/bulk', requireCertificatesAccess, async (req, res) => {
   try {
     const { certificates, defaults = {} } = req.body || {};
     if (!Array.isArray(certificates) || certificates.length === 0) {
@@ -227,7 +228,7 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
 });
 
 // Admin: Bulk Update Certificates (type, issueDate, track, eventOrDomain, roleOrRank)
-router.patch('/bulk-update', authenticateAdmin, async (req, res) => {
+router.patch('/bulk-update', requireCertificatesAccess, async (req, res) => {
   try {
     const { ids, updates = {} } = req.body || {};
     if (!Array.isArray(ids) || ids.length === 0) {
@@ -282,7 +283,7 @@ router.patch('/bulk-update', authenticateAdmin, async (req, res) => {
 });
 
 // Admin: Bulk Revoke / Delete Certificates
-router.post('/bulk-delete', authenticateAdmin, async (req, res) => {
+router.post('/bulk-delete', requireCertificatesAccess, async (req, res) => {
   try {
     const { ids } = req.body || {};
     if (!Array.isArray(ids) || ids.length === 0) {
@@ -458,7 +459,7 @@ router.get('/:certId', async (req, res) => {
 });
 
 // Admin: Update Certificate
-router.put('/:id', authenticateAdmin, async (req, res) => {
+router.put('/:id', requireCertificatesAccess, async (req, res) => {
   try {
     const updated = await Certificate.findByIdAndUpdate(
       req.params.id,
@@ -481,7 +482,7 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
 });
 
 // Admin: Delete / Revoke Certificate
-router.delete('/:id', authenticateAdmin, async (req, res) => {
+router.delete('/:id', requireCertificatesAccess, async (req, res) => {
   try {
     const deleted = await Certificate.findByIdAndDelete(req.params.id);
     if (!deleted) {

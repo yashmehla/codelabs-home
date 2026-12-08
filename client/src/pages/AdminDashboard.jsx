@@ -27,7 +27,14 @@ import {
   deleteMember,
   uploadMemberPhoto,
   deleteMemberPhoto,
-  mergeMemberAvatar
+  mergeMemberAvatar,
+  loginAdmin,
+  getAdminMe,
+  changeAdminPassword,
+  getAdminUsers,
+  createAdminUser,
+  updateAdminUser,
+  deleteAdminUser
 } from '../services/api';
 
 import { setPageSEO } from '../utils/seo';
@@ -56,12 +63,37 @@ const getArticleTag = (article) => {
   return 'ANNOUNCEMENT';
 };
 
+const PERMISSION_OPTIONS = [
+  { key: 'news', label: 'Newsroom & Articles' },
+  { key: 'events', label: 'Events & Operations' },
+  { key: 'certificates', label: 'Certificate Generation' },
+  { key: 'members', label: 'Media & Member Head' }
+];
+
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loginUsername, setLoginUsername] = useState('admin');
   const [passcode, setPasscode] = useState('');
+  const [currentUser, setCurrentUser] = useState(null);
   const [authError, setAuthError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
-  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'news' | 'events' | 'certificates' | 'members'
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'news' | 'events' | 'certificates' | 'members' | 'staff'
+
+  // Accounts & Roles State (Superuser) + Self Password Change
+  const [staffUsers, setStaffUsers] = useState([]);
+  const [staffLoading, setStaffLoading] = useState(false);
+  const [editingStaffId, setEditingStaffId] = useState(null);
+  const [isSubmittingStaff, setIsSubmittingStaff] = useState(false);
+  const [staffForm, setStaffForm] = useState({
+    username: '',
+    displayName: '',
+    password: '',
+    roleLabel: 'Operator',
+    permissions: ['news']
+  });
+  const [showChangePwd, setShowChangePwd] = useState(false);
+  const [pwdForm, setPwdForm] = useState({ currentPassword: '', newPassword: '', displayName: '' });
+  const [isChangingPwd, setIsChangingPwd] = useState(false);
 
   // Common Feedback Message
   const [message, setMessage] = useState({ text: '', type: '' });
@@ -171,21 +203,24 @@ export default function AdminDashboard() {
 
     const savedPass = localStorage.getItem(ADMIN_PASS_STORAGE_KEY);
     if (savedPass) {
-      verifyAdmin(savedPass)
-        .then(() => {
+      getAdminMe(savedPass)
+        .then((res) => {
+          const user = res?.user || {
+            userId: 'admin',
+            username: 'admin',
+            displayName: 'Superuser',
+            isSuperuser: true,
+            permissions: ['news', 'events', 'certificates', 'members', 'staff']
+          };
+          setCurrentUser(user);
           setIsAuthenticated(true);
-          loadAllData(savedPass);
+          loadAllData(savedPass, user);
         })
         .catch(() => {
-          const viteSecret = import.meta.env.VITE_ADMIN_SECRET_KEY;
-          if (viteSecret && savedPass === viteSecret) {
-            setIsAuthenticated(true);
-            loadAllData(savedPass);
-          } else {
-            localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
-            localStorage.removeItem(ADMIN_STORAGE_KEY);
-            setIsAuthenticated(false);
-          }
+          localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
+          localStorage.removeItem(ADMIN_STORAGE_KEY);
+          setCurrentUser(null);
+          setIsAuthenticated(false);
         });
     }
   }, []);
@@ -194,12 +229,35 @@ export default function AdminDashboard() {
     return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || passcode || '';
   };
 
-  const loadAllData = (key) => {
+  const hasPerm = (perm) => {
+    if (!currentUser) return false;
+    if (currentUser.isSuperuser) return true;
+    return Array.isArray(currentUser.permissions) && currentUser.permissions.includes(perm);
+  };
+
+  const fetchStaffUsersList = (key) => {
     const adminKey = key || getStoredKey();
-    fetchArticlesList();
-    fetchEventsList();
-    fetchCertificatesList(adminKey);
-    fetchMembersList();
+    setStaffLoading(true);
+    getAdminUsers(adminKey)
+      .then((res) => {
+        if (res && Array.isArray(res.users)) {
+          setStaffUsers(res.users);
+        }
+      })
+      .catch((err) => console.error('Failed to load staff users:', err))
+      .finally(() => setStaffLoading(false));
+  };
+
+  const loadAllData = (key, userObj) => {
+    const adminKey = key || getStoredKey();
+    const u = userObj || currentUser;
+    const canAll = Boolean(u?.isSuperuser);
+    const perms = Array.isArray(u?.permissions) ? u.permissions : [];
+    if (canAll || perms.includes('news')) fetchArticlesList();
+    if (canAll || perms.includes('events')) fetchEventsList();
+    if (canAll || perms.includes('certificates')) fetchCertificatesList(adminKey);
+    if (canAll || perms.includes('members')) fetchMembersList();
+    if (canAll) fetchStaffUsersList(adminKey);
   };
 
   const handleLogin = async (e) => {
@@ -207,24 +265,21 @@ export default function AdminDashboard() {
     setAuthError('');
     setIsVerifying(true);
 
+    const cleanUsername = (loginUsername || 'admin').trim().toLowerCase();
     const cleanPasscode = passcode.trim();
 
     try {
-      await verifyAdmin(cleanPasscode);
-      localStorage.setItem(ADMIN_STORAGE_KEY, "granted");
-      localStorage.setItem(ADMIN_PASS_STORAGE_KEY, cleanPasscode);
+      const res = await loginAdmin({ username: cleanUsername, password: cleanPasscode });
+      const token = res?.token || cleanPasscode;
+      const user = res?.user;
+      localStorage.setItem(ADMIN_STORAGE_KEY, 'granted');
+      localStorage.setItem(ADMIN_PASS_STORAGE_KEY, token);
+      setCurrentUser(user);
       setIsAuthenticated(true);
-      loadAllData(cleanPasscode);
+      setActiveTab('home');
+      loadAllData(token, user);
     } catch (err) {
-      const viteSecret = import.meta.env.VITE_ADMIN_SECRET_KEY;
-      if (viteSecret && cleanPasscode === viteSecret) {
-        localStorage.setItem(ADMIN_STORAGE_KEY, "granted");
-        localStorage.setItem(ADMIN_PASS_STORAGE_KEY, cleanPasscode);
-        setIsAuthenticated(true);
-        loadAllData(cleanPasscode);
-      } else {
-        setAuthError(err.response?.data?.message || 'Invalid Admin Secret Key. Access denied.');
-      }
+      setAuthError(err.response?.data?.message || 'Invalid username or password. Access denied.');
     } finally {
       setIsVerifying(false);
     }
@@ -234,7 +289,107 @@ export default function AdminDashboard() {
     localStorage.removeItem(ADMIN_STORAGE_KEY);
     localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
     setIsAuthenticated(false);
+    setCurrentUser(null);
     setPasscode('');
+    setShowChangePwd(false);
+    setActiveTab('home');
+  };
+
+  const toggleStaffPermission = (permKey) => {
+    setStaffForm((prev) => {
+      const exists = prev.permissions.includes(permKey);
+      const next = exists
+        ? prev.permissions.filter((p) => p !== permKey)
+        : [...prev.permissions, permKey];
+      return {
+        ...prev,
+        permissions: next,
+        roleLabel: next.length === PERMISSION_OPTIONS.length ? 'Admin' : 'Operator'
+      };
+    });
+  };
+
+  const resetStaffForm = () => {
+    setEditingStaffId(null);
+    setStaffForm({
+      username: '',
+      displayName: '',
+      password: '',
+      roleLabel: 'Operator',
+      permissions: ['news']
+    });
+  };
+
+  const handleStaffSubmit = async (e) => {
+    e.preventDefault();
+    setMessage({ text: '', type: '' });
+    if (isSubmittingStaff) return;
+    setIsSubmittingStaff(true);
+    const adminKey = getStoredKey();
+
+    try {
+      if (editingStaffId) {
+        const payload = {
+          displayName: staffForm.displayName,
+          roleLabel: staffForm.roleLabel,
+          permissions: staffForm.permissions
+        };
+        if (staffForm.password.trim()) {
+          payload.password = staffForm.password.trim();
+        }
+        const res = await updateAdminUser(editingStaffId, payload, adminKey);
+        setMessage({ text: res?.message || 'Account updated.', type: 'success' });
+      } else {
+        const res = await createAdminUser(staffForm, adminKey);
+        setMessage({ text: res?.message || 'Account created.', type: 'success' });
+      }
+      resetStaffForm();
+      fetchStaffUsersList(adminKey);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || err.message || 'Failed to save account.', type: 'error' });
+    } finally {
+      setIsSubmittingStaff(false);
+    }
+  };
+
+  const handleToggleStaffActive = async (u) => {
+    const adminKey = getStoredKey();
+    try {
+      const res = await updateAdminUser(u._id, { active: !u.active }, adminKey);
+      setMessage({ text: res?.message || 'Updated account status.', type: 'success' });
+      fetchStaffUsersList(adminKey);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to update status.', type: 'error' });
+    }
+  };
+
+  const handleDeleteStaff = async (u) => {
+    const adminKey = getStoredKey();
+    try {
+      const res = await deleteAdminUser(u._id, adminKey);
+      setMessage({ text: res?.message || 'Account deleted.', type: 'success' });
+      fetchStaffUsersList(adminKey);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to delete account.', type: 'error' });
+    }
+  };
+
+  const handleChangeOwnPassword = async (e) => {
+    e.preventDefault();
+    if (isChangingPwd) return;
+    setIsChangingPwd(true);
+    setMessage({ text: '', type: '' });
+    try {
+      const res = await changeAdminPassword(pwdForm, getStoredKey());
+      if (res?.user) setCurrentUser(res.user);
+      setMessage({ text: res?.message || 'Password updated successfully.', type: 'success' });
+      setPwdForm({ currentPassword: '', newPassword: '', displayName: '' });
+      setShowChangePwd(false);
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to change password.', type: 'error' });
+    } finally {
+      setIsChangingPwd(false);
+    }
   };
 
   /* ==========================================================================
@@ -1268,11 +1423,24 @@ export default function AdminDashboard() {
 
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div className="admin-form-group">
-                <label htmlFor="admin-secret-input" className="admin-label">Secret Key</label>
+                <label htmlFor="admin-username-input" className="admin-label">Username</label>
+                <input
+                  id="admin-username-input"
+                  type="text"
+                  placeholder="admin or operator username"
+                  value={loginUsername}
+                  onChange={e => setLoginUsername(e.target.value)}
+                  required
+                  className="admin-input"
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <label htmlFor="admin-secret-input" className="admin-label">Password / Secret Key</label>
                 <input
                   id="admin-secret-input"
                   type="password"
-                  placeholder="Enter access key"
+                  placeholder="Enter password"
                   value={passcode}
                   onChange={e => setPasscode(e.target.value)}
                   required
@@ -1324,6 +1492,23 @@ export default function AdminDashboard() {
           </div>
 
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            {currentUser && (
+              <span className="admin-badge" style={{ padding: '0.32rem 0.65rem', fontSize: '0.72rem' }}>
+                {currentUser.displayName} (@{currentUser.username}) &bull; {currentUser.isSuperuser ? 'SUPERUSER' : (currentUser.roleLabel || 'OPERATOR').toUpperCase()}
+              </span>
+            )}
+            {currentUser && !currentUser.isSuperuser && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPwdForm({ currentPassword: '', newPassword: '', displayName: currentUser.displayName || '' });
+                  setShowChangePwd((p) => !p);
+                }}
+                className="admin-btn-secondary"
+              >
+                Change Password
+              </button>
+            )}
             <Link to="/verify" target="_blank" className="admin-btn-secondary">
               Public Verify &rarr;
             </Link>
@@ -1333,13 +1518,62 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Self Password & Profile Update Panel (Non-Superuser Accounts) */}
+        {showChangePwd && currentUser && !currentUser.isSuperuser && (
+          <div className="admin-card-compact" style={{ marginBottom: '1.15rem', padding: '1rem 1.2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+              <h3 className="admin-section-heading" style={{ margin: 0 }}>Account Settings (@{currentUser.username})</h3>
+              <button type="button" onClick={() => setShowChangePwd(false)} className="admin-btn-secondary" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Close</button>
+            </div>
+            <form onSubmit={handleChangeOwnPassword} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.65rem', alignItems: 'end' }}>
+              <div className="admin-form-group" style={{ margin: 0 }}>
+                <label className="admin-label">DISPLAY NAME</label>
+                <input
+                  type="text"
+                  value={pwdForm.displayName}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, displayName: e.target.value }))}
+                  className="admin-input"
+                  placeholder="Display Name"
+                />
+              </div>
+              <div className="admin-form-group" style={{ margin: 0 }}>
+                <label className="admin-label">CURRENT PASSWORD *</label>
+                <input
+                  type="password"
+                  value={pwdForm.currentPassword}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, currentPassword: e.target.value }))}
+                  required
+                  className="admin-input"
+                  placeholder="Current password"
+                />
+              </div>
+              <div className="admin-form-group" style={{ margin: 0 }}>
+                <label className="admin-label">NEW PASSWORD * (MIN 6)</label>
+                <input
+                  type="password"
+                  value={pwdForm.newPassword}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
+                  required
+                  minLength={6}
+                  className="admin-input"
+                  placeholder="New password"
+                />
+              </div>
+              <button type="submit" disabled={isChangingPwd} className="admin-btn-primary" style={{ padding: '0.52rem 0.9rem' }}>
+                {isChangingPwd ? 'Saving...' : 'Update Password'}
+              </button>
+            </form>
+          </div>
+        )}
+
         {/* KPI Summary Cards */}
         <div className="admin-stats-grid">
           {[
-            { key: 'news', label: 'Articles', value: articles.length, sub: 'News & dispatches' },
-            { key: 'events', label: 'Events', value: events.length, sub: 'Workshops & sprints' },
-            { key: 'members', label: 'Members', value: members.length, sub: 'Council & leads' },
-            { key: 'certificates', label: 'Certificates', value: certificates.length, sub: 'Issued credentials' }
+            ...(hasPerm('news') ? [{ key: 'news', label: 'Articles', value: articles.length, sub: 'News & dispatches' }] : []),
+            ...(hasPerm('events') ? [{ key: 'events', label: 'Events', value: events.length, sub: 'Workshops & sprints' }] : []),
+            ...(hasPerm('members') ? [{ key: 'members', label: 'Members', value: members.length, sub: 'Council & leads' }] : []),
+            ...(hasPerm('certificates') ? [{ key: 'certificates', label: 'Certificates', value: certificates.length, sub: 'Issued credentials' }] : []),
+            ...(currentUser?.isSuperuser ? [{ key: 'staff', label: 'Accounts', value: staffUsers.length, sub: 'Admins & operators' }] : [])
           ].map((stat) => (
             <button
               key={stat.key}
@@ -1364,37 +1598,55 @@ export default function AdminDashboard() {
             Overview
           </button>
 
-          <button
-            type="button"
-            onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
-            className={`admin-tab-btn ${activeTab === 'news' ? 'active' : ''}`}
-          >
-            News <span className="admin-tab-count">{articles.length}</span>
-          </button>
+          {hasPerm('news') && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('news'); setMessage({ text: '', type: '' }); }}
+              className={`admin-tab-btn ${activeTab === 'news' ? 'active' : ''}`}
+            >
+              News <span className="admin-tab-count">{articles.length}</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
-            className={`admin-tab-btn ${activeTab === 'events' ? 'active' : ''}`}
-          >
-            Events <span className="admin-tab-count">{events.length}</span>
-          </button>
+          {hasPerm('events') && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('events'); setMessage({ text: '', type: '' }); }}
+              className={`admin-tab-btn ${activeTab === 'events' ? 'active' : ''}`}
+            >
+              Events <span className="admin-tab-count">{events.length}</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
-            className={`admin-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
-          >
-            Members <span className="admin-tab-count">{members.length}</span>
-          </button>
+          {hasPerm('members') && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('members'); setMessage({ text: '', type: '' }); }}
+              className={`admin-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
+            >
+              Members <span className="admin-tab-count">{members.length}</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
-            className={`admin-tab-btn ${activeTab === 'certificates' ? 'active' : ''}`}
-          >
-            Certificates <span className="admin-tab-count">{certificates.length}</span>
-          </button>
+          {hasPerm('certificates') && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('certificates'); setMessage({ text: '', type: '' }); }}
+              className={`admin-tab-btn ${activeTab === 'certificates' ? 'active' : ''}`}
+            >
+              Certificates <span className="admin-tab-count">{certificates.length}</span>
+            </button>
+          )}
+
+          {currentUser?.isSuperuser && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('staff'); setMessage({ text: '', type: '' }); }}
+              className={`admin-tab-btn ${activeTab === 'staff' ? 'active' : ''}`}
+            >
+              Accounts &amp; Roles <span className="admin-tab-count">{staffUsers.length}</span>
+            </button>
+          )}
         </div>
 
         {/* Global Feedback Alert */}
@@ -1424,10 +1676,11 @@ export default function AdminDashboard() {
           <div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '0.9rem', marginBottom: '1.25rem' }}>
               {[
-                { key: 'news', num: '01 / NEWSROOM', title: 'News & Articles', count: `${articles.length} Articles`, desc: 'Publish announcements, recruitment notices, and technical dispatches.', cta: 'Manage News' },
-                { key: 'events', num: '02 / EVENTS', title: 'Events & Sprints', count: `${events.length} Events`, desc: 'Schedule competitions, bootcamps, and technical workshops.', cta: 'Manage Events' },
-                { key: 'members', num: '03 / ROSTER', title: 'Member Roster', count: `${members.length} Members`, desc: 'Update advisors, council officers, photos, and profile links.', cta: 'Manage Roster' },
-                { key: 'certificates', num: '04 / CREDENTIALS', title: 'Certificates', count: `${certificates.length} Records`, desc: 'Issue verified credentials and manage public verification IDs.', cta: 'Manage Credentials' }
+                ...(hasPerm('news') ? [{ key: 'news', num: '01 / NEWSROOM', title: 'News & Articles', count: `${articles.length} Articles`, desc: 'Publish announcements, recruitment notices, and technical dispatches.', cta: 'Manage News' }] : []),
+                ...(hasPerm('events') ? [{ key: 'events', num: '02 / EVENTS', title: 'Events & Sprints', count: `${events.length} Events`, desc: 'Schedule competitions, bootcamps, and technical workshops.', cta: 'Manage Events' }] : []),
+                ...(hasPerm('members') ? [{ key: 'members', num: '03 / ROSTER', title: 'Member Roster', count: `${members.length} Members`, desc: 'Update advisors, council officers, photos, and profile links.', cta: 'Manage Roster' }] : []),
+                ...(hasPerm('certificates') ? [{ key: 'certificates', num: '04 / CREDENTIALS', title: 'Certificates', count: `${certificates.length} Records`, desc: 'Issue verified credentials and manage public verification IDs.', cta: 'Manage Credentials' }] : []),
+                ...(currentUser?.isSuperuser ? [{ key: 'staff', num: '05 / ACCESS', title: 'Accounts & Roles', count: `${staffUsers.length} Accounts`, desc: 'Create admin and operator accounts with granular module permissions.', cta: 'Manage Accounts' }] : [])
               ].map((mod) => (
                 <div key={mod.key} className="admin-card-compact" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem' }}>
                   <div>
@@ -3028,6 +3281,233 @@ export default function AdminDashboard() {
                 )}
               </div>
             )}
+          </div>
+        )}
+        {/* ====================================================================
+            TAB 5: ACCOUNTS & ROLES (SUPERUSER ONLY)
+            ==================================================================== */}
+        {activeTab === 'staff' && currentUser?.isSuperuser && (
+          <div className="admin-split-grid">
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h2 className="admin-section-heading" style={{ margin: 0 }}>
+                  {editingStaffId ? 'Edit Account' : 'Create Admin / Operator'}
+                </h2>
+                {editingStaffId && (
+                  <button type="button" onClick={resetStaffForm} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
+                    + New
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleStaffSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                <div className="admin-form-grid-2">
+                  <div className="admin-form-group">
+                    <label className="admin-label">USERNAME *</label>
+                    <input
+                      type="text"
+                      value={staffForm.username}
+                      onChange={(e) => setStaffForm((p) => ({ ...p, username: e.target.value }))}
+                      placeholder="e.g. yash.ops"
+                      required
+                      disabled={Boolean(editingStaffId)}
+                      className="admin-input"
+                      style={{ fontFamily: 'var(--font-mono)', opacity: editingStaffId ? 0.6 : 1 }}
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label className="admin-label">DISPLAY NAME *</label>
+                    <input
+                      type="text"
+                      value={staffForm.displayName}
+                      onChange={(e) => setStaffForm((p) => ({ ...p, displayName: e.target.value }))}
+                      placeholder="e.g. Yash Mehla"
+                      required
+                      className="admin-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-form-grid-2">
+                  <div className="admin-form-group">
+                    <label className="admin-label">
+                      {editingStaffId ? 'NEW PASSWORD (OPTIONAL)' : 'PASSWORD * (MIN 6)'}
+                    </label>
+                    <input
+                      type="password"
+                      value={staffForm.password}
+                      onChange={(e) => setStaffForm((p) => ({ ...p, password: e.target.value }))}
+                      placeholder={editingStaffId ? 'Leave blank to keep current' : 'Set initial password'}
+                      required={!editingStaffId}
+                      minLength={editingStaffId ? undefined : 6}
+                      className="admin-input"
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label className="admin-label">ROLE TITLE</label>
+                    <input
+                      type="text"
+                      value={staffForm.roleLabel}
+                      onChange={(e) => setStaffForm((p) => ({ ...p, roleLabel: e.target.value }))}
+                      placeholder="e.g. Admin / Certificate Lead"
+                      className="admin-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-form-group">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                    <label className="admin-label" style={{ margin: 0 }}>MODULE PERMISSIONS</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const allKeys = PERMISSION_OPTIONS.map((o) => o.key);
+                        const hasAll = staffForm.permissions.length === allKeys.length;
+                        setStaffForm((p) => ({
+                          ...p,
+                          permissions: hasAll ? [] : allKeys,
+                          roleLabel: hasAll ? 'Operator' : 'Admin'
+                        }));
+                      }}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.18rem 0.52rem', fontSize: '0.68rem' }}
+                    >
+                      {staffForm.permissions.length === PERMISSION_OPTIONS.length ? 'Clear All' : 'Select All (Full Admin)'}
+                    </button>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.5rem' }}>
+                    {PERMISSION_OPTIONS.map((opt) => {
+                      const checked = staffForm.permissions.includes(opt.key);
+                      return (
+                        <label
+                          key={opt.key}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            padding: '0.5rem 0.65rem',
+                            borderRadius: '6px',
+                            border: checked ? '1px solid #fafafa' : '1px solid #27272a',
+                            background: checked ? '#18181b' : '#09090b',
+                            color: checked ? '#fafafa' : '#a1a1aa',
+                            fontSize: '0.78rem',
+                            cursor: 'pointer',
+                            userSelect: 'none'
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleStaffPermission(opt.key)}
+                            style={{ accentColor: '#ffffff', width: '15px', height: '15px' }}
+                          />
+                          <span>{opt.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button type="submit" disabled={isSubmittingStaff} className="admin-btn-primary" style={{ flex: 1 }}>
+                    {isSubmittingStaff ? 'Saving...' : editingStaffId ? 'Update Account' : 'Create Account'}
+                  </button>
+                  {editingStaffId && (
+                    <button type="button" onClick={resetStaffForm} className="admin-btn-secondary">
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+                <h3 className="admin-section-heading">Accounts ({staffUsers.length})</h3>
+                <button type="button" onClick={() => fetchStaffUsersList()} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
+                  Refresh
+                </button>
+              </div>
+
+              {staffLoading ? (
+                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading accounts...</div>
+              ) : staffUsers.length === 0 ? (
+                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>No operator accounts created yet.</div>
+              ) : (
+                <div className="admin-list-container">
+                  {staffUsers.map((u) => (
+                    <div key={u._id} className="admin-item-card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <div>
+                          <div style={{ color: '#fafafa', fontWeight: 600, fontSize: '0.9rem' }}>{u.displayName}</div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: '#a1a1aa' }}>
+                            @{u.username} &bull; {u.roleLabel || 'Operator'}
+                          </div>
+                        </div>
+                        <span
+                          className="admin-badge"
+                          style={{
+                            color: u.active ? '#6ee7b7' : '#fda4af',
+                            borderColor: u.active ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)',
+                            background: u.active ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)'
+                          }}
+                        >
+                          {u.active ? 'ACTIVE' : 'DISABLED'}
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                        {(u.permissions || []).length === 0 ? (
+                          <span style={{ fontSize: '0.72rem', color: '#71717a' }}>No permissions assigned</span>
+                        ) : (
+                          u.permissions.map((p) => (
+                            <span key={p} className="admin-badge" style={{ fontSize: '0.64rem', padding: '0.14rem 0.45rem' }}>
+                              {p.toUpperCase()}
+                            </span>
+                          ))
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.6rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingStaffId(u._id);
+                            setStaffForm({
+                              username: u.username,
+                              displayName: u.displayName,
+                              password: '',
+                              roleLabel: u.roleLabel || 'Operator',
+                              permissions: Array.isArray(u.permissions) ? u.permissions : []
+                            });
+                          }}
+                          className="admin-btn-secondary"
+                          style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
+                        >
+                          Edit / Reset Password
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStaffActive(u)}
+                          className="admin-btn-secondary"
+                          style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
+                        >
+                          {u.active ? 'Disable' : 'Enable'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStaff(u)}
+                          className="admin-btn-danger"
+                          style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
