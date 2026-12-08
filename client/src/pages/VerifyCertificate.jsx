@@ -24,6 +24,7 @@ export default function VerifyCertificate() {
 
   const [searchInput, setSearchInput] = useState(initialId);
   const [certificate, setCertificate] = useState(null);
+  const [matchedCerts, setMatchedCerts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -53,13 +54,15 @@ export default function VerifyCertificate() {
     setSearched(true);
     setErrorMsg('');
     setCertificate(null);
+    setMatchedCerts([]);
 
     try {
       const res = await verifyCertificate(cleanId);
       if (res && res.data) {
         setCertificate(res.data);
+        setMatchedCerts(Array.isArray(res.matches) ? res.matches : []);
       } else {
-        setErrorMsg('No active certificate found matching this Certificate ID.');
+        setErrorMsg('No active certificate found matching this Certificate ID or Roll Number.');
       }
     } catch (err) {
       setErrorMsg(err.response?.data?.message || 'Certificate verification failed or record is invalid.');
@@ -146,7 +149,7 @@ export default function VerifyCertificate() {
           <form onSubmit={handleSubmit} className="verify-search-form">
             <input
               type="text"
-              placeholder="Enter Certificate ID (e.g. CL-2026-FSD-042)..."
+              placeholder="Enter Certificate ID or Roll Number (e.g. CL-2026-FSD-042 or 1223001)..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="verify-search-input"
@@ -160,7 +163,7 @@ export default function VerifyCertificate() {
             </button>
           </form>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.85rem', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <span>Certificate IDs are formatted with prefix <code>CL-</code></span>
+            <span>Search by Certificate ID (prefix <code>CL-</code>) or Roll Number</span>
             <span>Official CodeLABS Registry</span>
           </div>
         </div>
@@ -172,6 +175,40 @@ export default function VerifyCertificate() {
             <p style={{ marginTop: '1.25rem', color: 'var(--text-dark-muted)', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
               Querying cryptographically signed registry records...
             </p>
+          </div>
+        )}
+
+        {/* Multiple Credentials Found for Roll Number */}
+        {!loading && matchedCerts.length > 1 && certificate && (
+          <div className="claude-card" style={{ padding: '0.95rem 1.15rem', marginBottom: '1.25rem' }}>
+            <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+              FOUND {matchedCerts.length} CREDENTIALS FOR THIS ROLL NUMBER — SELECT ONE TO VIEW:
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {matchedCerts.map((m) => {
+                const isSelected = m._id === certificate._id;
+                return (
+                  <button
+                    key={m._id}
+                    type="button"
+                    onClick={() => setCertificate(m)}
+                    style={{
+                      padding: '0.45rem 0.75rem',
+                      borderRadius: '6px',
+                      border: isSelected ? '1px solid #fafafa' : '1px solid #3f3f46',
+                      background: isSelected ? '#fafafa' : '#18181b',
+                      color: isSelected ? '#09090b' : '#e4e4e7',
+                      fontSize: '0.78rem',
+                      fontWeight: isSelected ? 600 : 500,
+                      cursor: 'pointer',
+                      textAlign: 'left'
+                    }}
+                  >
+                    {m.eventOrDomain}{m.roleOrRank ? ` (${m.roleOrRank})` : ''} &bull; <span className="mono">{m.certificateId}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
