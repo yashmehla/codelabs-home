@@ -123,7 +123,8 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
       ? 'achievement'
       : 'participation';
     const defaultTrack = String(defaults.track || 'General / Club Event').trim();
-    const defaultDate = defaults.issueDate ? new Date(defaults.issueDate) : new Date();
+    const parsedDefaultDate = defaults.issueDate ? new Date(defaults.issueDate) : new Date();
+    const defaultDate = Number.isNaN(parsedDefaultDate.getTime()) ? new Date() : parsedDefaultDate;
     const defaultIssuer = String(defaults.issuer || 'CodeLABS Executive Council • JMIT Radaur').trim();
 
     const usedIds = new Set();

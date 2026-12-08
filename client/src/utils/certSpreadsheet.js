@@ -8,6 +8,24 @@ function looksLikeCertIdValue(val) {
   return /^[A-Z0-9]+-[A-Z0-9-]+$/i.test(s) && /\d/.test(s) && s.length >= 6;
 }
 
+function normalizeDateString(val) {
+  const s = String(val || '').trim();
+  if (!s) return '';
+  // DD/MM/YYYY or DD-MM-YYYY
+  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+  if (dmy) {
+    let [, d, m, y] = dmy;
+    if (y.length === 2) y = `20${y}`;
+    const day = Number(d);
+    const month = Number(m);
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+      return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  const parsed = new Date(s);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toISOString().slice(0, 10);
+}
 function normalizeHeader(cell) {
   return String(cell || '')
     .trim()
@@ -136,7 +154,7 @@ export async function parseCertificateFile(file) {
       eventOrDomain: getCell(colMap.eventOrDomain),
       roleOrRank: getCell(colMap.roleOrRank),
       track: getCell(colMap.track),
-      issueDate: getCell(colMap.issueDate),
+      issueDate: normalizeDateString(getCell(colMap.issueDate)),
       certificateType
     });
   }
@@ -149,6 +167,7 @@ export async function parseCertificateFile(file) {
 }
 
 export function downloadSampleCertXlsx() {
+  const today = new Date().toISOString().slice(0, 10);
   const sampleRows = [
     {
       Name: 'Aarav Sharma',
@@ -156,6 +175,7 @@ export function downloadSampleCertXlsx() {
       Event: 'CodeWars 2026',
       Role: 'Rank 1',
       Track: 'Web Engineering',
+      'Issue Date': today,
       'Certificate Type': 'achievement'
     },
     {
@@ -164,6 +184,7 @@ export function downloadSampleCertXlsx() {
       Event: 'CodeWars 2026',
       Role: 'Participant',
       Track: 'AI & ML',
+      'Issue Date': today,
       'Certificate Type': 'participation'
     }
   ];
