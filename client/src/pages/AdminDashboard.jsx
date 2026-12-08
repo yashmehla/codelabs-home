@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import JSZip from 'jszip';
+import { jsPDF } from 'jspdf';
+import { renderCertificateDataUrl } from '../components/CertificateSheet';
 import {
   getArticles,
   getArticleById,
@@ -115,6 +118,7 @@ export default function AdminDashboard() {
   const [bulkEditRole, setBulkEditRole] = useState('');
   const [bulkFeedback, setBulkFeedback] = useState({ text: '', type: '' });
   const [isBulkModifying, setIsBulkModifying] = useState(false);
+  const [batchDownloadProgress, setBatchDownloadProgress] = useState(null);
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
     certificateId: '',
@@ -867,6 +871,80 @@ export default function AdminDashboard() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleBatchDownloadZip = async () => {
+    const source = selectedCertIds.size > 0
+      ? certificates.filter((c) => selectedCertIds.has(c._id))
+      : filteredCertificates;
+    if (!source.length || batchDownloadProgress) return;
+
+    setBatchDownloadProgress({ current: 0, total: source.length });
+    setMessage({ text: '', type: '' });
+    if (selectedCertIds.size > 0) {
+      setBulkFeedback({ text: '', type: '' });
+    }
+
+    try {
+      const zip = new JSZip();
+      const usedNames = new Set();
+
+      for (let i = 0; i < source.length; i++) {
+        const cert = source[i];
+        const imgData = await renderCertificateDataUrl(cert);
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4'
+        });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+
+        const safeName = String(cert.studentName || 'Student')
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'Student';
+        const safeId = String(cert.certificateId || `Cert_${i + 1}`)
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+        let fileName = `${safeName}_${safeId}.pdf`;
+        let suffix = 2;
+        while (usedNames.has(fileName)) {
+          fileName = `${safeName}_${safeId}_${suffix++}.pdf`;
+        }
+        usedNames.add(fileName);
+
+        zip.file(fileName, pdf.output('arraybuffer'));
+        setBatchDownloadProgress({ current: i + 1, total: source.length });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `codelabs-certificates-${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      const doneMsg = `Downloaded ZIP containing ${source.length} certificate PDF(s).`;
+      setMessage({ text: doneMsg, type: 'success' });
+      if (selectedCertIds.size > 0) {
+        setBulkFeedback({ text: doneMsg, type: 'success' });
+      }
+    } catch (err) {
+      const errMsg = err.message || 'Failed to generate certificate ZIP.';
+      setMessage({ text: errMsg, type: 'error' });
+      if (selectedCertIds.size > 0) {
+        setBulkFeedback({ text: errMsg, type: 'error' });
+      }
+    } finally {
+      setBatchDownloadProgress(null);
+    }
   };
 
   /* ==========================================================================
@@ -2371,6 +2449,19 @@ export default function AdminDashboard() {
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   <button
                     type="button"
+                    onClick={handleBatchDownloadZip}
+                    disabled={filteredCertificates.length === 0 || Boolean(batchDownloadProgress)}
+                    className="admin-btn-primary"
+                    style={{ padding: '0.28rem 0.65rem', fontSize: '0.72rem' }}
+                  >
+                    {batchDownloadProgress
+                      ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
+                      : selectedCertIds.size > 0
+                        ? `Download ZIP (${selectedCertIds.size})`
+                        : 'Download PDFs (ZIP)'}
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleExportCertsCsv}
                     disabled={filteredCertificates.length === 0}
                     className="admin-btn-secondary"
@@ -2452,6 +2543,17 @@ export default function AdminDashboard() {
                       {selectedCertIds.size} SELECTED &bull; BULK ACTIONS
                     </span>
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        disabled={isBulkModifying || Boolean(batchDownloadProgress)}
+                        onClick={handleBatchDownloadZip}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.24rem 0.55rem', fontSize: '0.72rem' }}
+                      >
+                        {batchDownloadProgress
+                          ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
+                          : `Download ZIP (${selectedCertIds.size})`}
+                      </button>
                       <button
                         type="button"
                         disabled={isBulkModifying}
