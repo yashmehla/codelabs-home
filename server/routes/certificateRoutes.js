@@ -119,9 +119,9 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
     const year = (defaults.issueDate ? new Date(defaults.issueDate) : new Date()).getFullYear() || new Date().getFullYear();
     const defaultEvent = String(defaults.eventOrDomain || '').trim();
     const defaultRole = String(defaults.roleOrRank || 'Participant').trim();
-    const defaultType = String(defaults.certificateType || '').toLowerCase().includes('part')
-      ? 'participation'
-      : 'achievement';
+    const defaultType = String(defaults.certificateType || 'participation').toLowerCase().includes('ach')
+      ? 'achievement'
+      : 'participation';
     const defaultTrack = String(defaults.track || 'General / Club Event').trim();
     const defaultDate = defaults.issueDate ? new Date(defaults.issueDate) : new Date();
     const defaultIssuer = String(defaults.issuer || 'CodeLABS Executive Council • JMIT Radaur').trim();
@@ -162,8 +162,8 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
 
       const rawType = row.certificateType ? String(row.certificateType).toLowerCase() : '';
       const rowType = rawType
-        ? (rawType.includes('part') ? 'participation' : 'achievement')
-        : defaultType;
+        ? (rawType.includes('ach') ? 'achievement' : 'participation')
+        : 'participation';
       const parsedDate = row.issueDate ? new Date(row.issueDate) : defaultDate;
       prepared.push({
         certificateId: certId,

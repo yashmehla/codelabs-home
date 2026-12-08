@@ -62,7 +62,7 @@ export async function renderCertificateDataUrl(certificate) {
 
   const isParticipation =
     String(certificate.certificateType || '').toLowerCase() === 'participation' ||
-    (!certificate.certificateType && /^participant$/i.test(String(certificate.roleOrRank || '').trim()));
+    (!certificate.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(certificate.roleOrRank || '')));
 
   const templateSrc = isParticipation
     ? '/assets/certificate-template-participation.png'

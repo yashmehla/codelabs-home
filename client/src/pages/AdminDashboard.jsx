@@ -2112,7 +2112,7 @@ export default function AdminDashboard() {
                             <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.rollNumber || '—'}</td>
                             <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.eventOrDomain || certForm.eventOrDomain}</td>
                             <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: '#d4d4d8', textTransform: 'uppercase', fontSize: '0.68rem' }}>
-                              {r.certificateType || certForm.certificateType}
+                              {r.certificateType || 'participation'}
                             </td>
                           </tr>
                         ))}
