@@ -634,10 +634,11 @@ export default function AdminDashboard() {
   };
 
   const downloadSampleCertCsv = () => {
+    const today = new Date().toISOString().slice(0, 10);
     const csv = [
-      'Name,Roll Number,Event,Role,Track,Certificate Type',
-      'Aarav Sharma,1221045,CodeWars 2026,Rank 1,Web Engineering,achievement',
-      'Diya Verma,1221088,CodeWars 2026,Participant,AI & ML,participation'
+      'Name,Roll Number,Event,Role,Track,Issue Date,Certificate Type',
+      `Aarav Sharma,1221045,CodeWars 2026,Rank 1,Web Engineering,${today},achievement`,
+      `Diya Verma,1221088,CodeWars 2026,Participant,AI & ML,${today},participation`
     ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -2099,6 +2100,7 @@ export default function AdminDashboard() {
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Name</th>
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Roll No</th>
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Event</th>
+                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Issue Date</th>
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Type</th>
                         </tr>
                       </thead>
@@ -2111,6 +2113,9 @@ export default function AdminDashboard() {
                             <td style={{ padding: '0.4rem 0.6rem', color: '#fafafa' }}>{r.studentName}</td>
                             <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.rollNumber || '—'}</td>
                             <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.eventOrDomain || certForm.eventOrDomain}</td>
+                            <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: '#a1a1aa', fontSize: '0.7rem' }}>
+                              {r.issueDate || certForm.issueDate || new Date().toISOString().slice(0, 10)}
+                            </td>
                             <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: '#d4d4d8', textTransform: 'uppercase', fontSize: '0.68rem' }}>
                               {r.certificateType || 'participation'}
                             </td>
