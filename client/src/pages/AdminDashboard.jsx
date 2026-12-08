@@ -72,7 +72,7 @@ const PERMISSION_OPTIONS = [
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loginUsername, setLoginUsername] = useState('admin');
+  const [loginUsername, setLoginUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [authError, setAuthError] = useState('');
@@ -266,7 +266,7 @@ export default function AdminDashboard() {
     setAuthError('');
     setIsVerifying(true);
 
-    const cleanUsername = (loginUsername || 'admin').trim().toLowerCase();
+    const cleanUsername = loginUsername.trim().toLowerCase();
     const cleanPasscode = passcode.trim();
 
     try {
@@ -1429,7 +1429,7 @@ export default function AdminDashboard() {
               Admin Portal
             </h1>
             <p style={{ color: '#a1a1aa', fontSize: '0.84rem', marginBottom: '1.4rem', lineHeight: 1.5 }}>
-              Sign in with your administrative credentials to manage articles, events, member roster, and certificates.
+              Sign in to access the operations portal.
             </p>
 
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -1438,16 +1438,17 @@ export default function AdminDashboard() {
                 <input
                   id="admin-username-input"
                   type="text"
-                  placeholder="admin or operator username"
+                  placeholder="Enter username"
                   value={loginUsername}
                   onChange={e => setLoginUsername(e.target.value)}
                   required
+                  autoFocus
                   className="admin-input"
                 />
               </div>
 
               <div className="admin-form-group">
-                <label htmlFor="admin-secret-input" className="admin-label">Password / Secret Key</label>
+                <label htmlFor="admin-secret-input" className="admin-label">Password</label>
                 <input
                   id="admin-secret-input"
                   type="password"
@@ -1455,7 +1456,6 @@ export default function AdminDashboard() {
                   value={passcode}
                   onChange={e => setPasscode(e.target.value)}
                   required
-                  autoFocus
                   className="admin-input"
                 />
               </div>
