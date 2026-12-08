@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Certificate = require('../models/Certificate');
 const authenticateAdmin = require('../middleware/auth');
+const { generateCertificatePdfBuffer } = require('../utils/certificatePdf');
 
 const escapeRegex = (text) => {
   return typeof text === 'string' ? text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : '';
@@ -324,6 +325,60 @@ const findCertificatesByQuery = async (rawParam) => {
 
   return { certificate: null, matches: [] };
 };
+
+const sendCertificatePdfResponse = async (req, res, rawQuery) => {
+  const cleanInput = decodeURIComponent(String(rawQuery || '')).trim();
+  if (!cleanInput) {
+    return res.status(400).json({
+      success: false,
+      message: 'certificateID query parameter is required (e.g. /api/certificates/file?certificateID=CL-2026-FSD-042).'
+    });
+  }
+
+  const { certificate } = await findCertificatesByQuery(cleanInput);
+  if (!certificate) {
+    return res.status(404).json({
+      success: false,
+      message: `No active certificate found for "${cleanInput}".`
+    });
+  }
+
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.headers['x-forwarded-host'] || req.get('host');
+  const baseUrl = host ? `${proto}://${host}` : undefined;
+
+  const pdfBuffer = await generateCertificatePdfBuffer(certificate, baseUrl);
+  const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const isInline =
+    req.query.inline === '1' ||
+    req.query.inline === 'true' ||
+    String(req.query.disposition || '').toLowerCase() === 'inline';
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Length', pdfBuffer.length);
+  res.setHeader('Content-Disposition', `${isInline ? 'inline' : 'attachment'}; filename="${safeId}_CodeLABS_Certificate.pdf"`);
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  return res.send(pdfBuffer);
+};
+
+// Public Binary Certificate PDF Route: /api/certificates/file?certificateID=CL-2026-...
+router.get('/file', async (req, res) => {
+  try {
+    const rawId = req.query.certificateID || req.query.certificateId || req.query.certId || req.query.id || '';
+    return await sendCertificatePdfResponse(req, res, rawId);
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Failed to generate certificate PDF.' });
+  }
+});
+
+// Path Variant Binary Certificate PDF Route: /api/certificates/file/:certId
+router.get('/file/:certId', async (req, res) => {
+  try {
+    return await sendCertificatePdfResponse(req, res, req.params.certId);
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Failed to generate certificate PDF.' });
+  }
+});
 
 // Explicit Public Verification Route: /api/certificates/verify/:certId
 router.get('/verify/:certId', async (req, res) => {

@@ -107,6 +107,8 @@ export default function AdminDashboard() {
   const [isSubmittingCert, setIsSubmittingCert] = useState(false);
   const [certBulkData, setCertBulkData] = useState(null);
   const [isBulkIssuing, setIsBulkIssuing] = useState(false);
+  const [certSubTab, setCertSubTab] = useState('records');
+  const [copiedApiHint, setCopiedApiHint] = useState(false);
   const [certSearch, setCertSearch] = useState('');
   const [certTypeFilter, setCertTypeFilter] = useState('all');
   const [certTrackFilter, setCertTrackFilter] = useState('all');
@@ -535,6 +537,7 @@ export default function AdminDashboard() {
       if (editingCertId) {
         await updateCertificate(editingCertId, certForm, adminKey);
         setMessage({ text: 'Certificate updated successfully!', type: 'success' });
+        setCertSubTab('records');
       } else {
         await createCertificate(certForm, adminKey);
         setMessage({ text: `Certificate ${certForm.certificateId} issued successfully!`, type: 'success' });
@@ -551,6 +554,7 @@ export default function AdminDashboard() {
 
   const handleEditCert = (cert) => {
     setEditingCertId(cert._id);
+    setCertSubTab('issue');
     setCertForm({
       certificateId: cert.certificateId || '',
       studentName: cert.studentName || '',
@@ -2181,321 +2185,114 @@ export default function AdminDashboard() {
         )}
 
         {/* ====================================================================
-            TAB 4: CERTIFICATES & CREDENTIALS (COMPACT)
+            TAB 4: CERTIFICATES & CREDENTIALS (3-VIEW WORKFLOW)
             ==================================================================== */}
         {activeTab === 'certificates' && (
-          <div className="admin-split-grid">
-            {/* Left Column: Single Issue + Mass Excel/CSV Upload */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div className="admin-card-compact">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 className="admin-section-heading">
-                  {editingCertId ? 'Edit Certificate' : 'Issue Certificate'}
-                </h2>
-                {editingCertId && (
-                  <button type="button" onClick={resetCertForm} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
-                    + New
-                  </button>
-                )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+            {/* Top Sub-Navigation + Binary PDF API Info Bar */}
+            <div className="admin-card-compact" style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setCertSubTab('records')}
+                  className={certSubTab === 'records' ? 'admin-btn-primary' : 'admin-btn-secondary'}
+                  style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
+                >
+                  Issued Records ({certificates.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCertSubTab('issue')}
+                  className={certSubTab === 'issue' ? 'admin-btn-primary' : 'admin-btn-secondary'}
+                  style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
+                >
+                  {editingCertId ? 'Edit Certificate' : '+ Issue Single'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCertSubTab('mass')}
+                  className={certSubTab === 'mass' ? 'admin-btn-primary' : 'admin-btn-secondary'}
+                  style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
+                >
+                  Mass Upload (.xlsx / .csv)
+                </button>
               </div>
 
-              <form onSubmit={handleCertSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                <div className="admin-form-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
-                    <label className="admin-label">CERTIFICATE ID *</label>
-                    <button type="button" onClick={generateAutoCertId} className="admin-btn-secondary" style={{ padding: '0.18rem 0.5rem', fontSize: '0.68rem' }}>
-                      Auto-Generate
-                    </button>
-                  </div>
-                  <input 
-                    type="text" 
-                    value={certForm.certificateId} 
-                    onChange={e => setCertForm(p => ({ ...p, certificateId: e.target.value }))} 
-                    placeholder="e.g. CL-2026-FSD-042"
-                    required
-                    className="admin-input"
-                    style={{ fontFamily: 'var(--font-mono)' }}
-                  />
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span className="mono" style={{ fontSize: '0.71rem', color: '#a1a1aa', background: '#18181b', border: '1px solid #27272a', padding: '0.28rem 0.55rem', borderRadius: '5px' }}>
+                  PDF API: /api/certificates/file?certificateID=&#123;ID&#125;
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(`${window.location.origin}/api/certificates/file?certificateID=`);
+                    setCopiedApiHint(true);
+                    setTimeout(() => setCopiedApiHint(false), 2000);
+                  }}
+                  className="admin-btn-secondary"
+                  style={{ padding: '0.28rem 0.6rem', fontSize: '0.71rem' }}
+                >
+                  {copiedApiHint ? 'Copied!' : 'Copy PDF Endpoint'}
+                </button>
+              </div>
+            </div>
 
-                <div className="admin-form-grid-2">
-                  <div className="admin-form-group">
-                    <label className="admin-label">STUDENT NAME *</label>
-                    <input 
-                      type="text" 
-                      value={certForm.studentName} 
-                      onChange={e => setCertForm(p => ({ ...p, studentName: e.target.value }))} 
-                      placeholder="e.g. John Doe"
-                      required
-                      className="admin-input"
-                    />
-                  </div>
-
-                  <div className="admin-form-group">
-                    <label className="admin-label">ROLL NUMBER / ID</label>
-                    <input 
-                      type="text" 
-                      value={certForm.rollNumber} 
-                      onChange={e => setCertForm(p => ({ ...p, rollNumber: e.target.value }))} 
-                      placeholder="e.g. 1221045"
-                      className="admin-input"
-                    />
-                  </div>
-                </div>
-
-                <div className="admin-form-group">
-                  <label className="admin-label">CERTIFICATE TYPE</label>
-                  <select
-                    value={certForm.certificateType}
-                    onChange={e => setCertForm(p => ({ ...p, certificateType: e.target.value }))}
-                    className="admin-select"
-                  >
-                    <option value="achievement">Achievement (Certificate of Achievement)</option>
-                    <option value="participation">Participation (Certificate of Participation)</option>
-                  </select>
-                </div>
-
-                <div className="admin-form-group">
-                  <label className="admin-label">EVENT OR DOMAIN *</label>
-                  <input 
-                    type="text" 
-                    value={certForm.eventOrDomain} 
-                    onChange={e => setCertForm(p => ({ ...p, eventOrDomain: e.target.value }))} 
-                    placeholder="e.g. CodeWars 2026 / Full Stack Track"
-                    required
-                    className="admin-input"
-                  />
-                </div>
-
-                <div className="admin-form-grid-2">
-                  <div className="admin-form-group">
-                    <label className="admin-label">RECOGNITION / ROLE</label>
-                    <input 
-                      type="text" 
-                      value={certForm.roleOrRank} 
-                      onChange={e => setCertForm(p => ({ ...p, roleOrRank: e.target.value }))} 
-                      placeholder="e.g. Certificate of Excellence"
-                      className="admin-input"
-                    />
-                  </div>
-
-                  <div className="admin-form-group">
-                    <label className="admin-label">TRACK / SPECIALIZATION</label>
-                    <input 
-                      type="text" 
-                      value={certForm.track} 
-                      onChange={e => setCertForm(p => ({ ...p, track: e.target.value }))} 
-                      placeholder="e.g. Web Engineering"
-                      className="admin-input"
-                    />
-                  </div>
-                </div>
-
-                <div className="admin-form-group">
-                  <label className="admin-label">ISSUE DATE</label>
-                  <input 
-                    type="date" 
-                    value={certForm.issueDate} 
-                    onChange={e => setCertForm(p => ({ ...p, issueDate: e.target.value }))} 
-                    className="admin-input"
-                  />
-                </div>
-
-                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <button 
-                    type="submit" 
-                    disabled={isSubmittingCert}
-                    className="btn-white btn-sm" 
-                    style={{ 
-                      flex: 1, 
-                      justifyContent: 'center', 
-                      padding: '0.55rem',
-                      opacity: isSubmittingCert ? 0.7 : 1,
-                      cursor: isSubmittingCert ? 'not-allowed' : 'pointer'
-                    }}
-                  >
-                    {isSubmittingCert ? (
-                      <span>{editingCertId ? 'Updating Record...' : 'Issuing Verified Credential...'}</span>
-                    ) : (
-                      <span>{editingCertId ? 'Update Record' : 'Issue Verified Credential'} &rarr;</span>
-                    )}
-                  </button>
-                  {editingCertId && (
-                    <button 
-                      type="button" 
-                      onClick={resetCertForm} 
-                      disabled={isSubmittingCert}
-                      className="btn-outline btn-sm" 
-                      style={{ padding: '0.55rem 0.85rem' }}
+            {/* VIEW 1: ISSUED RECORDS + BULK EDIT + BATCH ZIP */}
+            {certSubTab === 'records' && (
+              <div className="admin-card-compact">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.9rem' }}>
+                  <h2 className="admin-section-heading" style={{ margin: 0 }}>
+                    Issued Records ({filteredCertificates.length}{filteredCertificates.length !== certificates.length ? ` of ${certificates.length}` : ''})
+                  </h2>
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={handleBatchDownloadZip}
+                      disabled={filteredCertificates.length === 0 || Boolean(batchDownloadProgress)}
+                      className="admin-btn-primary"
+                      style={{ padding: '0.34rem 0.75rem', fontSize: '0.74rem' }}
                     >
-                      Cancel
+                      {batchDownloadProgress
+                        ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
+                        : selectedCertIds.size > 0
+                          ? `Download ZIP (${selectedCertIds.size})`
+                          : 'Download PDFs (ZIP)'}
                     </button>
-                  )}
-                </div>
-
-              </form>
-            </div>
-
-            {/* Mass Excel / CSV Upload Card */}
-            <div className="admin-card-compact">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.7rem' }}>
-                <h3 className="admin-section-heading">
-                  Mass Upload (Excel / CSV)
-                </h3>
-                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                  <button type="button" onClick={downloadSampleCertCsv} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
-                    Demo CSV
-                  </button>
-                  <button type="button" onClick={downloadSampleCertXlsx} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
-                    Demo Excel (.xlsx)
-                  </button>
-                </div>
-              </div>
-              <p style={{ color: '#a1a1aa', fontSize: '0.78rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
-                Upload an <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> sheet. If the 1st column is Certificate ID, those IDs are used; if the 1st column is Name, unique IDs are auto-generated. Blank Event/Role/Track/Date columns inherit from the form above.
-              </p>
-
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                <label htmlFor="cert-bulk-upload" className="admin-btn-primary" style={{ cursor: 'pointer' }}>
-                  Upload .xlsx / .csv
-                </label>
-                <input
-                  id="cert-bulk-upload"
-                  type="file"
-                  accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-                  onChange={handleCertFileSelect}
-                  style={{ display: 'none' }}
-                />
-                {certBulkData && (
-                  <button
-                    type="button"
-                    onClick={() => setCertBulkData(null)}
-                    className="admin-btn-secondary"
-                  >
-                    Clear File
-                  </button>
-                )}
-              </div>
-
-              {certBulkData && (
-                <div style={{ marginTop: '0.95rem', borderTop: '1px solid #27272a', paddingTop: '0.85rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.6rem' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#fafafa', fontWeight: 600 }}>
-                      {certBulkData.fileName} ({certBulkData.rows.length} rows)
-                    </span>
-                    <span className="admin-badge">
-                      {certBulkData.firstColMode === 'certificateId' ? 'Col 1: Using Provided IDs' : 'Col 1: Name (Auto-Generating IDs)'}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={handleExportCertsCsv}
+                      disabled={filteredCertificates.length === 0}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.34rem 0.7rem', fontSize: '0.74rem' }}
+                    >
+                      Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fetchCertificatesList()}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.34rem 0.7rem', fontSize: '0.74rem' }}
+                    >
+                      Refresh
+                    </button>
                   </div>
-
-                  <div style={{ overflowX: 'auto', border: '1px solid #27272a', borderRadius: '6px', marginBottom: '0.75rem' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem', textAlign: 'left' }}>
-                      <thead>
-                        <tr style={{ background: '#18181b', color: '#a1a1aa', fontFamily: 'var(--font-mono)', fontSize: '0.68rem' }}>
-                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Cert ID</th>
-                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Name</th>
-                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Roll No</th>
-                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Event</th>
-                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Issue Date</th>
-                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Type</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {certBulkData.rows.slice(0, 6).map((r, idx) => (
-                          <tr key={idx} style={{ borderBottom: '1px solid #18181b' }}>
-                            <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: r.certificateId ? '#fafafa' : '#71717a' }}>
-                              {r.certificateId || 'Auto-Gen'}
-                            </td>
-                            <td style={{ padding: '0.4rem 0.6rem', color: '#fafafa' }}>{r.studentName}</td>
-                            <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.rollNumber || '—'}</td>
-                            <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.eventOrDomain || certForm.eventOrDomain}</td>
-                            <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: '#a1a1aa', fontSize: '0.7rem' }}>
-                              {r.issueDate || certForm.issueDate || new Date().toISOString().slice(0, 10)}
-                            </td>
-                            <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: '#d4d4d8', textTransform: 'uppercase', fontSize: '0.68rem' }}>
-                              {r.certificateType || 'participation'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {certBulkData.rows.length > 6 && (
-                      <div style={{ padding: '0.35rem 0.6rem', fontSize: '0.72rem', color: '#71717a', background: '#09090b' }}>
-                        + {certBulkData.rows.length - 6} more row(s)...
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={isBulkIssuing}
-                    onClick={handleBulkCertIssue}
-                    className="admin-btn-primary"
-                    style={{ width: '100%' }}
-                  >
-                    {isBulkIssuing ? 'Generating Certificates...' : `Issue ${certBulkData.rows.length} Certificates`}
-                  </button>
                 </div>
-              )}
-            </div>
-            </div>
 
-            {/* Issued Certificates List */}
-            <div className="admin-card-compact">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
-                <h3 className="admin-section-heading">
-                  Issued Records ({filteredCertificates.length}{filteredCertificates.length !== certificates.length ? ` / ${certificates.length}` : ''})
-                </h3>
-                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={handleBatchDownloadZip}
-                    disabled={filteredCertificates.length === 0 || Boolean(batchDownloadProgress)}
-                    className="admin-btn-primary"
-                    style={{ padding: '0.28rem 0.65rem', fontSize: '0.72rem' }}
-                  >
-                    {batchDownloadProgress
-                      ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
-                      : selectedCertIds.size > 0
-                        ? `Download ZIP (${selectedCertIds.size})`
-                        : 'Download PDFs (ZIP)'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportCertsCsv}
-                    disabled={filteredCertificates.length === 0}
-                    className="admin-btn-secondary"
-                    style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}
-                  >
-                    Export CSV
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fetchCertificatesList()}
-                    className="admin-btn-secondary"
-                    style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}
-                  >
-                    Refresh
-                  </button>
-                </div>
-              </div>
-
-              {/* Search + Type + Track Filters */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.85rem' }}>
-                <input
-                  type="text"
-                  placeholder="Search by name, Cert ID, roll no, event, or track..."
-                  value={certSearch}
-                  onChange={e => setCertSearch(e.target.value)}
-                  className="admin-input"
-                  style={{ padding: '0.48rem 0.75rem', fontSize: '0.82rem' }}
-                />
-                <div className="admin-form-grid-2">
+                {/* Search & Filters Bar */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.6rem', alignItems: 'center', marginBottom: '0.95rem' }}>
+                  <input
+                    type="text"
+                    placeholder="Search by name, Cert ID, roll no, event, or track..."
+                    value={certSearch}
+                    onChange={e => setCertSearch(e.target.value)}
+                    className="admin-input"
+                    style={{ padding: '0.48rem 0.75rem', fontSize: '0.82rem' }}
+                  />
                   <select
                     value={certTypeFilter}
                     onChange={e => setCertTypeFilter(e.target.value)}
                     className="admin-select"
-                    style={{ padding: '0.44rem 0.65rem', fontSize: '0.78rem' }}
+                    style={{ padding: '0.46rem 0.65rem', fontSize: '0.78rem' }}
                   >
                     <option value="all">All Types</option>
                     <option value="achievement">Achievement Only</option>
@@ -2505,241 +2302,557 @@ export default function AdminDashboard() {
                     value={certTrackFilter}
                     onChange={e => setCertTrackFilter(e.target.value)}
                     className="admin-select"
-                    style={{ padding: '0.44rem 0.65rem', fontSize: '0.78rem' }}
+                    style={{ padding: '0.46rem 0.65rem', fontSize: '0.78rem' }}
                   >
                     <option value="all">All Tracks</option>
                     {availableCertTracks.map((trk) => (
                       <option key={trk} value={trk}>{trk}</option>
                     ))}
                   </select>
+                  {filteredCertificates.length > 0 && (
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.76rem', color: '#d4d4d8', cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap', padding: '0 0.25rem' }}>
+                      <input
+                        type="checkbox"
+                        checked={allFilteredCertsSelected}
+                        onChange={toggleSelectAllCerts}
+                        style={{ accentColor: '#ffffff', width: '15px', height: '15px' }}
+                      />
+                      <span>Select All ({filteredCertificates.length})</span>
+                    </label>
+                  )}
                 </div>
-                {filteredCertificates.length > 0 && (
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.76rem', color: '#a1a1aa', cursor: 'pointer', userSelect: 'none' }}>
-                    <input
-                      type="checkbox"
-                      checked={allFilteredCertsSelected}
-                      onChange={toggleSelectAllCerts}
-                      style={{ accentColor: '#ffffff', width: '14px', height: '14px' }}
-                    />
-                    <span>Select all {filteredCertificates.length} shown</span>
-                  </label>
-                )}
-              </div>
 
-              {/* Bulk Modify Toolbar when 1+ Certificates Selected */}
-              {selectedCertIds.size > 0 && (
-                <div style={{
-                  background: '#18181b',
-                  border: '1px solid #3f3f46',
-                  borderRadius: '8px',
-                  padding: '0.85rem',
-                  marginBottom: '0.9rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.65rem'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem' }}>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fafafa', fontFamily: 'var(--font-mono)' }}>
-                      {selectedCertIds.size} SELECTED &bull; BULK ACTIONS
-                    </span>
-                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        disabled={isBulkModifying || Boolean(batchDownloadProgress)}
-                        onClick={handleBatchDownloadZip}
-                        className="admin-btn-secondary"
-                        style={{ padding: '0.24rem 0.55rem', fontSize: '0.72rem' }}
-                      >
-                        {batchDownloadProgress
-                          ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
-                          : `Download ZIP (${selectedCertIds.size})`}
-                      </button>
+                {/* Bulk Modify Panel when 1+ Certificates Selected */}
+                {selectedCertIds.size > 0 && (
+                  <div style={{
+                    background: '#18181b',
+                    border: '1px solid #3f3f46',
+                    borderRadius: '8px',
+                    padding: '1rem',
+                    marginBottom: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.75rem'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#fafafa', fontFamily: 'var(--font-mono)' }}>
+                        {selectedCertIds.size} SELECTED &bull; BULK EDIT
+                      </span>
+                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          disabled={isBulkModifying || Boolean(batchDownloadProgress)}
+                          onClick={handleBatchDownloadZip}
+                          className="admin-btn-secondary"
+                          style={{ padding: '0.26rem 0.6rem', fontSize: '0.72rem' }}
+                        >
+                          {batchDownloadProgress
+                            ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
+                            : `Download ZIP (${selectedCertIds.size})`}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBulkModifying}
+                          onClick={handleBulkCertDelete}
+                          className="admin-btn-danger"
+                          style={{ padding: '0.26rem 0.6rem', fontSize: '0.72rem' }}
+                        >
+                          Revoke Selected
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCertIds(new Set())}
+                          className="admin-btn-secondary"
+                          style={{ padding: '0.26rem 0.6rem', fontSize: '0.72rem' }}
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.65rem' }}>
+                      <div className="admin-form-group" style={{ margin: 0 }}>
+                        <label className="admin-label">TYPE{selectedCertShared.mixedType ? ' (MIXED)' : ''}</label>
+                        <select
+                          value={bulkEditType}
+                          onChange={e => setBulkEditType(e.target.value)}
+                          className="admin-input"
+                          style={{ padding: '0.38rem 0.55rem', fontSize: '0.78rem' }}
+                        >
+                          {selectedCertShared.mixedType && <option value="">-- Keep Mixed --</option>}
+                          <option value="achievement">Achievement</option>
+                          <option value="participation">Participation</option>
+                        </select>
+                      </div>
+
+                      <div className="admin-form-group" style={{ margin: 0 }}>
+                        <label className="admin-label">ISSUE DATE{selectedCertShared.mixedDate ? ' (MIXED)' : ''}</label>
+                        <input
+                          type="date"
+                          value={bulkEditDate}
+                          onChange={e => setBulkEditDate(e.target.value)}
+                          className="admin-input"
+                          style={{ padding: '0.36rem 0.55rem', fontSize: '0.78rem' }}
+                        />
+                      </div>
+
+                      <div className="admin-form-group" style={{ margin: 0 }}>
+                        <label className="admin-label">TRACK{selectedCertShared.mixedTrack ? ' (MIXED)' : ''}</label>
+                        <input
+                          type="text"
+                          value={bulkEditTrack}
+                          onChange={e => setBulkEditTrack(e.target.value)}
+                          placeholder={selectedCertShared.mixedTrack ? 'Mixed (keep as is)' : 'Track...'}
+                          className="admin-input"
+                          style={{ padding: '0.38rem 0.55rem', fontSize: '0.78rem' }}
+                        />
+                      </div>
+
+                      <div className="admin-form-group" style={{ margin: 0 }}>
+                        <label className="admin-label">EVENT{selectedCertShared.mixedEvent ? ' (MIXED)' : ''}</label>
+                        <input
+                          type="text"
+                          value={bulkEditEvent}
+                          onChange={e => setBulkEditEvent(e.target.value)}
+                          placeholder={selectedCertShared.mixedEvent ? 'Mixed (keep as is)' : 'Event name...'}
+                          className="admin-input"
+                          style={{ padding: '0.38rem 0.55rem', fontSize: '0.78rem' }}
+                        />
+                      </div>
+
+                      <div className="admin-form-group" style={{ margin: 0 }}>
+                        <label className="admin-label">ROLE / RANK{selectedCertShared.mixedRole ? ' (MIXED)' : ''}</label>
+                        <input
+                          type="text"
+                          value={bulkEditRole}
+                          onChange={e => setBulkEditRole(e.target.value)}
+                          placeholder={selectedCertShared.mixedRole ? 'Mixed (keep as is)' : 'Role / Rank...'}
+                          className="admin-input"
+                          style={{ padding: '0.38rem 0.55rem', fontSize: '0.78rem' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.72rem', color: '#71717a' }}>
+                        Only modified fields are updated; untouched fields remain as is.
+                      </span>
                       <button
                         type="button"
                         disabled={isBulkModifying}
-                        onClick={handleBulkCertDelete}
-                        className="admin-btn-danger"
-                        style={{ padding: '0.24rem 0.55rem', fontSize: '0.72rem' }}
+                        onClick={handleBulkCertApply}
+                        className="admin-btn-primary"
+                        style={{ padding: '0.38rem 0.95rem', fontSize: '0.78rem' }}
                       >
-                        Revoke Selected
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCertIds(new Set())}
-                        className="admin-btn-secondary"
-                        style={{ padding: '0.24rem 0.55rem', fontSize: '0.72rem' }}
-                      >
-                        Clear
+                        {isBulkModifying ? 'Applying...' : 'Apply Changes'}
                       </button>
                     </div>
-                  </div>
 
-                  {/* Certificate Type */}
-                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="admin-label" style={{ minWidth: '88px' }}>
-                      Type:{selectedCertShared.mixedType ? ' (Mixed)' : ''}
-                    </span>
-                    <select
-                      value={bulkEditType}
-                      onChange={e => setBulkEditType(e.target.value)}
-                      className="admin-input"
-                      style={{ flex: '1 1 160px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
-                    >
-                      {selectedCertShared.mixedType && <option value="">-- Keep Mixed --</option>}
-                      <option value="achievement">Achievement</option>
-                      <option value="participation">Participation</option>
-                    </select>
-                  </div>
-
-                  {/* Issue Date */}
-                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="admin-label" style={{ minWidth: '88px' }}>
-                      Issue Date:{selectedCertShared.mixedDate ? ' (Mixed)' : ''}
-                    </span>
-                    <input
-                      type="date"
-                      value={bulkEditDate}
-                      onChange={e => setBulkEditDate(e.target.value)}
-                      className="admin-input"
-                      style={{ flex: '1 1 160px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
-                    />
-                  </div>
-
-                  {/* Track */}
-                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="admin-label" style={{ minWidth: '88px' }}>
-                      Track:{selectedCertShared.mixedTrack ? ' (Mixed)' : ''}
-                    </span>
-                    <input
-                      type="text"
-                      value={bulkEditTrack}
-                      onChange={e => setBulkEditTrack(e.target.value)}
-                      placeholder={selectedCertShared.mixedTrack ? 'Mixed (leave blank to keep as is)' : 'Track...'}
-                      className="admin-input"
-                      style={{ flex: '1 1 160px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
-                    />
-                  </div>
-
-                  {/* Event / Role */}
-                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="admin-label" style={{ minWidth: '88px' }}>Event / Role:</span>
-                    <input
-                      type="text"
-                      value={bulkEditEvent}
-                      onChange={e => setBulkEditEvent(e.target.value)}
-                      placeholder={selectedCertShared.mixedEvent ? 'Mixed events (keep as is)' : 'Event name...'}
-                      className="admin-input"
-                      style={{ flex: '1 1 140px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
-                    />
-                    <input
-                      type="text"
-                      value={bulkEditRole}
-                      onChange={e => setBulkEditRole(e.target.value)}
-                      placeholder={selectedCertShared.mixedRole ? 'Mixed roles (keep as is)' : 'Role / Rank...'}
-                      className="admin-input"
-                      style={{ flex: '1 1 140px', padding: '0.32rem 0.55rem', fontSize: '0.76rem' }}
-                    />
-                  </div>
-
-                  {/* Single Apply Button at End */}
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', paddingTop: '0.15rem' }}>
-                    <span style={{ fontSize: '0.71rem', color: '#71717a', marginRight: 'auto' }}>
-                      Only modified fields will be updated; untouched fields remain as is.
-                    </span>
-                    <button
-                      type="button"
-                      disabled={isBulkModifying}
-                      onClick={handleBulkCertApply}
-                      className="admin-btn-primary"
-                      style={{ padding: '0.36rem 0.9rem', fontSize: '0.76rem' }}
-                    >
-                      {isBulkModifying ? 'Applying...' : 'Apply Changes'}
-                    </button>
-                  </div>
-
-                  {bulkFeedback.text && (
-                    <div
-                      style={{
-                        fontSize: '0.75rem',
-                        padding: '0.35rem 0.55rem',
-                        borderRadius: '4px',
-                        border: `1px solid ${bulkFeedback.type === 'error' ? '#7f1d1d' : '#14532d'}`,
-                        background: bulkFeedback.type === 'error' ? 'rgba(127, 29, 29, 0.25)' : 'rgba(20, 83, 45, 0.25)',
-                        color: bulkFeedback.type === 'error' ? '#fca5a5' : '#86efac'
-                      }}
-                    >
-                      {bulkFeedback.text}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {certificatesLoading ? (
-                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>Loading records...</div>
-              ) : filteredCertificates.length === 0 ? (
-                <div style={{ color: '#71717a', fontSize: '0.82rem', textAlign: 'center', padding: '1.5rem 0' }}>No certificates match your filters.</div>
-              ) : (
-                <div className="admin-list-container">
-                  {filteredCertificates.map(cert => {
-                    const checked = selectedCertIds.has(cert._id);
-                    const isPart = String(cert.certificateType || '').toLowerCase() === 'participation' || (!cert.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(cert.roleOrRank || '')));
-                    return (
+                    {bulkFeedback.text && (
                       <div
-                        key={cert._id}
-                        className="admin-item-card"
-                        style={{ borderColor: checked ? '#fafafa' : undefined, background: checked ? '#18181b' : undefined }}
+                        style={{
+                          fontSize: '0.76rem',
+                          padding: '0.4rem 0.65rem',
+                          borderRadius: '4px',
+                          border: `1px solid ${bulkFeedback.type === 'error' ? '#7f1d1d' : '#14532d'}`,
+                          background: bulkFeedback.type === 'error' ? 'rgba(127, 29, 29, 0.25)' : 'rgba(20, 83, 45, 0.25)',
+                          color: bulkFeedback.type === 'error' ? '#fca5a5' : '#86efac'
+                        }}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.55rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem', minWidth: 0 }}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleCertSelect(cert._id)}
-                              aria-label={`Select ${cert.studentName}`}
-                              style={{ accentColor: '#ffffff', width: '15px', height: '15px', marginTop: '3px', flexShrink: 0 }}
-                            />
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ color: '#fafafa', fontWeight: 600, fontSize: '0.9rem' }}>
-                                {cert.studentName}
+                        {bulkFeedback.text}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {certificatesLoading ? (
+                  <div style={{ color: '#71717a', fontSize: '0.84rem', textAlign: 'center', padding: '2rem 0' }}>Loading records...</div>
+                ) : filteredCertificates.length === 0 ? (
+                  <div style={{ color: '#71717a', fontSize: '0.84rem', textAlign: 'center', padding: '2rem 0' }}>No certificates match your filters.</div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '0.75rem' }}>
+                    {filteredCertificates.map(cert => {
+                      const checked = selectedCertIds.has(cert._id);
+                      const isPart = String(cert.certificateType || '').toLowerCase() === 'participation' || (!cert.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(cert.roleOrRank || '')));
+                      return (
+                        <div
+                          key={cert._id}
+                          className="admin-item-card"
+                          style={{
+                            borderColor: checked ? '#fafafa' : undefined,
+                            background: checked ? '#18181b' : undefined,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '0.55rem'
+                          }}
+                        >
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.55rem' }}>
+                              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem', minWidth: 0 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleCertSelect(cert._id)}
+                                  aria-label={`Select ${cert.studentName}`}
+                                  style={{ accentColor: '#ffffff', width: '15px', height: '15px', marginTop: '3px', flexShrink: 0 }}
+                                />
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ color: '#fafafa', fontWeight: 600, fontSize: '0.92rem' }}>
+                                    {cert.studentName}
+                                  </div>
+                                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: '#a1a1aa' }}>
+                                    {cert.certificateId} {cert.rollNumber ? `• Roll: ${cert.rollNumber}` : ''}
+                                  </div>
+                                </div>
                               </div>
-                              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#a1a1aa' }}>
-                                {cert.certificateId} {cert.rollNumber ? `• ${cert.rollNumber}` : ''}
-                              </div>
+                              <span className="admin-badge" style={{
+                                color: isPart ? '#38bdf8' : '#facc15',
+                                borderColor: isPart ? 'rgba(56, 189, 248, 0.35)' : 'rgba(250, 204, 21, 0.35)',
+                                background: isPart ? 'rgba(56, 189, 248, 0.12)' : 'rgba(250, 204, 21, 0.12)'
+                              }}>
+                                {isPart ? 'PARTICIPATION' : 'ACHIEVEMENT'}
+                              </span>
+                            </div>
+
+                            <div style={{ fontSize: '0.78rem', color: '#d4d4d8', marginTop: '0.45rem', paddingLeft: '1.45rem' }}>
+                              {cert.eventOrDomain}{cert.roleOrRank ? ` • ${cert.roleOrRank}` : ''}
+                            </div>
+                            <div style={{ fontSize: '0.72rem', color: '#71717a', fontFamily: 'var(--font-mono)', marginTop: '0.2rem', paddingLeft: '1.45rem' }}>
+                              {cert.track || 'General'} &bull; {cert.issueDate ? new Date(cert.issueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                             </div>
                           </div>
-                          <span className="admin-badge" style={{
-                            color: isPart ? '#38bdf8' : '#facc15',
-                            borderColor: isPart ? 'rgba(56, 189, 248, 0.35)' : 'rgba(250, 204, 21, 0.35)',
-                            background: isPart ? 'rgba(56, 189, 248, 0.12)' : 'rgba(250, 204, 21, 0.12)'
-                          }}>
-                            {isPart ? 'PARTICIPATION' : 'ACHIEVEMENT'}
-                          </span>
-                        </div>
 
-                        <div style={{ fontSize: '0.76rem', color: '#d4d4d8', marginTop: '0.35rem', paddingLeft: '1.4rem' }}>
-                          {cert.eventOrDomain} &bull; {cert.roleOrRank}
+                          <div style={{ display: 'flex', gap: '0.4rem', paddingLeft: '1.45rem', flexWrap: 'wrap' }}>
+                            <Link to={`/verify/${cert.certificateId}`} target="_blank" className="admin-btn-secondary" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
+                              Verify &rarr;
+                            </Link>
+                            <a
+                              href={`/api/certificates/file?certificateID=${encodeURIComponent(cert.certificateId)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="admin-btn-secondary"
+                              style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}
+                            >
+                              PDF &darr;
+                            </a>
+                            <button type="button" onClick={() => handleEditCert(cert)} className="admin-btn-secondary" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
+                              Edit
+                            </button>
+                            <button type="button" onClick={() => handleDeleteCert(cert._id)} className="admin-btn-danger" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
+                              Revoke
+                            </button>
+                          </div>
                         </div>
-                        <div style={{ fontSize: '0.71rem', color: '#71717a', fontFamily: 'var(--font-mono)', marginTop: '0.18rem', paddingLeft: '1.4rem' }}>
-                          {cert.track || 'General'} &bull; {cert.issueDate ? new Date(cert.issueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
-                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
-                        <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.48rem', paddingLeft: '1.4rem', flexWrap: 'wrap' }}>
-                          <Link to={`/verify/${cert.certificateId}`} target="_blank" className="admin-btn-secondary" style={{ padding: '0.2rem 0.52rem', fontSize: '0.7rem' }}>
-                            View Badge &rarr;
-                          </Link>
-                          <button type="button" onClick={() => handleEditCert(cert)} className="admin-btn-secondary" style={{ padding: '0.2rem 0.52rem', fontSize: '0.7rem' }}>
-                            Edit
-                          </button>
-                          <button type="button" onClick={() => handleDeleteCert(cert._id)} className="admin-btn-danger" style={{ padding: '0.2rem 0.52rem', fontSize: '0.7rem' }}>
-                            Revoke
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+            {/* VIEW 2: ISSUE OR EDIT SINGLE CERTIFICATE */}
+            {certSubTab === 'issue' && (
+              <div className="admin-card-compact" style={{ maxWidth: '720px', width: '100%', margin: '0 auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                  <h2 className="admin-section-heading" style={{ margin: 0 }}>
+                    {editingCertId ? 'Edit Certificate' : 'Issue Single Certificate'}
+                  </h2>
+                  {editingCertId && (
+                    <button
+                      type="button"
+                      onClick={() => { resetCertForm(); setCertSubTab('records'); }}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem' }}
+                    >
+                      &larr; Back to Records
+                    </button>
+                  )}
                 </div>
-              )}
-            </div>
+
+                <form onSubmit={handleCertSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                  <div className="admin-form-group">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
+                      <label className="admin-label">CERTIFICATE ID *</label>
+                      <button type="button" onClick={generateAutoCertId} className="admin-btn-secondary" style={{ padding: '0.2rem 0.55rem', fontSize: '0.7rem' }}>
+                        Auto-Generate
+                      </button>
+                    </div>
+                    <input 
+                      type="text" 
+                      value={certForm.certificateId} 
+                      onChange={e => setCertForm(p => ({ ...p, certificateId: e.target.value }))} 
+                      placeholder="e.g. CL-2026-FSD-042"
+                      required
+                      className="admin-input"
+                      style={{ fontFamily: 'var(--font-mono)' }}
+                    />
+                  </div>
+
+                  <div className="admin-form-grid-2">
+                    <div className="admin-form-group">
+                      <label className="admin-label">STUDENT NAME *</label>
+                      <input 
+                        type="text" 
+                        value={certForm.studentName} 
+                        onChange={e => setCertForm(p => ({ ...p, studentName: e.target.value }))} 
+                        placeholder="e.g. John Doe"
+                        required
+                        className="admin-input"
+                      />
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">ROLL NUMBER / ID</label>
+                      <input 
+                        type="text" 
+                        value={certForm.rollNumber} 
+                        onChange={e => setCertForm(p => ({ ...p, rollNumber: e.target.value }))} 
+                        placeholder="e.g. 1221045"
+                        className="admin-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="admin-form-grid-2">
+                    <div className="admin-form-group">
+                      <label className="admin-label">CERTIFICATE TYPE</label>
+                      <select
+                        value={certForm.certificateType}
+                        onChange={e => setCertForm(p => ({ ...p, certificateType: e.target.value }))}
+                        className="admin-select"
+                      >
+                        <option value="achievement">Achievement (Certificate of Achievement)</option>
+                        <option value="participation">Participation (Certificate of Participation)</option>
+                      </select>
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">ISSUE DATE</label>
+                      <input 
+                        type="date" 
+                        value={certForm.issueDate} 
+                        onChange={e => setCertForm(p => ({ ...p, issueDate: e.target.value }))} 
+                        className="admin-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="admin-form-group">
+                    <label className="admin-label">EVENT OR DOMAIN *</label>
+                    <input 
+                      type="text" 
+                      value={certForm.eventOrDomain} 
+                      onChange={e => setCertForm(p => ({ ...p, eventOrDomain: e.target.value }))} 
+                      placeholder="e.g. CodeWars 2026 / Full Stack Track"
+                      required
+                      className="admin-input"
+                    />
+                  </div>
+
+                  <div className="admin-form-grid-2">
+                    <div className="admin-form-group">
+                      <label className="admin-label">RECOGNITION / ROLE</label>
+                      <input 
+                        type="text" 
+                        value={certForm.roleOrRank} 
+                        onChange={e => setCertForm(p => ({ ...p, roleOrRank: e.target.value }))} 
+                        placeholder="e.g. Certificate of Excellence"
+                        className="admin-input"
+                      />
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label className="admin-label">TRACK / SPECIALIZATION</label>
+                      <input 
+                        type="text" 
+                        value={certForm.track} 
+                        onChange={e => setCertForm(p => ({ ...p, track: e.target.value }))} 
+                        placeholder="e.g. Web Engineering"
+                        className="admin-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '0.55rem', marginTop: '0.25rem' }}>
+                    <button 
+                      type="submit" 
+                      disabled={isSubmittingCert}
+                      className="btn-white btn-sm" 
+                      style={{ 
+                        flex: 1, 
+                        justifyContent: 'center', 
+                        padding: '0.6rem',
+                        opacity: isSubmittingCert ? 0.7 : 1,
+                        cursor: isSubmittingCert ? 'not-allowed' : 'pointer'
+                      }}
+                    >
+                      {isSubmittingCert ? (
+                        <span>{editingCertId ? 'Updating Record...' : 'Issuing Verified Credential...'}</span>
+                      ) : (
+                        <span>{editingCertId ? 'Update Record' : 'Issue Verified Credential'} &rarr;</span>
+                      )}
+                    </button>
+                    {editingCertId && (
+                      <button 
+                        type="button" 
+                        onClick={() => { resetCertForm(); setCertSubTab('records'); }} 
+                        disabled={isSubmittingCert}
+                        className="btn-outline btn-sm" 
+                        style={{ padding: '0.6rem 0.95rem' }}
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {/* VIEW 3: MASS EXCEL / CSV UPLOAD */}
+            {certSubTab === 'mass' && (
+              <div className="admin-card-compact">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.75rem' }}>
+                  <h2 className="admin-section-heading" style={{ margin: 0 }}>
+                    Mass Upload (Excel / CSV)
+                  </h2>
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={downloadSampleCertCsv} className="admin-btn-secondary" style={{ padding: '0.3rem 0.65rem', fontSize: '0.74rem' }}>
+                      Demo CSV
+                    </button>
+                    <button type="button" onClick={downloadSampleCertXlsx} className="admin-btn-secondary" style={{ padding: '0.3rem 0.65rem', fontSize: '0.74rem' }}>
+                      Demo Excel (.xlsx)
+                    </button>
+                  </div>
+                </div>
+
+                <p style={{ color: '#a1a1aa', fontSize: '0.8rem', lineHeight: 1.5, marginBottom: '1rem' }}>
+                  Upload an <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> sheet. Column 1 can be either Certificate ID or Name (IDs auto-generate if omitted). Any blank Event, Role, Track, or Issue Date cells inherit from the fallback defaults below.
+                </p>
+
+                {/* Fallback Defaults for Blank Sheet Columns */}
+                <div style={{ background: '#18181b', border: '1px solid #27272a', borderRadius: '8px', padding: '0.85rem', marginBottom: '1rem' }}>
+                  <div className="admin-label" style={{ marginBottom: '0.55rem' }}>FALLBACK DEFAULTS FOR BLANK SHEET CELLS</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.6rem' }}>
+                    <input
+                      type="text"
+                      value={certForm.eventOrDomain}
+                      onChange={e => setCertForm(p => ({ ...p, eventOrDomain: e.target.value }))}
+                      placeholder="Default Event..."
+                      className="admin-input"
+                      style={{ padding: '0.4rem 0.6rem', fontSize: '0.78rem' }}
+                    />
+                    <input
+                      type="text"
+                      value={certForm.roleOrRank}
+                      onChange={e => setCertForm(p => ({ ...p, roleOrRank: e.target.value }))}
+                      placeholder="Default Role..."
+                      className="admin-input"
+                      style={{ padding: '0.4rem 0.6rem', fontSize: '0.78rem' }}
+                    />
+                    <input
+                      type="text"
+                      value={certForm.track}
+                      onChange={e => setCertForm(p => ({ ...p, track: e.target.value }))}
+                      placeholder="Default Track..."
+                      className="admin-input"
+                      style={{ padding: '0.4rem 0.6rem', fontSize: '0.78rem' }}
+                    />
+                    <input
+                      type="date"
+                      value={certForm.issueDate}
+                      onChange={e => setCertForm(p => ({ ...p, issueDate: e.target.value }))}
+                      className="admin-input"
+                      style={{ padding: '0.38rem 0.6rem', fontSize: '0.78rem' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <label htmlFor="cert-bulk-upload" className="admin-btn-primary" style={{ cursor: 'pointer', padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}>
+                    Choose .xlsx / .csv File
+                  </label>
+                  <input
+                    id="cert-bulk-upload"
+                    type="file"
+                    accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                    onChange={handleCertFileSelect}
+                    style={{ display: 'none' }}
+                  />
+                  {certBulkData && (
+                    <button
+                      type="button"
+                      onClick={() => setCertBulkData(null)}
+                      className="admin-btn-secondary"
+                      style={{ padding: '0.42rem 0.8rem', fontSize: '0.78rem' }}
+                    >
+                      Clear File
+                    </button>
+                  )}
+                </div>
+
+                {certBulkData && (
+                  <div style={{ marginTop: '1rem', borderTop: '1px solid #27272a', paddingTop: '0.9rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.65rem' }}>
+                      <span style={{ fontSize: '0.82rem', color: '#fafafa', fontWeight: 600 }}>
+                        {certBulkData.fileName} ({certBulkData.rows.length} rows)
+                      </span>
+                      <span className="admin-badge">
+                        {certBulkData.firstColMode === 'certificateId' ? 'Col 1: Using Provided IDs' : 'Col 1: Name (Auto-Generating IDs)'}
+                      </span>
+                    </div>
+
+                    <div style={{ overflowX: 'auto', border: '1px solid #27272a', borderRadius: '6px', marginBottom: '0.85rem' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem', textAlign: 'left' }}>
+                        <thead>
+                          <tr style={{ background: '#18181b', color: '#a1a1aa', fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>
+                            <th style={{ padding: '0.5rem 0.65rem', borderBottom: '1px solid #27272a' }}>Cert ID</th>
+                            <th style={{ padding: '0.5rem 0.65rem', borderBottom: '1px solid #27272a' }}>Name</th>
+                            <th style={{ padding: '0.5rem 0.65rem', borderBottom: '1px solid #27272a' }}>Roll No</th>
+                            <th style={{ padding: '0.5rem 0.65rem', borderBottom: '1px solid #27272a' }}>Event</th>
+                            <th style={{ padding: '0.5rem 0.65rem', borderBottom: '1px solid #27272a' }}>Issue Date</th>
+                            <th style={{ padding: '0.5rem 0.65rem', borderBottom: '1px solid #27272a' }}>Type</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {certBulkData.rows.slice(0, 10).map((r, idx) => (
+                            <tr key={idx} style={{ borderBottom: '1px solid #18181b' }}>
+                              <td style={{ padding: '0.45rem 0.65rem', fontFamily: 'var(--font-mono)', color: r.certificateId ? '#fafafa' : '#71717a' }}>
+                                {r.certificateId || 'Auto-Gen'}
+                              </td>
+                              <td style={{ padding: '0.45rem 0.65rem', color: '#fafafa' }}>{r.studentName}</td>
+                              <td style={{ padding: '0.45rem 0.65rem', color: '#a1a1aa' }}>{r.rollNumber || '—'}</td>
+                              <td style={{ padding: '0.45rem 0.65rem', color: '#a1a1aa' }}>{r.eventOrDomain || certForm.eventOrDomain}</td>
+                              <td style={{ padding: '0.45rem 0.65rem', fontFamily: 'var(--font-mono)', color: '#a1a1aa', fontSize: '0.72rem' }}>
+                                {r.issueDate || certForm.issueDate || new Date().toISOString().slice(0, 10)}
+                              </td>
+                              <td style={{ padding: '0.45rem 0.65rem', fontFamily: 'var(--font-mono)', color: '#d4d4d8', textTransform: 'uppercase', fontSize: '0.7rem' }}>
+                                {r.certificateType || 'participation'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {certBulkData.rows.length > 10 && (
+                        <div style={{ padding: '0.4rem 0.65rem', fontSize: '0.74rem', color: '#71717a', background: '#09090b' }}>
+                          + {certBulkData.rows.length - 10} more row(s)...
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isBulkIssuing}
+                      onClick={handleBulkCertIssue}
+                      className="admin-btn-primary"
+                      style={{ width: '100%', padding: '0.55rem' }}
+                    >
+                      {isBulkIssuing ? 'Generating Certificates...' : `Issue ${certBulkData.rows.length} Certificates`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
