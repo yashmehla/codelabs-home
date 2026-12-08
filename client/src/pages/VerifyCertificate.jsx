@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { verifyCertificate } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 import LabsLogoSvg from '../components/LabsLogoSvg';
+import CertificateSheet from '../components/CertificateSheet';
 
 export default function VerifyCertificate() {
   const { certId: paramCertId } = useParams();
@@ -26,6 +29,9 @@ export default function VerifyCertificate() {
   const [searched, setSearched] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [showCertPreview, setShowCertPreview] = useState(false);
+  const certSheetRef = useRef(null);
 
   useEffect(() => {
     setPageSEO({
@@ -78,6 +84,35 @@ export default function VerifyCertificate() {
     navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!certificate || !certSheetRef.current || downloadingPdf) return;
+    setDownloadingPdf(true);
+    try {
+      const canvas = await html2canvas(certSheetRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4'
+      });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+      const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
+      pdf.save(`${safeId}_CodeLABS_Certificate.pdf`);
+    } catch (err) {
+      console.error('Failed to generate certificate PDF:', err);
+      alert('Unable to generate PDF right now. Please try Print Receipt.');
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   return (
@@ -223,6 +258,28 @@ export default function VerifyCertificate() {
               <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
                 <button
                   type="button"
+                  disabled={downloadingPdf}
+                  onClick={handleDownloadPdf}
+                  className="quiz-btn-dark"
+                  style={{ fontSize: '0.8rem', padding: '0.55rem 1.05rem', fontWeight: 600 }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>{downloadingPdf ? 'Generating PDF...' : 'Download e-Copy (PDF)'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCertPreview((p) => !p)}
+                  className="event-cal-btn"
+                  style={{ fontSize: '0.8rem', padding: '0.55rem 1rem' }}
+                >
+                  <span>{showCertPreview ? 'Hide Preview' : 'Preview Certificate'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={copyVerifyLink}
                   className="event-cal-btn"
                   style={{ fontSize: '0.8rem', padding: '0.55rem 1rem' }}
@@ -236,7 +293,7 @@ export default function VerifyCertificate() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="quiz-btn-dark"
+                  className="event-cal-btn"
                   style={{ fontSize: '0.8rem', padding: '0.55rem 1rem' }}
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -247,6 +304,24 @@ export default function VerifyCertificate() {
                   <span>Print Receipt</span>
                 </button>
               </div>
+            </div>
+
+            {/* Optional Responsive Visual Certificate Preview */}
+            {showCertPreview && (
+              <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid rgba(15, 20, 30, 0.08)' }}>
+                <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid rgba(15, 20, 30, 0.14)', background: '#f8fafc', padding: '0.5rem' }}>
+                  <div style={{ width: '100%', maxWidth: '760px', margin: '0 auto', aspectRatio: '1123 / 794', overflow: 'hidden', position: 'relative' }}>
+                    <div style={{ transform: 'scale(0.676)', transformOrigin: 'top left', width: '1123px', height: '794px' }}>
+                      <CertificateSheet certificate={certificate} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Off-screen Full-Resolution 1123x794 Certificate for Crisp PDF Capture */}
+            <div style={{ position: 'fixed', left: '-10000px', top: 0, pointerEvents: 'none', zIndex: -1 }} aria-hidden="true">
+              <CertificateSheet ref={certSheetRef} certificate={certificate} />
             </div>
           </article>
         )}
