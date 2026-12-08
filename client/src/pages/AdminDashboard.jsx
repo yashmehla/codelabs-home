@@ -363,6 +363,26 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleQuickToggleUserPerm = async (u, permKey) => {
+    const adminKey = getStoredKey();
+    const currentPerms = Array.isArray(u.permissions) ? u.permissions : [];
+    const nextPerms = currentPerms.includes(permKey)
+      ? currentPerms.filter((p) => p !== permKey)
+      : [...currentPerms, permKey];
+    const nextRoleLabel = nextPerms.length === PERMISSION_OPTIONS.length ? 'Admin' : (u.roleLabel === 'Admin' ? 'Operator' : (u.roleLabel || 'Operator'));
+    try {
+      const res = await updateAdminUser(u._id, { permissions: nextPerms, roleLabel: nextRoleLabel }, adminKey);
+      if (res?.user) {
+        setStaffUsers((prev) => prev.map((item) => (item._id === u._id ? res.user : item)));
+      } else {
+        fetchStaffUsersList(adminKey);
+      }
+      setMessage({ text: `Updated permissions for @${u.username}.`, type: 'success' });
+    } catch (err) {
+      setMessage({ text: err.response?.data?.message || 'Failed to update permissions.', type: 'error' });
+    }
+  };
+
   const handleDeleteStaff = async (u) => {
     const adminKey = getStoredKey();
     try {
@@ -3456,16 +3476,30 @@ export default function AdminDashboard() {
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                        {(u.permissions || []).length === 0 ? (
-                          <span style={{ fontSize: '0.72rem', color: '#71717a' }}>No permissions assigned</span>
-                        ) : (
-                          u.permissions.map((p) => (
-                            <span key={p} className="admin-badge" style={{ fontSize: '0.64rem', padding: '0.14rem 0.45rem' }}>
-                              {p.toUpperCase()}
-                            </span>
-                          ))
-                        )}
+                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.55rem' }}>
+                        {PERMISSION_OPTIONS.map((opt) => {
+                          const has = Array.isArray(u.permissions) && u.permissions.includes(opt.key);
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() => handleQuickToggleUserPerm(u, opt.key)}
+                              title={`Click to ${has ? 'remove' : 'grant'} ${opt.label}`}
+                              style={{
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '0.64rem',
+                                padding: '0.18rem 0.5rem',
+                                borderRadius: '999px',
+                                cursor: 'pointer',
+                                border: has ? '1px solid rgba(110, 231, 183, 0.45)' : '1px solid #27272a',
+                                background: has ? 'rgba(16, 185, 129, 0.14)' : '#09090b',
+                                color: has ? '#6ee7b7' : '#71717a'
+                              }}
+                            >
+                              {has ? '✓ ' : '+ '}{opt.key.toUpperCase()}
+                            </button>
+                          );
+                        })}
                       </div>
 
                       <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.6rem', flexWrap: 'wrap' }}>
@@ -3480,11 +3514,12 @@ export default function AdminDashboard() {
                               roleLabel: u.roleLabel || 'Operator',
                               permissions: Array.isArray(u.permissions) ? u.permissions : []
                             });
+                            window.scrollTo({ top: 180, behavior: 'smooth' });
                           }}
                           className="admin-btn-secondary"
                           style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
                         >
-                          Edit / Reset Password
+                          Edit Roles &amp; Password
                         </button>
                         <button
                           type="button"
