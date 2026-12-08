@@ -28,6 +28,7 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Mount REST API Routes
+app.use('/api/admin', require('../server/routes/authRoutes'));
 app.use('/api/articles', require('../server/routes/articleRoutes'));
 app.use('/api/members', require('../server/routes/memberRoutes'));
 app.use('/api/events', require('../server/routes/eventRoutes'));

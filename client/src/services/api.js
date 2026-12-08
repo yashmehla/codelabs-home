@@ -65,6 +65,53 @@ export const verifyAdmin = async (adminKey) => {
   return res.data;
 };
 
+export const loginAdmin = async ({ username, password }) => {
+  const res = await api.post('/admin/login', { username, password });
+  return res.data;
+};
+
+export const getAdminMe = async (adminKey) => {
+  const res = await api.get('/admin/me', {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const changeAdminPassword = async (payload, adminKey) => {
+  const res = await api.post('/admin/change-password', payload, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const getAdminUsers = async (adminKey) => {
+  const res = await api.get('/admin/users', {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const createAdminUser = async (payload, adminKey) => {
+  const res = await api.post('/admin/users', payload, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const updateAdminUser = async (id, payload, adminKey) => {
+  const res = await api.patch(`/admin/users/${id}`, payload, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const deleteAdminUser = async (id, adminKey) => {
+  const res = await api.delete(`/admin/users/${id}`, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const createArticle = async (articleData, adminKey) => {
   memoryCache.clear(); // Bust client cache on mutation
   const res = await api.post('/articles', articleData, {

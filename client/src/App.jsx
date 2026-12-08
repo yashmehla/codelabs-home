@@ -24,6 +24,8 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 export default function App() {
   const location = useLocation();
   const isAdminRoute = location.pathname === '/admin' || location.pathname === '/news/admin';
+  const isVerifyRoute = location.pathname === '/verify' || location.pathname.startsWith('/verify/');
+  const disableSnow = isAdminRoute || isVerifyRoute;
 
   useEffect(() => {
     if (isAdminRoute) return undefined;
@@ -46,8 +48,8 @@ export default function App() {
       {/* Scroll restoration on every navigation */}
       <ScrollToTop />
 
-      {/* Hardware-tuned Ambient Winter Snowfall (disabled on /admin) */}
-      {!isAdminRoute && <CyberLaserCanvas />}
+      {/* Hardware-tuned Ambient Winter Snowfall (disabled on /admin and /verify) */}
+      {!disableSnow && <CyberLaserCanvas />}
 
       {/* Global Quick Command Palette (Cmd+K / Ctrl+K) */}
       <CommandPalette />
@@ -57,7 +59,7 @@ export default function App() {
 
       {/* Dynamic Route View + Zero-Lag Composited Roof Snow */}
       <div className="main-content-wrapper">
-        {!isAdminRoute && <RoofSnowOverlay routeKey={location.pathname} />}
+        {!disableSnow && <RoofSnowOverlay routeKey={location.pathname} />}
         <Suspense fallback={<div style={{ minHeight: '72vh' }} aria-hidden="true" />}>
           <Routes>
             <Route path="/" element={<Home />} />

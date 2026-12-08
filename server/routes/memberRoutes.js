@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const Member = require('../models/Member');
-const authenticateAdmin = require('../middleware/auth');
+const { requirePermission } = require('../middleware/auth');
+const requireMembersAccess = requirePermission('members');
 
 const INITIAL_MEMBERS = [
   {
@@ -123,7 +124,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/members/upload-photo - Upload member photo to ImageKit using IMAGEAPI secret (Admin Protected)
-router.post('/upload-photo', authenticateAdmin, async (req, res) => {
+router.post('/upload-photo', requireMembersAccess, async (req, res) => {
   try {
     const rawKey = process.env.IMAGEAPI || '';
     const imageApiKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
@@ -187,7 +188,7 @@ router.post('/upload-photo', authenticateAdmin, async (req, res) => {
 });
 
 // DELETE /api/members/upload-photo/:fileId - Delete uploaded photo from ImageKit (Admin Protected)
-router.delete('/upload-photo/:fileId', authenticateAdmin, async (req, res) => {
+router.delete('/upload-photo/:fileId', requireMembersAccess, async (req, res) => {
   try {
     const rawKey = process.env.IMAGEAPI || '';
     const imageApiKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
@@ -305,7 +306,7 @@ async function migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl) {
 }
 
 // POST /api/members/merge-avatars - Migrate all non-ImageKit member avatars to ImageKit (Admin Protected)
-router.post('/merge-avatars', authenticateAdmin, async (req, res) => {
+router.post('/merge-avatars', requireMembersAccess, async (req, res) => {
   try {
     const imageApiKey = getImageKitKey();
     if (!imageApiKey) {
@@ -355,7 +356,7 @@ router.post('/merge-avatars', authenticateAdmin, async (req, res) => {
 });
 
 // POST /api/members/:id/merge-avatar - Migrate a single member's avatar to ImageKit (Admin Protected)
-router.post('/:id/merge-avatar', authenticateAdmin, async (req, res) => {
+router.post('/:id/merge-avatar', requireMembersAccess, async (req, res) => {
   try {
     const imageApiKey = getImageKitKey();
     if (!imageApiKey) {
@@ -399,7 +400,7 @@ router.post('/:id/merge-avatar', authenticateAdmin, async (req, res) => {
 });
 
 // POST /api/members - Create new member (Admin Protected)
-router.post('/', authenticateAdmin, async (req, res) => {
+router.post('/', requireMembersAccess, async (req, res) => {
   try {
     const { name, role, department, tier, tiers, domain, bio, avatar, github, linkedin, profileLink, email, order } = req.body;
 
@@ -431,7 +432,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
 });
 
 // PUT /api/members/:id - Update member (Admin Protected)
-router.put('/:id', authenticateAdmin, async (req, res) => {
+router.put('/:id', requireMembersAccess, async (req, res) => {
   try {
     const updated = await Member.findByIdAndUpdate(
       req.params.id,
@@ -450,7 +451,7 @@ router.put('/:id', authenticateAdmin, async (req, res) => {
 });
 
 // DELETE /api/members/:id - Delete member (Admin Protected)
-router.delete('/:id', authenticateAdmin, async (req, res) => {
+router.delete('/:id', requireMembersAccess, async (req, res) => {
   try {
     const deleted = await Member.findByIdAndDelete(req.params.id);
     if (!deleted) {
