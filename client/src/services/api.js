@@ -216,6 +216,20 @@ export const bulkCreateCertificates = async (payload, adminKey) => {
   return res.data;
 };
 
+export const bulkUpdateCertificates = async ({ ids, updates }, adminKey) => {
+  const res = await api.patch('/certificates/bulk-update', { ids, updates }, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const bulkDeleteCertificates = async (ids, adminKey) => {
+  const res = await api.post('/certificates/bulk-delete', { ids }, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const updateCertificate = async (id, certData, adminKey) => {
   const res = await api.put(`/certificates/${id}`, certData, {
     headers: { 'x-admin-key': adminKey }
