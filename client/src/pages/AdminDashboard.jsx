@@ -26,7 +26,8 @@ import {
   updateMember,
   deleteMember,
   uploadMemberPhoto,
-  deleteMemberPhoto
+  deleteMemberPhoto,
+  mergeMemberAvatar
 } from '../services/api';
 
 import { setPageSEO } from '../utils/seo';
@@ -121,6 +122,8 @@ export default function AdminDashboard() {
   const [bulkFeedback, setBulkFeedback] = useState({ text: '', type: '' });
   const [isBulkModifying, setIsBulkModifying] = useState(false);
   const [batchDownloadProgress, setBatchDownloadProgress] = useState(null);
+  const [showBatchDownloadChoice, setShowBatchDownloadChoice] = useState(false);
+  const [pendingRevoke, setPendingRevoke] = useState(null);
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
     certificateId: '',
@@ -140,6 +143,7 @@ export default function AdminDashboard() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadedPhotoFileId, setUploadedPhotoFileId] = useState('');
   const [deletingPhoto, setDeletingPhoto] = useState(false);
+  const [mergingMemberId, setMergingMemberId] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
 
   const [memberForm, setMemberForm] = useState({
@@ -568,18 +572,48 @@ export default function AdminDashboard() {
     window.scrollTo({ top: 150, behavior: 'smooth' });
   };
 
-  const handleDeleteCert = async (id) => {
-    if (!window.confirm('Are you sure you want to revoke/delete this certificate?')) return;
-    const adminKey = getStoredKey();
-    setCertificates(prev => prev.filter(c => c._id !== id));
+  const handleDeleteCert = (cert) => {
+    setPendingRevoke({
+      type: 'single',
+      id: cert._id,
+      label: `${cert.studentName} (${cert.certificateId})`
+    });
+  };
 
-    try {
-      await deleteCertificate(id, adminKey);
-      setMessage({ text: 'Certificate revoked and deleted.', type: 'success' });
-      fetchCertificatesList(adminKey);
-    } catch (err) {
-      setMessage({ text: err.response?.data?.message || 'Failed to delete certificate.', type: 'error' });
-      fetchCertificatesList(adminKey);
+  const confirmPendingRevoke = async () => {
+    if (!pendingRevoke) return;
+    const target = pendingRevoke;
+    setPendingRevoke(null);
+    const adminKey = getStoredKey();
+
+    if (target.type === 'single') {
+      setCertificates(prev => prev.filter(c => c._id !== target.id));
+      try {
+        await deleteCertificate(target.id, adminKey);
+        setMessage({ text: 'Certificate revoked and deleted.', type: 'success' });
+        fetchCertificatesList(adminKey);
+      } catch (err) {
+        setMessage({ text: err.response?.data?.message || 'Failed to delete certificate.', type: 'error' });
+        fetchCertificatesList(adminKey);
+      }
+      return;
+    }
+
+    if (target.type === 'bulk') {
+      const ids = Array.from(selectedCertIds);
+      if (ids.length === 0) return;
+      setIsBulkModifying(true);
+      setMessage({ text: '', type: '' });
+      try {
+        const res = await bulkDeleteCertificates(ids, adminKey);
+        setSelectedCertIds(new Set());
+        setMessage({ text: res.message || `Revoked ${ids.length} certificate(s).`, type: 'success' });
+        fetchCertificatesList(adminKey);
+      } catch (err) {
+        setMessage({ text: err.response?.data?.message || err.message || 'Bulk delete failed.', type: 'error' });
+      } finally {
+        setIsBulkModifying(false);
+      }
     }
   };
 
@@ -686,7 +720,7 @@ export default function AdminDashboard() {
       c.track?.toLowerCase().includes(q);
     if (!matchesSearch) return false;
 
-    const cType = String(c.certificateType || '').toLowerCase() === 'participation' || (!c.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(c.roleOrRank || '')))
+    const cType = String(c.certificateType || 'participation').toLowerCase() === 'participation'
       ? 'participation'
       : 'achievement';
     if (certTypeFilter !== 'all' && cType !== certTypeFilter) return false;
@@ -830,23 +864,13 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleBulkCertDelete = async () => {
+  const handleBulkCertDelete = () => {
     const ids = Array.from(selectedCertIds);
     if (ids.length === 0 || isBulkModifying) return;
-    if (!window.confirm(`Are you sure you want to revoke & delete ${ids.length} selected certificate(s)?`)) return;
-    setIsBulkModifying(true);
-    setMessage({ text: '', type: '' });
-    const adminKey = getStoredKey();
-    try {
-      const res = await bulkDeleteCertificates(ids, adminKey);
-      setSelectedCertIds(new Set());
-      setMessage({ text: res.message || `Revoked ${ids.length} certificate(s).`, type: 'success' });
-      fetchCertificatesList(adminKey);
-    } catch (err) {
-      setMessage({ text: err.response?.data?.message || err.message || 'Bulk delete failed.', type: 'error' });
-    } finally {
-      setIsBulkModifying(false);
-    }
+    setPendingRevoke({
+      type: 'bulk',
+      label: `${ids.length} selected certificate(s)`
+    });
   };
 
   const handleExportCertsCsv = () => {
@@ -877,19 +901,44 @@ export default function AdminDashboard() {
     URL.revokeObjectURL(url);
   };
 
-  const handleBatchDownloadZip = async () => {
+  const handleBatchDownload = async (mode = 'zip') => {
     const source = selectedCertIds.size > 0
       ? certificates.filter((c) => selectedCertIds.has(c._id))
       : filteredCertificates;
     if (!source.length || batchDownloadProgress) return;
 
-    setBatchDownloadProgress({ current: 0, total: source.length });
+    setShowBatchDownloadChoice(false);
+    setBatchDownloadProgress({ current: 0, total: source.length, mode });
     setMessage({ text: '', type: '' });
     if (selectedCertIds.size > 0) {
       setBulkFeedback({ text: '', type: '' });
     }
 
     try {
+      if (mode === 'merged') {
+        const mergedPdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4'
+        });
+        const pageWidth = mergedPdf.internal.pageSize.getWidth();
+        const pageHeight = mergedPdf.internal.pageSize.getHeight();
+
+        for (let i = 0; i < source.length; i++) {
+          if (i > 0) mergedPdf.addPage('a4', 'landscape');
+          const imgData = await renderCertificateDataUrl(source[i]);
+          mergedPdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+          setBatchDownloadProgress({ current: i + 1, total: source.length, mode });
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+
+        mergedPdf.save(`codelabs-certificates-merged-${new Date().toISOString().slice(0, 10)}.pdf`);
+        const doneMsg = `Downloaded single PDF containing ${source.length} certificate(s).`;
+        setMessage({ text: doneMsg, type: 'success' });
+        if (selectedCertIds.size > 0) setBulkFeedback({ text: doneMsg, type: 'success' });
+        return;
+      }
+
       const zip = new JSZip();
       const usedNames = new Set();
 
@@ -921,7 +970,7 @@ export default function AdminDashboard() {
         usedNames.add(fileName);
 
         zip.file(fileName, pdf.output('arraybuffer'));
-        setBatchDownloadProgress({ current: i + 1, total: source.length });
+        setBatchDownloadProgress({ current: i + 1, total: source.length, mode });
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
 
@@ -941,7 +990,7 @@ export default function AdminDashboard() {
         setBulkFeedback({ text: doneMsg, type: 'success' });
       }
     } catch (err) {
-      const errMsg = err.message || 'Failed to generate certificate ZIP.';
+      const errMsg = err.message || 'Failed to generate certificate download.';
       setMessage({ text: errMsg, type: 'error' });
       if (selectedCertIds.size > 0) {
         setBulkFeedback({ text: errMsg, type: 'error' });
@@ -965,6 +1014,37 @@ export default function AdminDashboard() {
       })
       .catch(err => console.error('Failed to load members in admin:', err))
       .finally(() => setMembersLoading(false));
+  };
+
+  const needsImageApiMerge = (mem) =>
+    Boolean(
+      mem?.avatar &&
+      String(mem.avatar).trim() &&
+      !/ik\.imagekit\.io/i.test(mem.avatar) &&
+      !/avatar-placeholder\.png/i.test(mem.avatar)
+    );
+
+  const handleMergeSingleMemberAvatar = async (mem) => {
+    if (!mem?._id || mergingMemberId) return;
+    setMergingMemberId(mem._id);
+    setMessage({ text: '', type: '' });
+    const adminKey = getStoredKey();
+    try {
+      const res = await mergeMemberAvatar(mem._id, adminKey);
+      if (res?.data) {
+        setMembers((prev) => prev.map((m) => (m._id === mem._id ? res.data : m)));
+      } else {
+        fetchMembersList();
+      }
+      setMessage({ text: res?.message || `Merged ${mem.name}'s photo to ImageAPI.`, type: 'success' });
+    } catch (err) {
+      setMessage({
+        text: err.response?.data?.message || err.message || 'Failed to merge photo to ImageAPI.',
+        type: 'error'
+      });
+    } finally {
+      setMergingMemberId('');
+    }
   };
 
   const handleMemberSubmit = async (e) => {
@@ -2167,6 +2247,17 @@ export default function AdminDashboard() {
                           </div>
                           <div style={{ display: 'flex', gap: '0.45rem', marginTop: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
                             <button type="button" onClick={() => handleEditMember(mem)} className="admin-btn-secondary" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Edit</button>
+                            {needsImageApiMerge(mem) && (
+                              <button
+                                type="button"
+                                disabled={mergingMemberId === mem._id}
+                                onClick={() => handleMergeSingleMemberAvatar(mem)}
+                                className="admin-btn-primary"
+                                style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}
+                              >
+                                {mergingMemberId === mem._id ? 'Merging...' : 'Merge to ImageAPI'}
+                              </button>
+                            )}
                             <button type="button" onClick={() => handleDeleteMember(mem._id)} className="admin-btn-danger" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Remove</button>
                             {mem.profileLink && (
                               <a href={mem.profileLink} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: '#a1a1aa', textDecoration: 'underline', marginLeft: 'auto' }}>
@@ -2247,16 +2338,16 @@ export default function AdminDashboard() {
                   <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
                     <button
                       type="button"
-                      onClick={handleBatchDownloadZip}
+                      onClick={() => setShowBatchDownloadChoice((prev) => !prev)}
                       disabled={filteredCertificates.length === 0 || Boolean(batchDownloadProgress)}
                       className="admin-btn-primary"
                       style={{ padding: '0.34rem 0.75rem', fontSize: '0.74rem' }}
                     >
                       {batchDownloadProgress
-                        ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
+                        ? `${batchDownloadProgress.mode === 'merged' ? 'Merging' : 'Zipping'} ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
                         : selectedCertIds.size > 0
-                          ? `Download ZIP (${selectedCertIds.size})`
-                          : 'Download PDFs (ZIP)'}
+                          ? `Download PDFs (${selectedCertIds.size})`
+                          : 'Download PDFs'}
                     </button>
                     <button
                       type="button"
@@ -2277,6 +2368,90 @@ export default function AdminDashboard() {
                     </button>
                   </div>
                 </div>
+
+                {/* Format Prompt: ZIP vs Single Merged PDF */}
+                {showBatchDownloadChoice && !batchDownloadProgress && (
+                  <div style={{
+                    background: '#18181b',
+                    border: '1px solid #3f3f46',
+                    borderRadius: '8px',
+                    padding: '0.8rem 1rem',
+                    marginBottom: '0.9rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.6rem'
+                  }}>
+                    <span style={{ fontSize: '0.78rem', color: '#e4e4e7', fontWeight: 500 }}>
+                      Download {selectedCertIds.size > 0 ? selectedCertIds.size : filteredCertificates.length} certificate(s) as:
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleBatchDownload('zip')}
+                        className="admin-btn-primary"
+                        style={{ padding: '0.32rem 0.75rem', fontSize: '0.74rem' }}
+                      >
+                        Individual PDFs (ZIP)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleBatchDownload('merged')}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.32rem 0.75rem', fontSize: '0.74rem' }}
+                      >
+                        All in Single PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowBatchDownloadChoice(false)}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.32rem 0.6rem', fontSize: '0.74rem' }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Revoke Confirmation Prompt */}
+                {pendingRevoke && (
+                  <div style={{
+                    background: 'rgba(127, 29, 29, 0.22)',
+                    border: '1px solid #991b1b',
+                    borderRadius: '8px',
+                    padding: '0.85rem 1rem',
+                    marginBottom: '0.9rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.6rem'
+                  }}>
+                    <span style={{ fontSize: '0.79rem', color: '#fecaca', fontWeight: 500 }}>
+                      Confirm revoke &amp; permanent deletion of <strong>{pendingRevoke.label}</strong>?
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={confirmPendingRevoke}
+                        className="admin-btn-danger"
+                        style={{ padding: '0.32rem 0.75rem', fontSize: '0.74rem' }}
+                      >
+                        Confirm Revoke
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingRevoke(null)}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.32rem 0.65rem', fontSize: '0.74rem' }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Search & Filters Bar */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.6rem', alignItems: 'center', marginBottom: '0.95rem' }}>
@@ -2342,13 +2517,13 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           disabled={isBulkModifying || Boolean(batchDownloadProgress)}
-                          onClick={handleBatchDownloadZip}
+                          onClick={() => setShowBatchDownloadChoice(true)}
                           className="admin-btn-secondary"
                           style={{ padding: '0.26rem 0.6rem', fontSize: '0.72rem' }}
                         >
                           {batchDownloadProgress
-                            ? `Zipping ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
-                            : `Download ZIP (${selectedCertIds.size})`}
+                            ? `${batchDownloadProgress.mode === 'merged' ? 'Merging' : 'Zipping'} ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
+                            : `Download PDFs (${selectedCertIds.size})`}
                         </button>
                         <button
                           type="button"
@@ -2473,7 +2648,7 @@ export default function AdminDashboard() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '0.75rem' }}>
                     {filteredCertificates.map(cert => {
                       const checked = selectedCertIds.has(cert._id);
-                      const isPart = String(cert.certificateType || '').toLowerCase() === 'participation' || (!cert.certificateType && !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(String(cert.roleOrRank || '')));
+                      const isPart = String(cert.certificateType || 'participation').toLowerCase() === 'participation';
                       return (
                         <div
                           key={cert._id}
@@ -2539,7 +2714,7 @@ export default function AdminDashboard() {
                             <button type="button" onClick={() => handleEditCert(cert)} className="admin-btn-secondary" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
                               Edit
                             </button>
-                            <button type="button" onClick={() => handleDeleteCert(cert._id)} className="admin-btn-danger" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
+                            <button type="button" onClick={() => handleDeleteCert(cert)} className="admin-btn-danger" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
                               Revoke
                             </button>
                           </div>

@@ -127,11 +127,7 @@ function drawWrappedRichParagraphPdfLib(page, segments, centerX, startBaselineY,
 
 async function generateCertificatePdfBuffer(certificate, baseUrl) {
   const isParticipation =
-    String(certificate.certificateType || '').toLowerCase() === 'participation' ||
-    (!certificate.certificateType &&
-      !/rank|winner|1st|2nd|3rd|first|second|third|excellence/i.test(
-        String(certificate.roleOrRank || '')
-      ));
+    String(certificate.certificateType || 'participation').toLowerCase() === 'participation';
 
   const siteOrigin = (baseUrl || process.env.PUBLIC_SITE_URL || 'https://thecodelabs.org').replace(/\/$/, '');
   const verifyUrl = `${siteOrigin}/verify/${encodeURIComponent(certificate.certificateId)}`;

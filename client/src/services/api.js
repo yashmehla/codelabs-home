@@ -137,6 +137,22 @@ export const deleteMemberPhoto = async (fileId, adminKey) => {
   return res.data;
 };
 
+export const mergeMemberAvatar = async (id, adminKey) => {
+  memoryCache.clear();
+  const res = await api.post(`/members/${id}/merge-avatar`, {}, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const mergeAllMemberAvatars = async (adminKey) => {
+  memoryCache.clear();
+  const res = await api.post('/members/merge-avatars', {}, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const deleteMember = async (id, adminKey) => {
   memoryCache.clear();
   const res = await api.delete(`/members/${id}`, {

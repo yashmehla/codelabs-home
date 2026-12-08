@@ -228,6 +228,176 @@ router.delete('/upload-photo/:fileId', authenticateAdmin, async (req, res) => {
   }
 });
 
+const getImageKitKey = () => {
+  const rawKey = process.env.IMAGEAPI || '';
+  return String(rawKey).trim().replace(/^["']|["']$/g, '');
+};
+
+const isImageKitAvatar = (url) => Boolean(url && /ik\.imagekit\.io/i.test(String(url)));
+const isDefaultPlaceholder = (url) =>
+  !url || !String(url).trim() || /avatar-placeholder\.png/i.test(String(url));
+
+async function uploadBufferToImageKit(fileData, fileName, imageApiKey) {
+  const safeFileName = String(fileName || `member-${Date.now()}.jpg`)
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .slice(0, 120);
+
+  const formData = new FormData();
+  formData.append('file', fileData);
+  formData.append('fileName', safeFileName);
+  formData.append('folder', '/CodeLABS/Members');
+  formData.append('useUniqueFileName', 'true');
+
+  const authToken = Buffer.from(`${imageApiKey}:`).toString('base64');
+  const ikRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+    method: 'POST',
+    headers: { Authorization: `Basic ${authToken}` },
+    body: formData
+  });
+
+  const ikData = await ikRes.json().catch(() => ({}));
+  if (!ikRes.ok || !ikData.url) {
+    throw new Error(ikData.message || 'ImageKit upload failed.');
+  }
+  return ikData;
+}
+
+async function migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl) {
+  if (!member || isDefaultPlaceholder(member.avatar) || isImageKitAvatar(member.avatar)) {
+    return { skipped: true };
+  }
+
+  let sourceUrl = String(member.avatar).trim();
+  if (sourceUrl.startsWith('/')) {
+    const origin = (baseUrl || process.env.PUBLIC_SITE_URL || 'https://thecodelabs.org').replace(/\/$/, '');
+    sourceUrl = `${origin}${sourceUrl}`;
+  }
+
+  let fileData = sourceUrl;
+  let ext = 'jpg';
+
+  if (!sourceUrl.startsWith('data:')) {
+    const imgRes = await fetch(sourceUrl);
+    if (!imgRes.ok) {
+      throw new Error(`Failed to fetch existing avatar (${imgRes.status})`);
+    }
+    const contentType = (imgRes.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    if (!contentType.startsWith('image/')) {
+      throw new Error(`Existing avatar URL is not an image (${contentType})`);
+    }
+    if (contentType.includes('png')) ext = 'png';
+    else if (contentType.includes('webp')) ext = 'webp';
+    else if (contentType.includes('gif')) ext = 'gif';
+
+    const buf = Buffer.from(await imgRes.arrayBuffer());
+    fileData = `data:${contentType};base64,${buf.toString('base64')}`;
+  }
+
+  const slug = String(member.name || 'member')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'member';
+  const ikData = await uploadBufferToImageKit(fileData, `${slug}_${member._id}.${ext}`, imageApiKey);
+
+  member.avatar = ikData.url;
+  await member.save();
+  return { migrated: true, member, url: ikData.url };
+}
+
+// POST /api/members/merge-avatars - Migrate all non-ImageKit member avatars to ImageKit (Admin Protected)
+router.post('/merge-avatars', authenticateAdmin, async (req, res) => {
+  try {
+    const imageApiKey = getImageKitKey();
+    if (!imageApiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'IMAGEAPI environment secret is not configured on the server.'
+      });
+    }
+
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    const baseUrl = host ? `${proto}://${host}` : undefined;
+
+    const candidates = await Member.find({
+      avatar: { $exists: true, $nin: ['', null, '/assets/avatar-placeholder.png'] }
+    });
+
+    const targets = candidates.filter(
+      (m) => !isDefaultPlaceholder(m.avatar) && !isImageKitAvatar(m.avatar)
+    );
+
+    let migratedCount = 0;
+    const errors = [];
+    for (const member of targets) {
+      try {
+        const result = await migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl);
+        if (result.migrated) migratedCount++;
+      } catch (err) {
+        errors.push({ id: member._id, name: member.name, error: err.message });
+      }
+    }
+
+    res.json({
+      success: true,
+      totalChecked: targets.length,
+      migratedCount,
+      failedCount: errors.length,
+      errors,
+      message: `Merged ${migratedCount} of ${targets.length} member avatar(s) to ImageAPI.`
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to merge member avatars.'
+    });
+  }
+});
+
+// POST /api/members/:id/merge-avatar - Migrate a single member's avatar to ImageKit (Admin Protected)
+router.post('/:id/merge-avatar', authenticateAdmin, async (req, res) => {
+  try {
+    const imageApiKey = getImageKitKey();
+    if (!imageApiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'IMAGEAPI environment secret is not configured on the server.'
+      });
+    }
+
+    const member = await Member.findById(req.params.id);
+    if (!member) {
+      return res.status(404).json({ success: false, message: 'Member not found.' });
+    }
+
+    if (isImageKitAvatar(member.avatar) || isDefaultPlaceholder(member.avatar)) {
+      return res.json({
+        success: true,
+        skipped: true,
+        data: member,
+        message: 'Member already uses ImageAPI or has no custom avatar.'
+      });
+    }
+
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    const baseUrl = host ? `${proto}://${host}` : undefined;
+
+    const result = await migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl);
+    res.json({
+      success: true,
+      data: result.member,
+      url: result.url,
+      message: `Merged ${member.name}'s photo to ImageAPI.`
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to merge member avatar.'
+    });
+  }
+});
+
 // POST /api/members - Create new member (Admin Protected)
 router.post('/', authenticateAdmin, async (req, res) => {
   try {
