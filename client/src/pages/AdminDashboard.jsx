@@ -13,17 +13,20 @@ import {
   deleteEvent,
   getCertificates,
   createCertificate,
+  bulkCreateCertificates,
   updateCertificate,
   deleteCertificate,
   getMembers,
   createMember,
   updateMember,
   deleteMember,
-  uploadMemberPhoto
+  uploadMemberPhoto,
+  deleteMemberPhoto
 } from '../services/api';
 
 import { setPageSEO } from '../utils/seo';
 import MarkdownRenderer from '../components/MarkdownRenderer';
+import { parseCertificateFile, downloadSampleCertXlsx } from '../utils/certSpreadsheet';
 
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
@@ -97,6 +100,8 @@ export default function AdminDashboard() {
   const [certificates, setCertificates] = useState([]);
   const [certificatesLoading, setCertificatesLoading] = useState(false);
   const [isSubmittingCert, setIsSubmittingCert] = useState(false);
+  const [certBulkData, setCertBulkData] = useState(null);
+  const [isBulkIssuing, setIsBulkIssuing] = useState(false);
   const [certSearch, setCertSearch] = useState('');
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
@@ -114,6 +119,8 @@ export default function AdminDashboard() {
   const [membersLoading, setMembersLoading] = useState(false);
   const [isSubmittingMember, setIsSubmittingMember] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadedPhotoFileId, setUploadedPhotoFileId] = useState('');
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
 
   const [memberForm, setMemberForm] = useState({
@@ -567,6 +574,78 @@ export default function AdminDashboard() {
     });
   };
 
+  const handleCertFileSelect = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setMessage({ text: '', type: '' });
+    try {
+      const parsed = await parseCertificateFile(file);
+      if (!parsed.rows.length) {
+        setMessage({ text: 'No valid certificate rows found in the uploaded file.', type: 'error' });
+        return;
+      }
+      setCertBulkData({
+        fileName: file.name,
+        ...parsed
+      });
+    } catch (err) {
+      setMessage({ text: err.message || 'Failed to parse spreadsheet.', type: 'error' });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleBulkCertIssue = async () => {
+    if (!certBulkData || !certBulkData.rows.length || isBulkIssuing) return;
+    setIsBulkIssuing(true);
+    setMessage({ text: '', type: '' });
+    const adminKey = getStoredKey();
+    try {
+      const res = await bulkCreateCertificates(
+        {
+          certificates: certBulkData.rows,
+          defaults: {
+            eventOrDomain: certForm.eventOrDomain,
+            roleOrRank: certForm.roleOrRank,
+            track: certForm.track,
+            issueDate: certForm.issueDate
+          }
+        },
+        adminKey
+      );
+      setMessage({
+        text: res.message || `Issued ${res.createdCount} certificate(s) successfully.`,
+        type: 'success'
+      });
+      setCertBulkData(null);
+      fetchCertificatesList(adminKey);
+    } catch (err) {
+      setMessage({
+        text: err.response?.data?.message || err.message || 'Bulk certificate generation failed.',
+        type: 'error'
+      });
+    } finally {
+      setIsBulkIssuing(false);
+    }
+  };
+
+  const downloadSampleCertCsv = () => {
+    const csv = [
+      'Name,Roll Number,Event,Role,Track',
+      'Aarav Sharma,1221045,CodeWars 2026,Certificate of Excellence,Web Engineering',
+      'Diya Verma,1221088,CodeWars 2026,Participant,AI & ML'
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'codelabs-certificates-template.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   /* ==========================================================================
      4. MEMBERS & ROSTER HANDLERS
      ========================================================================== */
@@ -677,6 +756,7 @@ export default function AdminDashboard() {
 
   const resetMemberForm = () => {
     setEditingMemberId(null);
+    setUploadedPhotoFileId('');
     setMemberForm({
       name: '',
       role: '',
@@ -730,15 +810,19 @@ export default function AdminDashboard() {
           const dataUri = canvas.toDataURL('image/jpeg', 0.9);
 
           const adminKey = getStoredKey();
+          if (uploadedPhotoFileId) {
+            await deleteMemberPhoto(uploadedPhotoFileId, adminKey).catch(() => {});
+          }
           const uploaded = await uploadMemberPhoto(
-            { fileData: dataUri, fileName: file.name, folder: '/codelabs-members' },
+            { fileData: dataUri, fileName: file.name, folder: '/CodeLABS/Members' },
             adminKey
           );
           if (!uploaded?.success || !uploaded?.url) {
             throw new Error(uploaded?.message || 'ImageKit upload failed.');
           }
+          setUploadedPhotoFileId(uploaded.fileId || '');
           setMemberForm(prev => ({ ...prev, avatar: uploaded.url }));
-          setMessage({ text: `Photo "${file.name}" uploaded to ImageKit.`, type: 'success' });
+          setMessage({ text: `Photo "${file.name}" uploaded to ImageKit (/CodeLABS/Members).`, type: 'success' });
         } catch (err) {
           setMessage({
             text: err.response?.data?.message || err.message || 'Failed to upload photo to ImageKit.',
@@ -756,6 +840,29 @@ export default function AdminDashboard() {
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleResetMemberPhoto = async () => {
+    if (deletingPhoto) return;
+    const adminKey = getStoredKey();
+    if (uploadedPhotoFileId) {
+      setDeletingPhoto(true);
+      try {
+        await deleteMemberPhoto(uploadedPhotoFileId, adminKey);
+        setUploadedPhotoFileId('');
+        setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }));
+        setMessage({ text: 'Uploaded photo deleted from ImageKit storage.', type: 'success' });
+      } catch (err) {
+        setMessage({
+          text: err.response?.data?.message || err.message || 'Failed to delete uploaded photo from ImageKit.',
+          type: 'error'
+        });
+      } finally {
+        setDeletingPhoto(false);
+      }
+      return;
+    }
+    setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }));
   };
 
   // 1. Password Gated Login Screen
@@ -1620,11 +1727,16 @@ export default function AdminDashboard() {
                         {memberForm.avatar && memberForm.avatar !== '/assets/avatar-placeholder.png' && (
                           <button
                             type="button"
-                            onClick={() => setMemberForm(p => ({ ...p, avatar: '/assets/avatar-placeholder.png' }))}
+                            disabled={deletingPhoto || uploadingPhoto}
+                            onClick={handleResetMemberPhoto}
                             className="admin-btn-danger"
                             style={{ padding: '0.32rem 0.6rem', fontSize: '0.72rem' }}
                           >
-                            Reset
+                            {deletingPhoto
+                              ? 'Deleting...'
+                              : uploadedPhotoFileId
+                                ? 'Reset & Delete'
+                                : 'Reset'}
                           </button>
                         )}
                       </div>
@@ -1772,14 +1884,15 @@ export default function AdminDashboard() {
             ==================================================================== */}
         {activeTab === 'certificates' && (
           <div className="admin-split-grid">
-            {/* Form */}
+            {/* Left Column: Single Issue + Mass Excel/CSV Upload */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
             <div className="admin-card-compact">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
+                <h2 className="admin-section-heading">
                   {editingCertId ? 'Edit Certificate' : 'Issue Certificate'}
                 </h2>
                 {editingCertId && (
-                  <button type="button" onClick={resetCertForm} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.68rem' }}>
+                  <button type="button" onClick={resetCertForm} className="admin-btn-secondary" style={{ padding: '0.28rem 0.6rem', fontSize: '0.72rem' }}>
                     + New
                   </button>
                 )}
@@ -1789,7 +1902,7 @@ export default function AdminDashboard() {
                 <div className="admin-form-group">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
                     <label className="admin-label">CERTIFICATE ID *</label>
-                    <button type="button" onClick={generateAutoCertId} className="dark-pill" style={{ cursor: 'pointer', fontSize: '0.65rem', padding: '0.1rem 0.45rem' }}>
+                    <button type="button" onClick={generateAutoCertId} className="admin-btn-secondary" style={{ padding: '0.18rem 0.5rem', fontSize: '0.68rem' }}>
                       Auto-Generate
                     </button>
                   </div>
@@ -1908,6 +2021,102 @@ export default function AdminDashboard() {
                 </div>
 
               </form>
+            </div>
+
+            {/* Mass Excel / CSV Upload Card */}
+            <div className="admin-card-compact">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.7rem' }}>
+                <h3 className="admin-section-heading">
+                  Mass Upload (Excel / CSV)
+                </h3>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <button type="button" onClick={downloadSampleCertCsv} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
+                    Demo CSV
+                  </button>
+                  <button type="button" onClick={downloadSampleCertXlsx} className="admin-btn-secondary" style={{ padding: '0.26rem 0.58rem', fontSize: '0.72rem' }}>
+                    Demo Excel (.xlsx)
+                  </button>
+                </div>
+              </div>
+              <p style={{ color: '#a1a1aa', fontSize: '0.78rem', lineHeight: 1.5, marginBottom: '0.85rem' }}>
+                Upload an <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> sheet. If the 1st column is Certificate ID, those IDs are used; if the 1st column is Name, unique IDs are auto-generated. Blank Event/Role/Track/Date columns inherit from the form above.
+              </p>
+
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <label htmlFor="cert-bulk-upload" className="admin-btn-primary" style={{ cursor: 'pointer' }}>
+                  Upload .xlsx / .csv
+                </label>
+                <input
+                  id="cert-bulk-upload"
+                  type="file"
+                  accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                  onChange={handleCertFileSelect}
+                  style={{ display: 'none' }}
+                />
+                {certBulkData && (
+                  <button
+                    type="button"
+                    onClick={() => setCertBulkData(null)}
+                    className="admin-btn-secondary"
+                  >
+                    Clear File
+                  </button>
+                )}
+              </div>
+
+              {certBulkData && (
+                <div style={{ marginTop: '0.95rem', borderTop: '1px solid #27272a', paddingTop: '0.85rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.6rem' }}>
+                    <span style={{ fontSize: '0.78rem', color: '#fafafa', fontWeight: 600 }}>
+                      {certBulkData.fileName} ({certBulkData.rows.length} rows)
+                    </span>
+                    <span className="admin-badge">
+                      {certBulkData.firstColMode === 'certificateId' ? 'Col 1: Using Provided IDs' : 'Col 1: Name (Auto-Generating IDs)'}
+                    </span>
+                  </div>
+
+                  <div style={{ overflowX: 'auto', border: '1px solid #27272a', borderRadius: '6px', marginBottom: '0.75rem' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem', textAlign: 'left' }}>
+                      <thead>
+                        <tr style={{ background: '#18181b', color: '#a1a1aa', fontFamily: 'var(--font-mono)', fontSize: '0.68rem' }}>
+                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Cert ID</th>
+                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Name</th>
+                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Roll No</th>
+                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Event</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {certBulkData.rows.slice(0, 6).map((r, idx) => (
+                          <tr key={idx} style={{ borderBottom: '1px solid #18181b' }}>
+                            <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: r.certificateId ? '#fafafa' : '#71717a' }}>
+                              {r.certificateId || 'Auto-Gen'}
+                            </td>
+                            <td style={{ padding: '0.4rem 0.6rem', color: '#fafafa' }}>{r.studentName}</td>
+                            <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.rollNumber || '—'}</td>
+                            <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.eventOrDomain || certForm.eventOrDomain}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {certBulkData.rows.length > 6 && (
+                      <div style={{ padding: '0.35rem 0.6rem', fontSize: '0.72rem', color: '#71717a', background: '#09090b' }}>
+                        + {certBulkData.rows.length - 6} more row(s)...
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isBulkIssuing}
+                    onClick={handleBulkCertIssue}
+                    className="admin-btn-primary"
+                    style={{ width: '100%' }}
+                  >
+                    {isBulkIssuing ? 'Generating Certificates...' : `Issue ${certBulkData.rows.length} Certificates`}
+                  </button>
+                </div>
+              )}
+            </div>
             </div>
 
             {/* Issued Certificates List */}
