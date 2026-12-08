@@ -300,23 +300,49 @@ router.post('/bulk-delete', authenticateAdmin, async (req, res) => {
   }
 });
 
+const findCertificatesByQuery = async (rawParam) => {
+  const cleanInput = decodeURIComponent(rawParam || '').trim();
+  if (!cleanInput) return { certificate: null, matches: [] };
+
+  const upper = cleanInput.toUpperCase();
+  const byCertId = await Certificate.findOne({ certificateId: upper, isActive: true }).lean();
+  if (byCertId) {
+    return { certificate: byCertId, matches: [byCertId] };
+  }
+
+  const escaped = cleanInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const byRoll = await Certificate.find({
+    rollNumber: new RegExp(`^${escaped}$`, 'i'),
+    isActive: true
+  })
+    .sort({ issueDate: -1, createdAt: -1 })
+    .lean();
+
+  if (byRoll.length > 0) {
+    return { certificate: byRoll[0], matches: byRoll };
+  }
+
+  return { certificate: null, matches: [] };
+};
+
 // Explicit Public Verification Route: /api/certificates/verify/:certId
 router.get('/verify/:certId', async (req, res) => {
   try {
-    const rawId = decodeURIComponent(req.params.certId).trim().toUpperCase();
-    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true }).lean();
-    
+    const cleanInput = decodeURIComponent(req.params.certId || '').trim();
+    const { certificate, matches } = await findCertificatesByQuery(req.params.certId);
+
     if (!certificate) {
       return res.status(404).json({
         success: false,
-        message: `Certificate with reference ID "${rawId}" not found or has been revoked.`
+        message: `No active certificate found for ID or Roll Number "${cleanInput}".`
       });
     }
 
     res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     res.json({
       success: true,
-      data: certificate
+      data: certificate,
+      ...(matches.length > 1 ? { matches } : {})
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -326,20 +352,21 @@ router.get('/verify/:certId', async (req, res) => {
 // Fallback Public Verification Route: /api/certificates/:certId
 router.get('/:certId', async (req, res) => {
   try {
-    const rawId = decodeURIComponent(req.params.certId).trim().toUpperCase();
-    const certificate = await Certificate.findOne({ certificateId: rawId, isActive: true }).lean();
-    
+    const cleanInput = decodeURIComponent(req.params.certId || '').trim();
+    const { certificate, matches } = await findCertificatesByQuery(req.params.certId);
+
     if (!certificate) {
       return res.status(404).json({
         success: false,
-        message: `Certificate with reference ID "${rawId}" not found or has been revoked.`
+        message: `No active certificate found for ID or Roll Number "${cleanInput}".`
       });
     }
 
     res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
     res.json({
       success: true,
-      data: certificate
+      data: certificate,
+      ...(matches.length > 1 ? { matches } : {})
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

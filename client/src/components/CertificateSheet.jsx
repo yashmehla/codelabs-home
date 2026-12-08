@@ -11,38 +11,95 @@ function loadImage(src) {
   });
 }
 
-function wrapTextLines(ctx, text, maxWidth) {
-  const words = String(text || '').split(/\s+/).filter(Boolean);
-  const lines = [];
-  let current = '';
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
+function drawWrappedRichParagraph(ctx, segments, centerX, startY, maxWidth, lineHeight) {
+  const clusters = [];
+  let currentCluster = [];
+
+  for (const seg of segments) {
+    const parts = String(seg.text || '').split(/(\s+)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        if (currentCluster.length > 0) {
+          clusters.push(currentCluster);
+          currentCluster = [];
+        }
+        clusters.push(null); // space separator
+      } else {
+        currentCluster.push({ text: part, font: seg.font, color: seg.color || '#18181b' });
+      }
     }
   }
-  if (current) lines.push(current);
-  return lines;
-}
-
-function drawRichCenteredLine(ctx, segments, centerX, y) {
-  let totalWidth = 0;
-  for (const seg of segments) {
-    ctx.font = seg.font;
-    totalWidth += ctx.measureText(seg.text).width;
+  if (currentCluster.length > 0) {
+    clusters.push(currentCluster);
   }
-  let cursorX = centerX - totalWidth / 2;
+
+  // Collapse duplicate spaces and trim leading/trailing spaces
+  const tokens = [];
+  for (const c of clusters) {
+    if (c === null) {
+      if (tokens.length > 0 && tokens[tokens.length - 1] !== null) {
+        tokens.push(null);
+      }
+    } else {
+      tokens.push(c);
+    }
+  }
+  if (tokens.length > 0 && tokens[tokens.length - 1] === null) {
+    tokens.pop();
+  }
+
+  const measureCluster = (cluster) => {
+    let w = 0;
+    for (const piece of cluster) {
+      ctx.font = piece.font;
+      w += ctx.measureText(piece.text).width;
+    }
+    return w;
+  };
+
+  ctx.font = segments[0]?.font || '400 32px Inter, sans-serif';
+  const spaceWidth = ctx.measureText(' ').width;
+
+  const lines = [];
+  let lineClusters = [];
+  let lineWidth = 0;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (tok === null) continue;
+    const w = measureCluster(tok);
+    const needed = lineClusters.length > 0 ? spaceWidth + w : w;
+    if (lineClusters.length > 0 && lineWidth + needed > maxWidth) {
+      lines.push({ clusters: lineClusters, width: lineWidth });
+      lineClusters = [tok];
+      lineWidth = w;
+    } else {
+      lineClusters.push(tok);
+      lineWidth += needed;
+    }
+  }
+  if (lineClusters.length > 0) {
+    lines.push({ clusters: lineClusters, width: lineWidth });
+  }
+
+  let y = startY;
   ctx.textAlign = 'left';
-  for (const seg of segments) {
-    ctx.font = seg.font;
-    ctx.fillStyle = seg.color || '#18181b';
-    ctx.fillText(seg.text, cursorX, y);
-    cursorX += ctx.measureText(seg.text).width;
+  for (const line of lines) {
+    let cursorX = centerX - line.width / 2;
+    line.clusters.forEach((cluster, idx) => {
+      if (idx > 0) cursorX += spaceWidth;
+      for (const piece of cluster) {
+        ctx.font = piece.font;
+        ctx.fillStyle = piece.color;
+        ctx.fillText(piece.text, cursorX, y);
+        cursorX += ctx.measureText(piece.text).width;
+      }
+    });
+    y += lineHeight;
   }
   ctx.textAlign = 'center';
+  return y;
 }
 
 /**
@@ -95,74 +152,12 @@ export async function renderCertificateDataUrl(certificate) {
   }
   ctx.fillText(certificate.studentName || '', centerX, 528);
 
-  // Achievement or Participation Line (cleanly above signatures at y~1045)
+  // Flowing Body Paragraph (Roll No, Role/Rank, Event, Track, Organizer, Date)
+  const rawRoll = String(certificate.rollNumber || '').trim();
   const rawRole = String(certificate.roleOrRank || '').trim();
   const roleText = rawRole || (isParticipation ? '' : 'Certificate of Excellence');
   const eventName = String(certificate.eventOrDomain || '').trim();
   const trackName = String(certificate.track || '').trim();
-
-  const regularFont = '400 31px Inter, "Helvetica Neue", Arial, sans-serif';
-  const boldFont = '700 31px Inter, "Helvetica Neue", Arial, sans-serif';
-
-  const richSegments = isParticipation
-    ? roleText
-      ? [
-          { text: 'for actively participating as ', font: regularFont },
-          { text: roleText, font: boldFont },
-          { text: ' in ', font: regularFont },
-          { text: eventName, font: boldFont }
-        ]
-      : [
-          { text: 'for actively participating in ', font: regularFont },
-          { text: eventName, font: boldFont }
-        ]
-    : [
-        { text: 'for securing ', font: regularFont },
-        { text: roleText, font: boldFont },
-        { text: ' in ', font: regularFont },
-        { text: eventName, font: boldFont }
-      ];
-
-  let segTotalWidth = 0;
-  for (const s of richSegments) {
-    ctx.font = s.font;
-    segTotalWidth += ctx.measureText(s.text).width;
-  }
-
-  let nextY = 612;
-  if (segTotalWidth <= 1560) {
-    drawRichCenteredLine(ctx, richSegments, centerX, nextY);
-    nextY += 48;
-  } else {
-    ctx.font = regularFont;
-    ctx.fillStyle = '#18181b';
-    const fullLine = isParticipation
-      ? roleText
-        ? `for actively participating as ${roleText} in ${eventName}`
-        : `for actively participating in ${eventName}`
-      : `for securing ${roleText} in ${eventName}`;
-    const wrapped = wrapTextLines(ctx, fullLine, 1560);
-    for (const line of wrapped.slice(0, 3)) {
-      ctx.fillText(line, centerX, nextY);
-      nextY += 42;
-    }
-    nextY += 8;
-  }
-
-  if (trackName) {
-    drawRichCenteredLine(
-      ctx,
-      [
-        { text: 'Track: ', font: '400 28px Inter, "Helvetica Neue", Arial, sans-serif' },
-        { text: trackName, font: '600 28px Inter, "Helvetica Neue", Arial, sans-serif' }
-      ],
-      centerX,
-      nextY
-    );
-    nextY += 44;
-  }
-
-  // Organizer, Issue Date & Department
   const formattedDate = certificate.issueDate
     ? new Date(certificate.issueDate).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -171,28 +166,80 @@ export async function renderCertificateDataUrl(certificate) {
       })
     : '';
 
-  ctx.font = '400 28px Inter, "Helvetica Neue", Arial, sans-serif';
-  ctx.fillStyle = '#18181b';
-  ctx.fillText(`organized by CodeLABS${formattedDate ? ` on ${formattedDate},` : ','}`, centerX, nextY);
-  nextY += 40;
-  ctx.fillText('CSE Department, JMIT, Radaur.', centerX, nextY);
+  const regularFont = '400 33px Inter, "Helvetica Neue", Arial, sans-serif';
+  const boldFont = '700 33px Inter, "Helvetica Neue", Arial, sans-serif';
+
+  const paragraphSegments = [];
+  if (rawRoll) {
+    paragraphSegments.push(
+      { text: 'bearing Roll No. ', font: regularFont },
+      { text: rawRoll, font: boldFont },
+      { text: ', ', font: regularFont }
+    );
+  }
+
+  if (isParticipation) {
+    if (roleText) {
+      paragraphSegments.push(
+        { text: 'for actively participating as ', font: regularFont },
+        { text: roleText, font: boldFont },
+        { text: ' in ', font: regularFont },
+        { text: eventName, font: boldFont }
+      );
+    } else {
+      paragraphSegments.push(
+        { text: 'for actively participating in ', font: regularFont },
+        { text: eventName, font: boldFont }
+      );
+    }
+  } else {
+    paragraphSegments.push(
+      { text: 'for securing ', font: regularFont },
+      { text: roleText, font: boldFont },
+      { text: ' in ', font: regularFont },
+      { text: eventName, font: boldFont }
+    );
+  }
+
+  if (trackName) {
+    paragraphSegments.push(
+      { text: ' under the ', font: regularFont },
+      { text: trackName, font: boldFont },
+      { text: ' track', font: regularFont }
+    );
+  }
+
+  paragraphSegments.push(
+    { text: ', organized by ', font: regularFont },
+    { text: 'CodeLABS', font: boldFont },
+    { text: ', CSE Department, JMIT, Radaur', font: regularFont }
+  );
+
+  if (formattedDate) {
+    paragraphSegments.push(
+      { text: ' on ', font: regularFont },
+      { text: formattedDate, font: boldFont }
+    );
+  }
+  paragraphSegments.push({ text: '.', font: regularFont });
+
+  let nextY = drawWrappedRichParagraph(ctx, paragraphSegments, centerX, 616, 1520, 48);
 
   // Closing Motivational Line
-  nextY += 52;
-  ctx.font = '400 26px Inter, "Helvetica Neue", Arial, sans-serif';
+  nextY += 28;
+  ctx.font = '400 29px Inter, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = '#27272a';
   ctx.fillText(
     'We hope that this experience strengthens your coding, logical reasoning, and problem-solving',
     centerX,
     nextY
   );
-  ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 36);
+  ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 40);
 
-  // Bottom-Right QR Replacement & Verification Metadata
+  // Bottom-Right QR Replacement
   const qrImg = await loadImage(qrUrl);
-  const hasRoll = Boolean(certificate.rollNumber && String(certificate.rollNumber).trim());
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(1696, 1090, 240, hasRoll ? 266 : 244);
+  ctx.fillRect(1710, 1094, 212, 240);
   ctx.drawImage(qrImg, 1726, 1100, 180, 180);
 
   ctx.fillStyle = '#09090b';
@@ -202,12 +249,6 @@ export async function renderCertificateDataUrl(certificate) {
   ctx.fillStyle = '#52525b';
   ctx.font = '500 16px "JetBrains Mono", monospace';
   ctx.fillText(certificate.certificateId || '', 1816, 1326);
-
-  if (hasRoll) {
-    ctx.fillStyle = '#3f3f46';
-    ctx.font = '500 16px Inter, "Helvetica Neue", Arial, sans-serif';
-    ctx.fillText(`Roll No: ${String(certificate.rollNumber).trim()}`, 1816, 1348);
-  }
 
   return canvas.toDataURL('image/jpeg', 0.95);
 }
