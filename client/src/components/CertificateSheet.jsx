@@ -164,10 +164,11 @@ export async function renderCertificateDataUrl(certificate) {
   );
   ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 36);
 
-  // Bottom-Right QR Replacement
+  // Bottom-Right QR Replacement & Verification Metadata
   const qrImg = await loadImage(qrUrl);
+  const hasRoll = Boolean(certificate.rollNumber && String(certificate.rollNumber).trim());
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(1710, 1094, 212, 240);
+  ctx.fillRect(1696, 1090, 240, hasRoll ? 266 : 244);
   ctx.drawImage(qrImg, 1726, 1100, 180, 180);
 
   ctx.fillStyle = '#09090b';
@@ -177,6 +178,12 @@ export async function renderCertificateDataUrl(certificate) {
   ctx.fillStyle = '#52525b';
   ctx.font = '500 16px "JetBrains Mono", monospace';
   ctx.fillText(certificate.certificateId || '', 1816, 1326);
+
+  if (hasRoll) {
+    ctx.fillStyle = '#3f3f46';
+    ctx.font = '500 16px Inter, "Helvetica Neue", Arial, sans-serif';
+    ctx.fillText(`Roll No: ${String(certificate.rollNumber).trim()}`, 1816, 1348);
+  }
 
   return canvas.toDataURL('image/jpeg', 0.95);
 }
