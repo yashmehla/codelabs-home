@@ -96,22 +96,31 @@ export async function renderCertificateDataUrl(certificate) {
   ctx.fillText(certificate.studentName || '', centerX, 528);
 
   // Achievement or Participation Line (cleanly above signatures at y~1045)
-  const roleText = certificate.roleOrRank || (isParticipation ? 'Participant' : 'Certificate of Excellence');
-  const eventText = `${certificate.eventOrDomain || ''}${certificate.track ? ` (${certificate.track})` : ''}`;
+  const rawRole = String(certificate.roleOrRank || '').trim();
+  const roleText = rawRole || (isParticipation ? '' : 'Certificate of Excellence');
+  const eventName = String(certificate.eventOrDomain || '').trim();
+  const trackName = String(certificate.track || '').trim();
 
   const regularFont = '400 31px Inter, "Helvetica Neue", Arial, sans-serif';
   const boldFont = '700 31px Inter, "Helvetica Neue", Arial, sans-serif';
 
   const richSegments = isParticipation
-    ? [
-        { text: 'for actively participating in ', font: regularFont },
-        { text: eventText, font: boldFont }
-      ]
+    ? roleText
+      ? [
+          { text: 'for actively participating as ', font: regularFont },
+          { text: roleText, font: boldFont },
+          { text: ' in ', font: regularFont },
+          { text: eventName, font: boldFont }
+        ]
+      : [
+          { text: 'for actively participating in ', font: regularFont },
+          { text: eventName, font: boldFont }
+        ]
     : [
         { text: 'for securing ', font: regularFont },
         { text: roleText, font: boldFont },
         { text: ' in ', font: regularFont },
-        { text: eventText, font: boldFont }
+        { text: eventName, font: boldFont }
       ];
 
   let segTotalWidth = 0;
@@ -123,19 +132,34 @@ export async function renderCertificateDataUrl(certificate) {
   let nextY = 612;
   if (segTotalWidth <= 1560) {
     drawRichCenteredLine(ctx, richSegments, centerX, nextY);
-    nextY += 54;
+    nextY += 48;
   } else {
     ctx.font = regularFont;
     ctx.fillStyle = '#18181b';
     const fullLine = isParticipation
-      ? `for actively participating in ${eventText}`
-      : `for securing ${roleText} in ${eventText}`;
+      ? roleText
+        ? `for actively participating as ${roleText} in ${eventName}`
+        : `for actively participating in ${eventName}`
+      : `for securing ${roleText} in ${eventName}`;
     const wrapped = wrapTextLines(ctx, fullLine, 1560);
-    for (const line of wrapped.slice(0, 2)) {
+    for (const line of wrapped.slice(0, 3)) {
       ctx.fillText(line, centerX, nextY);
       nextY += 42;
     }
-    nextY += 12;
+    nextY += 8;
+  }
+
+  if (trackName) {
+    drawRichCenteredLine(
+      ctx,
+      [
+        { text: 'Track: ', font: '400 28px Inter, "Helvetica Neue", Arial, sans-serif' },
+        { text: trackName, font: '600 28px Inter, "Helvetica Neue", Arial, sans-serif' }
+      ],
+      centerX,
+      nextY
+    );
+    nextY += 44;
   }
 
   // Organizer, Issue Date & Department
@@ -154,7 +178,7 @@ export async function renderCertificateDataUrl(certificate) {
   ctx.fillText('CSE Department, JMIT, Radaur.', centerX, nextY);
 
   // Closing Motivational Line
-  nextY += 58;
+  nextY += 52;
   ctx.font = '400 26px Inter, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = '#27272a';
   ctx.fillText(
@@ -164,10 +188,11 @@ export async function renderCertificateDataUrl(certificate) {
   );
   ctx.fillText('abilities and inspires you to take on greater challenges.', centerX, nextY + 36);
 
-  // Bottom-Right QR Replacement
+  // Bottom-Right QR Replacement & Verification Metadata
   const qrImg = await loadImage(qrUrl);
+  const hasRoll = Boolean(certificate.rollNumber && String(certificate.rollNumber).trim());
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(1710, 1094, 212, 240);
+  ctx.fillRect(1696, 1090, 240, hasRoll ? 266 : 244);
   ctx.drawImage(qrImg, 1726, 1100, 180, 180);
 
   ctx.fillStyle = '#09090b';
@@ -177,6 +202,12 @@ export async function renderCertificateDataUrl(certificate) {
   ctx.fillStyle = '#52525b';
   ctx.font = '500 16px "JetBrains Mono", monospace';
   ctx.fillText(certificate.certificateId || '', 1816, 1326);
+
+  if (hasRoll) {
+    ctx.fillStyle = '#3f3f46';
+    ctx.font = '500 16px Inter, "Helvetica Neue", Arial, sans-serif';
+    ctx.fillText(`Roll No: ${String(certificate.rollNumber).trim()}`, 1816, 1348);
+  }
 
   return canvas.toDataURL('image/jpeg', 0.95);
 }
