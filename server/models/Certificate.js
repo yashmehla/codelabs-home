@@ -29,6 +29,11 @@ const certificateSchema = new mongoose.Schema({
     default: 'Participant',
     trim: true
   },
+  certificateType: {
+    type: String,
+    enum: ['achievement', 'participation'],
+    default: 'achievement'
+  },
   track: {
     type: String,
     default: 'General / Club Event',

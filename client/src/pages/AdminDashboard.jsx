@@ -110,6 +110,7 @@ export default function AdminDashboard() {
     rollNumber: '',
     eventOrDomain: 'Full Stack Web Development Track',
     roleOrRank: 'Certificate of Excellence',
+    certificateType: 'achievement',
     track: 'Web Engineering',
     issueDate: new Date().toISOString().split('T')[0]
   });
@@ -540,6 +541,7 @@ export default function AdminDashboard() {
       rollNumber: cert.rollNumber || '',
       eventOrDomain: cert.eventOrDomain || '',
       roleOrRank: cert.roleOrRank || 'Certificate of Excellence',
+      certificateType: cert.certificateType || 'achievement',
       track: cert.track || '',
       issueDate: cert.issueDate ? new Date(cert.issueDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
     });
@@ -569,6 +571,7 @@ export default function AdminDashboard() {
       rollNumber: '',
       eventOrDomain: 'Full Stack Web Development Track',
       roleOrRank: 'Certificate of Excellence',
+      certificateType: 'achievement',
       track: 'Web Engineering',
       issueDate: new Date().toISOString().split('T')[0]
     });
@@ -607,6 +610,7 @@ export default function AdminDashboard() {
           defaults: {
             eventOrDomain: certForm.eventOrDomain,
             roleOrRank: certForm.roleOrRank,
+            certificateType: certForm.certificateType,
             track: certForm.track,
             issueDate: certForm.issueDate
           }
@@ -631,9 +635,9 @@ export default function AdminDashboard() {
 
   const downloadSampleCertCsv = () => {
     const csv = [
-      'Name,Roll Number,Event,Role,Track',
-      'Aarav Sharma,1221045,CodeWars 2026,Certificate of Excellence,Web Engineering',
-      'Diya Verma,1221088,CodeWars 2026,Participant,AI & ML'
+      'Name,Roll Number,Event,Role,Track,Certificate Type',
+      'Aarav Sharma,1221045,CodeWars 2026,Rank 1,Web Engineering,achievement',
+      'Diya Verma,1221088,CodeWars 2026,Participant,AI & ML,participation'
     ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -1943,6 +1947,18 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="admin-form-group">
+                  <label className="admin-label">CERTIFICATE TYPE</label>
+                  <select
+                    value={certForm.certificateType}
+                    onChange={e => setCertForm(p => ({ ...p, certificateType: e.target.value }))}
+                    className="admin-select"
+                  >
+                    <option value="achievement">Achievement (Certificate of Achievement)</option>
+                    <option value="participation">Participation (Certificate of Participation)</option>
+                  </select>
+                </div>
+
+                <div className="admin-form-group">
                   <label className="admin-label">EVENT OR DOMAIN *</label>
                   <input 
                     type="text" 
@@ -2083,6 +2099,7 @@ export default function AdminDashboard() {
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Name</th>
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Roll No</th>
                           <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Event</th>
+                          <th style={{ padding: '0.45rem 0.6rem', borderBottom: '1px solid #27272a' }}>Type</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2094,6 +2111,9 @@ export default function AdminDashboard() {
                             <td style={{ padding: '0.4rem 0.6rem', color: '#fafafa' }}>{r.studentName}</td>
                             <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.rollNumber || '—'}</td>
                             <td style={{ padding: '0.4rem 0.6rem', color: '#a1a1aa' }}>{r.eventOrDomain || certForm.eventOrDomain}</td>
+                            <td style={{ padding: '0.4rem 0.6rem', fontFamily: 'var(--font-mono)', color: '#d4d4d8', textTransform: 'uppercase', fontSize: '0.68rem' }}>
+                              {r.certificateType || certForm.certificateType}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

@@ -43,6 +43,7 @@ router.post('/', authenticateAdmin, async (req, res) => {
       rollNumber,
       eventOrDomain,
       roleOrRank,
+      certificateType,
       track,
       issueDate,
       issuer,
@@ -71,12 +72,17 @@ router.post('/', authenticateAdmin, async (req, res) => {
       });
     }
 
+    const normalizedType = String(certificateType || '').toLowerCase().includes('part')
+      ? 'participation'
+      : 'achievement';
+
     const newCertificate = await Certificate.create({
       certificateId: finalCertId,
       studentName: studentName.trim(),
       rollNumber: rollNumber ? rollNumber.trim() : '',
       eventOrDomain: eventOrDomain.trim(),
-      roleOrRank: roleOrRank ? roleOrRank.trim() : 'Participant',
+      roleOrRank: roleOrRank ? roleOrRank.trim() : (normalizedType === 'participation' ? 'Participant' : 'Certificate of Excellence'),
+      certificateType: normalizedType,
       track: track ? track.trim() : 'General / Club Event',
       issueDate: issueDate ? new Date(issueDate) : new Date(),
       issuer: issuer ? issuer.trim() : 'CodeLABS Executive Council • JMIT Radaur',
@@ -113,6 +119,9 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
     const year = (defaults.issueDate ? new Date(defaults.issueDate) : new Date()).getFullYear() || new Date().getFullYear();
     const defaultEvent = String(defaults.eventOrDomain || '').trim();
     const defaultRole = String(defaults.roleOrRank || 'Participant').trim();
+    const defaultType = String(defaults.certificateType || '').toLowerCase().includes('part')
+      ? 'participation'
+      : 'achievement';
     const defaultTrack = String(defaults.track || 'General / Club Event').trim();
     const defaultDate = defaults.issueDate ? new Date(defaults.issueDate) : new Date();
     const defaultIssuer = String(defaults.issuer || 'CodeLABS Executive Council • JMIT Radaur').trim();
@@ -151,13 +160,18 @@ router.post('/bulk', authenticateAdmin, async (req, res) => {
         certId = makeUniqueId();
       }
 
+      const rawType = row.certificateType ? String(row.certificateType).toLowerCase() : '';
+      const rowType = rawType
+        ? (rawType.includes('part') ? 'participation' : 'achievement')
+        : defaultType;
       const parsedDate = row.issueDate ? new Date(row.issueDate) : defaultDate;
       prepared.push({
         certificateId: certId,
         studentName,
         rollNumber: row.rollNumber ? String(row.rollNumber).trim() : '',
         eventOrDomain,
-        roleOrRank: String(row.roleOrRank || defaultRole).trim(),
+        roleOrRank: String(row.roleOrRank || (rowType === 'participation' ? 'Participant' : defaultRole)).trim(),
+        certificateType: rowType,
         track: String(row.track || defaultTrack).trim(),
         issueDate: Number.isNaN(parsedDate.getTime()) ? defaultDate : parsedDate,
         issuer: String(row.issuer || defaultIssuer).trim(),

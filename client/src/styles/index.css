@@ -3523,6 +3523,56 @@ a.leader-portrait-link:hover .leader-linkedin-corner {
   object-fit: cover;
 }
 
+/* Verify Certificate Actions Responsive Grid */
+.verify-actions-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(15, 20, 30, 0.08);
+}
+
+.verify-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.verify-btn-primary,
+.verify-btn-action {
+  font-size: 0.8rem !important;
+  padding: 0.55rem 0.95rem !important;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .verify-actions-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+  .verify-actions-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .verify-btn-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .verify-btn-action {
+    width: 100%;
+  }
+}
+
 /* ==========================================================================
    RICH MARKDOWN RENDERING STYLES (CLAUDE EDITORIAL THEME)
    ========================================================================== */

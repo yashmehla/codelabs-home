@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 
 /**
- * Official CodeLABS Certificate of Achievement (1000 x 707 base = 2000 x 1414 aspect ratio).
- * Uses the official /assets/certificate-template.png background (with logos & signatures)
- * and overlays only the dynamic recipient text and verification QR code.
+ * Official CodeLABS Certificate (1000 x 707 base = 2000 x 1414 aspect ratio).
+ * Supports both Certificate of Achievement and Certificate of Participation templates,
+ * overlaying dynamic recipient text and bottom-right verification QR code.
  */
 const CertificateSheet = React.forwardRef(function CertificateSheet({ certificate }, ref) {
   const [qrDataUrl, setQrDataUrl] = useState('');
@@ -23,6 +23,14 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
 
   if (!certificate) return null;
 
+  const isParticipation =
+    String(certificate.certificateType || '').toLowerCase() === 'participation' ||
+    (!certificate.certificateType && /^participant$/i.test(String(certificate.roleOrRank || '').trim()));
+
+  const templateSrc = isParticipation
+    ? '/assets/certificate-template-participation.png'
+    : '/assets/certificate-template.png';
+
   const formattedDate = certificate.issueDate
     ? new Date(certificate.issueDate).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -31,7 +39,7 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
       })
     : '';
 
-  const roleText = certificate.roleOrRank || 'Participant';
+  const roleText = certificate.roleOrRank || (isParticipation ? 'Participant' : 'Certificate of Excellence');
 
   return (
     <div
@@ -50,8 +58,8 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
     >
       {/* Official Template Image Background */}
       <img
-        src="/assets/certificate-template.png"
-        alt="CodeLABS Certificate Template"
+        src={templateSrc}
+        alt={isParticipation ? 'CodeLABS Certificate of Participation' : 'CodeLABS Certificate of Achievement'}
         crossOrigin="anonymous"
         style={{
           position: 'absolute',
@@ -64,13 +72,13 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
         }}
       />
 
-      {/* Dynamic Text Overlay positioned in the open center band below "Awarded to:" */}
+      {/* Dynamic Text Overlay cleanly bounded above signatures */}
       <div
         style={{
           position: 'absolute',
           top: '31.5%',
-          left: '7.5%',
-          right: '7.5%',
+          left: '9.5%',
+          right: '9.5%',
           textAlign: 'center',
           zIndex: 2
         }}
@@ -78,29 +86,38 @@ const CertificateSheet = React.forwardRef(function CertificateSheet({ certificat
         <div
           style={{
             fontFamily: "Georgia, 'Times New Roman', serif",
-            fontSize: '43px',
-            fontWeight: 400,
+            fontSize: '40px',
+            fontWeight: 600,
             color: '#09090b',
             lineHeight: 1.15,
-            marginBottom: '10px'
+            marginBottom: '10px',
+            letterSpacing: '-0.01em'
           }}
         >
           {certificate.studentName}
         </div>
 
-        <p style={{ fontSize: '15.5px', lineHeight: 1.48, color: '#18181b', margin: '0 0 8px' }}>
-          for securing <strong>{roleText}</strong> in <strong>{certificate.eventOrDomain}</strong>
-          {certificate.track ? ` (${certificate.track})` : ''}
-          {certificate.rollNumber ? ` • ID: ${certificate.rollNumber}` : ''}
+        <p style={{ fontSize: '14.2px', lineHeight: 1.44, color: '#18181b', margin: '0 0 7px' }}>
+          {isParticipation ? (
+            <>
+              for actively participating in <strong>{certificate.eventOrDomain}</strong>
+              {certificate.track ? ` (${certificate.track})` : ''}
+            </>
+          ) : (
+            <>
+              for securing <strong>{roleText}</strong> in <strong>{certificate.eventOrDomain}</strong>
+              {certificate.track ? ` (${certificate.track})` : ''}
+            </>
+          )}
         </p>
 
-        <p style={{ fontSize: '14.5px', lineHeight: 1.48, color: '#18181b', margin: '0 0 12px' }}>
+        <p style={{ fontSize: '13.5px', lineHeight: 1.45, color: '#18181b', margin: '0 0 9px' }}>
           organized by CodeLABS{formattedDate ? ` on ${formattedDate},` : ','}
           <br />
-          held in CSE Department, JMIT, Radaur.
+          CSE Department, JMIT, Radaur.
         </p>
 
-        <p style={{ fontSize: '14px', lineHeight: 1.45, color: '#18181b', margin: '0 auto', maxWidth: '760px' }}>
+        <p style={{ fontSize: '13px', lineHeight: 1.42, color: '#27272a', margin: '0 auto', maxWidth: '720px' }}>
           We hope that this experience strengthens your coding, logical reasoning, and problem-solving
           <br />
           abilities and inspires you to take on greater challenges.
