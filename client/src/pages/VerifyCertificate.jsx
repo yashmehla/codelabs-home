@@ -147,13 +147,34 @@ export default function VerifyCertificate() {
         {/* Search Bar */}
         <div className="claude-card verify-search-card spotlight-surface">
           <form onSubmit={handleSubmit} className="verify-search-form">
+            <span className="verify-search-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
             <input
               type="text"
               placeholder="Enter Certificate ID or Roll Number..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="verify-search-input"
+              aria-label="Certificate ID or Roll Number"
             />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => setSearchInput('')}
+                className="verify-clear-btn"
+                aria-label="Clear search"
+                title="Clear"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            )}
             <button
               type="submit"
               className="btn-white verify-submit-btn"
@@ -162,9 +183,14 @@ export default function VerifyCertificate() {
               {loading ? 'Verifying...' : 'Verify Credential \u2192'}
             </button>
           </form>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.85rem', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <span>Search by Certificate ID or Roll Number</span>
-            <span>Official CodeLABS Registry</span>
+          <div className="verify-search-meta">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px rgba(34, 197, 94, 0.65)' }} />
+              Search by Certificate ID or Roll Number
+            </span>
+            <span className="mono" style={{ fontSize: '0.7rem', letterSpacing: '0.04em' }}>
+              OFFICIAL CODELABS REGISTRY
+            </span>
           </div>
         </div>
 
