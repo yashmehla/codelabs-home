@@ -184,6 +184,22 @@ export const deleteMemberPhoto = async (fileId, adminKey) => {
   return res.data;
 };
 
+export const uploadArticleImage = async ({ fileData, fileName, folder = '/CodeLABS/Newsroom' }, adminKey) => {
+  const res = await api.post(
+    '/articles/upload-image',
+    { fileData, fileName, folder },
+    { headers: { 'x-admin-key': adminKey } }
+  );
+  return res.data;
+};
+
+export const deleteArticleImage = async (fileId, adminKey) => {
+  const res = await api.delete(`/articles/upload-image/${encodeURIComponent(fileId)}`, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const mergeMemberAvatar = async (id, adminKey) => {
   memoryCache.clear();
   const res = await api.post(`/members/${id}/merge-avatar`, {}, {

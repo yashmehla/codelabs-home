@@ -3,6 +3,7 @@ const router = express.Router();
 const Article = require('../models/Article');
 const authenticateAdmin = require('../middleware/auth');
 const { requirePermission } = require('../middleware/auth');
+const { getImageKitKey, uploadBufferToImageKit, deleteFileFromImageKit } = require('../utils/imagekit');
 const requireNewsAccess = requirePermission('news');
 
 // Helper to safely escape special characters in regex search inputs
@@ -154,6 +155,72 @@ router.post('/verify-admin', authenticateAdmin, (req, res) => {
     message: 'Administrative credentials authenticated successfully.',
     user: req.adminUser
   });
+});
+
+// POST /api/articles/upload-image - Upload newsroom banner image to ImageKit using IMAGEAPI secret (Admin Protected)
+router.post('/upload-image', requireNewsAccess, async (req, res) => {
+  try {
+    const imageApiKey = getImageKitKey();
+    if (!imageApiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'IMAGEAPI environment secret is not configured on the server.'
+      });
+    }
+
+    const { fileData, fileName, folder } = req.body || {};
+    if (!fileData || typeof fileData !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'fileData (base64 or data URI) is required.'
+      });
+    }
+
+    const ikData = await uploadBufferToImageKit(
+      fileData,
+      fileName || `newsroom-${Date.now()}.jpg`,
+      imageApiKey,
+      folder || '/CodeLABS/Newsroom'
+    );
+
+    res.json({
+      success: true,
+      url: ikData.url,
+      fileId: ikData.fileId || '',
+      name: ikData.name || ikData.safeFileName
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Failed to upload image to ImageKit.'
+    });
+  }
+});
+
+// DELETE /api/articles/upload-image/:fileId - Delete uploaded newsroom image from ImageKit (Admin Protected)
+router.delete('/upload-image/:fileId', requireNewsAccess, async (req, res) => {
+  try {
+    const imageApiKey = getImageKitKey();
+    if (!imageApiKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'IMAGEAPI environment secret is not configured on the server.'
+      });
+    }
+
+    const fileId = String(req.params.fileId || '').trim();
+    if (!fileId) {
+      return res.status(400).json({ success: false, message: 'fileId is required.' });
+    }
+
+    await deleteFileFromImageKit(fileId, imageApiKey);
+    res.json({ success: true, message: 'Uploaded image deleted from ImageKit.' });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Failed to delete image from ImageKit.'
+    });
+  }
 });
 
 // POST /api/articles - Protected Admin Create

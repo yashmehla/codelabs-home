@@ -68,7 +68,7 @@ router.post('/', requireEventsAccess, async (req, res) => {
 
     const event = await Event.create({
       title: title.trim(),
-      category: category || 'WORKSHOP',
+      category: (category && String(category).trim()) || 'WORKSHOP',
       description: description.trim(),
       status: status || 'UPCOMING',
       date: date !== undefined && date !== null ? String(date).trim() : '',

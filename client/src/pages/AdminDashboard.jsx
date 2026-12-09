@@ -27,6 +27,8 @@ import {
   deleteMember,
   uploadMemberPhoto,
   deleteMemberPhoto,
+  uploadArticleImage,
+  deleteArticleImage,
   mergeMemberAvatar,
   loginAdmin,
   getAdminMe,
@@ -43,6 +45,7 @@ import { parseCertificateFile, downloadSampleCertXlsx } from '../utils/certSprea
 
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
+const PRESET_EVENT_CATEGORIES = ['WORKSHOP', 'HACKATHON', 'COMPETITION', 'TECH TALK', 'BOOTCAMP'];
 const ADMIN_PASS_STORAGE_KEY = "codelabs_admin_secret_pass";
 
 const getArticleTag = (article) => {
@@ -103,6 +106,9 @@ export default function AdminDashboard() {
   const [articles, setArticles] = useState([]);
   const [articlesLoading, setArticlesLoading] = useState(false);
   const [isSubmittingArticle, setIsSubmittingArticle] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [uploadedBannerFileId, setUploadedBannerFileId] = useState('');
+  const [deletingBanner, setDeletingBanner] = useState(false);
   const [articleContentTab, setArticleContentTab] = useState('write'); // 'write' | 'preview'
   const [editingArticleId, setEditingArticleId] = useState(null);
   const [articleForm, setArticleForm] = useState({
@@ -121,6 +127,7 @@ export default function AdminDashboard() {
   const [eventsLoading, setEventsLoading] = useState(false);
   const [isSubmittingEvent, setIsSubmittingEvent] = useState(false);
   const [editingEventId, setEditingEventId] = useState(null);
+  const [isCustomEventCategory, setIsCustomEventCategory] = useState(false);
   const [eventForm, setEventForm] = useState({
     title: '',
     category: 'WORKSHOP',
@@ -471,6 +478,7 @@ export default function AdminDashboard() {
   const handleEditArticle = async (art) => {
     const targetId = art._id || art.customId;
     setEditingArticleId(targetId);
+    setUploadedBannerFileId('');
     setArticleContentTab('write');
 
     setArticleForm({
@@ -526,6 +534,7 @@ export default function AdminDashboard() {
 
   const resetArticleForm = () => {
     setEditingArticleId(null);
+    setUploadedBannerFileId('');
     setArticleForm({
       title: '',
       slug: '',
@@ -546,36 +555,88 @@ export default function AdminDashboard() {
       return;
     }
 
+    setUploadingBanner(true);
+    setMessage({ text: '', type: '' });
+
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        const maxDim = 1400;
+      img.onload = async () => {
+        try {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const maxDim = 1400;
 
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
           }
-        }
 
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        const optimized = canvas.toDataURL('image/jpeg', 0.88);
-        setArticleForm(prev => ({ ...prev, image: optimized }));
-        setMessage({ text: `Image "${file.name}" attached successfully!`, type: 'success' });
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const optimized = canvas.toDataURL('image/jpeg', 0.88);
+
+          const adminKey = getStoredKey();
+          if (uploadedBannerFileId) {
+            await deleteArticleImage(uploadedBannerFileId, adminKey).catch(() => {});
+          }
+          const uploaded = await uploadArticleImage(
+            { fileData: optimized, fileName: file.name, folder: '/CodeLABS/Newsroom' },
+            adminKey
+          );
+          if (!uploaded?.success || !uploaded?.url) {
+            throw new Error(uploaded?.message || 'ImageKit upload failed.');
+          }
+          setUploadedBannerFileId(uploaded.fileId || '');
+          setArticleForm(prev => ({ ...prev, image: uploaded.url }));
+          setMessage({ text: `Banner "${file.name}" uploaded to ImageKit (/CodeLABS/Newsroom).`, type: 'success' });
+        } catch (err) {
+          setMessage({
+            text: err.response?.data?.message || err.message || 'Failed to upload banner image to ImageKit.',
+            type: 'error'
+          });
+        } finally {
+          setUploadingBanner(false);
+        }
+      };
+      img.onerror = () => {
+        setUploadingBanner(false);
+        setMessage({ text: 'Unable to read image file.', type: 'error' });
       };
       img.src = event.target.result;
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleRemoveBannerImage = async () => {
+    if (deletingBanner) return;
+    if (uploadedBannerFileId) {
+      setDeletingBanner(true);
+      try {
+        await deleteArticleImage(uploadedBannerFileId, getStoredKey());
+        setUploadedBannerFileId('');
+        setArticleForm(p => ({ ...p, image: '' }));
+        setMessage({ text: 'Uploaded banner deleted from ImageKit storage.', type: 'success' });
+      } catch (err) {
+        setMessage({
+          text: err.response?.data?.message || err.message || 'Failed to delete banner from ImageKit.',
+          type: 'error'
+        });
+      } finally {
+        setDeletingBanner(false);
+      }
+      return;
+    }
+    setArticleForm(p => ({ ...p, image: '' }));
   };
 
   /* ==========================================================================
@@ -626,10 +687,12 @@ export default function AdminDashboard() {
 
 
   const handleEditEvent = (evt) => {
+    const resolvedCategory = (evt.category || 'WORKSHOP').trim();
     setEditingEventId(evt._id);
+    setIsCustomEventCategory(!PRESET_EVENT_CATEGORIES.includes(resolvedCategory));
     setEventForm({
       title: evt.title || '',
-      category: evt.category || 'WORKSHOP',
+      category: resolvedCategory,
       date: evt.date ? (String(evt.date).includes('T') ? new Date(evt.date).toISOString().split('T')[0] : evt.date) : '',
       time: evt.time || '',
       venue: evt.venue || evt.location || '',
@@ -660,6 +723,7 @@ export default function AdminDashboard() {
 
   const resetEventForm = () => {
     setEditingEventId(null);
+    setIsCustomEventCategory(false);
     setEventForm({
       title: '',
       category: 'WORKSHOP',
@@ -1872,22 +1936,41 @@ export default function AdminDashboard() {
 
                 {/* Banner Upload */}
                 <div className="admin-form-group">
-                  <label className="admin-label">BANNER IMAGE</label>
+                  <label className="admin-label">BANNER IMAGE (UPLOAD VIA IMAGEKIT OR PASTE URL)</label>
                   {articleForm.image ? (
                     <div style={{ position: 'relative', borderRadius: 'var(--radius-card-sm)', overflow: 'hidden', border: 'var(--border-subtle)', background: '#080f1c' }}>
                       <img src={articleForm.image} alt="Preview" style={{ width: '100%', maxHeight: '110px', objectFit: 'cover', display: 'block' }} onError={(e) => { e.target.src = '/assets/banner.png'; }} />
-                      <button type="button" onClick={() => setArticleForm(p => ({ ...p, image: '' }))} className="btn-outline btn-sm" style={{ position: 'absolute', top: '6px', right: '6px', color: 'var(--accent-red-bright)', background: 'rgba(7,13,23,0.9)', padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}>
-                        Remove
+                      <button
+                        type="button"
+                        disabled={deletingBanner || uploadingBanner}
+                        onClick={handleRemoveBannerImage}
+                        className="btn-outline btn-sm"
+                        style={{ position: 'absolute', top: '6px', right: '6px', color: 'var(--accent-red-bright)', background: 'rgba(7,13,23,0.9)', padding: '0.15rem 0.45rem', fontSize: '0.68rem' }}
+                      >
+                        {deletingBanner ? 'Deleting...' : uploadedBannerFileId ? 'Remove from ImageKit' : 'Remove'}
                       </button>
                     </div>
                   ) : (
                     <div>
-                      <label htmlFor="article-banner-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.65rem', background: 'rgba(255, 255, 255, 0.025)', border: '1px dashed rgba(255, 255, 255, 0.18)', borderRadius: 'var(--radius-card-sm)', cursor: 'pointer', textAlign: 'center' }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-primary)' }}>Upload Banner (PNG, JPG, WebP)</span>
+                      <label htmlFor="article-banner-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.65rem', background: 'rgba(255, 255, 255, 0.025)', border: '1px dashed rgba(255, 255, 255, 0.18)', borderRadius: 'var(--radius-card-sm)', cursor: uploadingBanner ? 'wait' : 'pointer', opacity: uploadingBanner ? 0.65 : 1, textAlign: 'center' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-primary)' }}>
+                          {uploadingBanner ? 'Uploading to ImageKit...' : 'Upload Banner to ImageKit (PNG, JPG, WebP)'}
+                        </span>
                       </label>
-                      <input type="file" id="article-banner-input" accept="image/*" style={{ display: 'none' }} onChange={handleBannerFileUpload} />
+                      <input type="file" id="article-banner-input" accept="image/*" disabled={uploadingBanner} style={{ display: 'none' }} onChange={handleBannerFileUpload} />
                     </div>
                   )}
+                  <input
+                    type="text"
+                    value={articleForm.image}
+                    onChange={e => {
+                      setUploadedBannerFileId('');
+                      setArticleForm(p => ({ ...p, image: e.target.value }));
+                    }}
+                    placeholder="https://ik.imagekit.io/... or /assets/..."
+                    className="admin-input"
+                    style={{ marginTop: '0.45rem' }}
+                  />
                 </div>
 
                 <div className="admin-form-group">
@@ -1979,14 +2062,14 @@ export default function AdminDashboard() {
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
                   <button 
                     type="submit" 
-                    disabled={isSubmittingArticle}
+                    disabled={isSubmittingArticle || uploadingBanner}
                     className="btn-white btn-sm" 
                     style={{ 
                       flex: 1, 
                       justifyContent: 'center', 
                       padding: '0.55rem',
-                      opacity: isSubmittingArticle ? 0.7 : 1,
-                      cursor: isSubmittingArticle ? 'not-allowed' : 'pointer'
+                      opacity: (isSubmittingArticle || uploadingBanner) ? 0.7 : 1,
+                      cursor: (isSubmittingArticle || uploadingBanner) ? 'not-allowed' : 'pointer'
                     }}
                   >
                     {isSubmittingArticle ? (
@@ -2085,16 +2168,38 @@ export default function AdminDashboard() {
                   <div className="admin-form-group">
                     <label className="admin-label">CATEGORY</label>
                     <select 
-                      value={eventForm.category} 
-                      onChange={e => setEventForm(p => ({ ...p, category: e.target.value }))}
+                      value={isCustomEventCategory ? '__CUSTOM__' : eventForm.category} 
+                      onChange={e => {
+                        const val = e.target.value;
+                        if (val === '__CUSTOM__') {
+                          setIsCustomEventCategory(true);
+                          setEventForm(p => ({
+                            ...p,
+                            category: PRESET_EVENT_CATEGORIES.includes(p.category) ? '' : p.category
+                          }));
+                        } else {
+                          setIsCustomEventCategory(false);
+                          setEventForm(p => ({ ...p, category: val }));
+                        }
+                      }}
                       className="admin-select"
                     >
-                      <option value="WORKSHOP">WORKSHOP</option>
-                      <option value="HACKATHON">HACKATHON</option>
-                      <option value="COMPETITION">COMPETITION</option>
-                      <option value="TECH TALK">TECH TALK</option>
-                      <option value="BOOTCAMP">BOOTCAMP</option>
+                      {PRESET_EVENT_CATEGORIES.map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                      <option value="__CUSTOM__">CUSTOM...</option>
                     </select>
+                    {isCustomEventCategory && (
+                      <input
+                        type="text"
+                        value={eventForm.category}
+                        onChange={e => setEventForm(p => ({ ...p, category: e.target.value }))}
+                        placeholder="Enter custom category (e.g. SEMINAR, IDEATHON)"
+                        required
+                        className="admin-input"
+                        style={{ marginTop: '0.45rem' }}
+                      />
+                    )}
                   </div>
 
                   <div className="admin-form-group">
