@@ -90,9 +90,25 @@ router.post('/', requireCertificatesAccess, async (req, res) => {
       metadata: metadata || {}
     });
 
+    let emailStatus = { skipped: true };
+    if (req.body?.sendEmail !== false) {
+      try {
+        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+        const host = req.headers['x-forwarded-host'] || req.get('host');
+        const baseUrl = host ? `${proto}://${host}` : undefined;
+        const { sendCertificateIssuedEmail } = require('../utils/certificateEmail');
+        emailStatus = await sendCertificateIssuedEmail(newCertificate, baseUrl);
+      } catch (emailErr) {
+        emailStatus = { sent: false, error: emailErr.message };
+      }
+    }
+
     res.status(201).json({
       success: true,
-      message: 'Certificate issued successfully.',
+      message: emailStatus.sent
+        ? `Certificate issued & emailed to ${emailStatus.to}.`
+        : 'Certificate issued successfully.',
+      emailStatus,
       data: newCertificate
     });
   } catch (error) {
@@ -214,12 +230,27 @@ router.post('/bulk', requireCertificatesAccess, async (req, res) => {
     }
 
     const inserted = await Certificate.insertMany(toInsert, { ordered: false });
+
+    let emailSummary = null;
+    if (req.body?.sendEmail !== false) {
+      try {
+        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+        const host = req.headers['x-forwarded-host'] || req.get('host');
+        const baseUrl = host ? `${proto}://${host}` : undefined;
+        const { sendBulkCertificateEmails } = require('../utils/certificateEmail');
+        emailSummary = await sendBulkCertificateEmails(inserted, baseUrl);
+      } catch (emailErr) {
+        emailSummary = { sentCount: 0, failedCount: inserted.length, error: emailErr.message };
+      }
+    }
+
     res.status(201).json({
       success: true,
       createdCount: inserted.length,
       skippedCount: skipped.length,
       skipped,
-      message: `Issued ${inserted.length} certificate(s)${skipped.length ? ` (${skipped.length} skipped)` : ''}.`,
+      emailSummary,
+      message: `Issued ${inserted.length} certificate(s)${skipped.length ? ` (${skipped.length} skipped)` : ''}${emailSummary?.sentCount ? ` • Emailed ${emailSummary.sentCount}` : ''}.`,
       data: inserted
     });
   } catch (error) {
