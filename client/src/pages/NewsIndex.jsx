@@ -135,6 +135,15 @@ export default function NewsIndex() {
                   return (
                     <Link to={articleLink} key={article._id || article.customId} className="news-card spotlight-surface">
                       <div className="news-img-box">
+                        <img
+                          src={article.image || article.coverImage || "/assets/banner.png"}
+                          alt=""
+                          aria-hidden="true"
+                          className="news-img-backdrop"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
                         <img 
                           src={article.image || article.coverImage || "/assets/banner.png"} 
                           alt={article.title} 
