@@ -313,6 +313,67 @@ router.patch('/bulk-update', requireCertificatesAccess, async (req, res) => {
   }
 });
 
+// Admin: Bulk Send Confirmation Emails for existing certificates
+router.post('/bulk-send-email', requireCertificatesAccess, async (req, res) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'At least one certificate ID is required.' });
+    }
+
+    const certs = await Certificate.find({ _id: { $in: ids }, isActive: true }).lean();
+    if (certs.length === 0) {
+      return res.status(404).json({ success: false, message: 'No active certificates found for selection.' });
+    }
+
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    const baseUrl = host ? `${proto}://${host}` : undefined;
+    const { sendBulkCertificateEmails } = require('../utils/certificateEmail');
+    const summary = await sendBulkCertificateEmails(certs, baseUrl);
+
+    return res.json({
+      success: true,
+      ...summary,
+      message: `Sent ${summary.sentCount} email(s)${summary.skippedCount ? ` (${summary.skippedCount} skipped - missing roll no or API key)` : ''}${summary.failedCount ? ` (${summary.failedCount} failed)` : ''}.`
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Bulk email failed.' });
+  }
+});
+
+// Admin: Send Confirmation Email for a single existing certificate
+router.post('/:id/send-email', requireCertificatesAccess, async (req, res) => {
+  try {
+    const cert = await Certificate.findById(req.params.id).lean();
+    if (!cert || !cert.isActive) {
+      return res.status(404).json({ success: false, message: 'Active certificate not found.' });
+    }
+
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    const baseUrl = host ? `${proto}://${host}` : undefined;
+    const { sendCertificateIssuedEmail } = require('../utils/certificateEmail');
+    const emailStatus = await sendCertificateIssuedEmail(cert, baseUrl);
+
+    if (emailStatus.skipped) {
+      return res.status(400).json({
+        success: false,
+        emailStatus,
+        message: emailStatus.reason || 'Email skipped.'
+      });
+    }
+
+    return res.json({
+      success: true,
+      emailStatus,
+      message: `Certificate email sent to ${emailStatus.to}.`
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Failed to send email.' });
+  }
+});
+
 // Admin: Bulk Revoke / Delete Certificates
 router.post('/bulk-delete', requireCertificatesAccess, async (req, res) => {
   try {
