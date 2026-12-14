@@ -140,8 +140,8 @@ function buildCertificateEmailHtml({
                           <div style="height: 1px; background-color: #E8E5DC; margin: 22px 0 20px 0;"></div>
 
                           <div style="margin: 0; color: #2C2A26; white-space: pre-line; word-break: break-word;">${escapeHtml(regards)}</div>
-                          <div style="margin: 4px 0 0 0; font-size: 16px; color: #141413;">
-                            <span style="font-weight: 600;">Team </span><strong style="color: #141413; font-size: 16px;"><span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #BC363E; font-weight: 600;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-dark.png" alt="LABS" width="34" height="12" class="signoff-labs-img" style="display: inline-block; width: 34px; height: 12.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 2px;" /></strong>
+                          <div style="margin: 6px 0 0 0; line-height: 1.25; color: #141413;">
+                            <span style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; font-weight: 600; color: #141413; vertical-align: baseline;">Team </span><span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 17px; color: #BC363E; font-weight: 600; vertical-align: baseline;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-dark.png" alt="LABS" width="34" height="12" class="signoff-labs-img" style="display: inline-block; width: 34px; height: 12.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 2px;" />
                           </div>
                         </td>
                       </tr>
