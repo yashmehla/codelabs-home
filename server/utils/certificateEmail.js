@@ -70,6 +70,8 @@ function buildCertificateEmailHtml({
       .header-padding { padding: 24px 12px 16px 12px !important; }
       .hero-title { font-size: 26px !important; line-height: 1.25 !important; }
       .hero-logo { width: 42px !important; height: 42px !important; }
+      .header-labs-img { width: 46px !important; height: 17px !important; }
+      .signoff-labs-img { width: 31px !important; height: 11px !important; }
       .footer-content { padding: 24px 12px !important; font-size: 11px !important; }
     }
   </style>
@@ -91,7 +93,7 @@ function buildCertificateEmailHtml({
                 <tr>
                   <td align="left" style="vertical-align: middle;">
                     <span style="display: inline-block; line-height: 1;">
-                      <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 500; color: #D6454E; letter-spacing: -0.5px; vertical-align: baseline;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-light.png" alt="LABS" width="52" height="19" style="display: inline-block; width: 52px; height: 19px; border: 0; outline: none; vertical-align: baseline; margin-left: 3px;" />
+                      <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 500; color: #D6454E; letter-spacing: -0.5px; vertical-align: baseline;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-light.png" alt="LABS" width="52" height="19" class="header-labs-img" style="display: inline-block; width: 52px; height: 19px; border: 0; outline: none; vertical-align: baseline; margin-left: 3px;" />
                     </span>
                   </td>
                   <td align="right" style="vertical-align: middle;">
@@ -138,7 +140,7 @@ function buildCertificateEmailHtml({
 
                           <div style="margin: 0; color: #2C2A26; white-space: pre-line; word-break: break-word;">${escapeHtml(regards)}</div>
                           <div style="margin: 4px 0 0 0; font-size: 16px; color: #141413;">
-                            <span style="font-weight: 600;">Team </span><strong style="color: #141413; font-size: 16px;"><span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #BC363E; font-weight: 600;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-dark.png" alt="LABS" width="34" height="12" style="display: inline-block; width: 34px; height: 12.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 2px;" /></strong>
+                            <span style="font-weight: 600;">Team </span><strong style="color: #141413; font-size: 16px;"><span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #BC363E; font-weight: 600;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-dark.png" alt="LABS" width="34" height="12" class="signoff-labs-img" style="display: inline-block; width: 34px; height: 12.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 2px;" /></strong>
                           </div>
                         </td>
                       </tr>
