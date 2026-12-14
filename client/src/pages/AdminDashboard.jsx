@@ -133,7 +133,7 @@ export default function AdminDashboard() {
     category: 'WORKSHOP',
     date: '',
     time: '',
-    venue: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT',
+    venue: '',
     mode: 'In-Person',
     speaker: '',
     registrationLink: '',
@@ -449,12 +449,14 @@ export default function AdminDashboard() {
     if (isSubmittingArticle) return;
     setIsSubmittingArticle(true);
 
+    const cleanCategory = (articleForm.category || 'ANNOUNCEMENT').trim().toUpperCase() || 'ANNOUNCEMENT';
     const adminKey = getStoredKey();
     const payload = {
       ...articleForm,
+      category: cleanCategory,
       image: articleForm.image || '',
       coverImage: articleForm.image || '',
-      tags: [articleForm.category, 'CodeLABS', 'JMIT']
+      tags: [cleanCategory, 'CodeLABS', 'JMIT']
     };
 
     try {
@@ -729,7 +731,7 @@ export default function AdminDashboard() {
       category: 'WORKSHOP',
       date: '',
       time: '',
-      venue: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT',
+      venue: '',
       mode: 'In-Person',
       speaker: '',
       registrationLink: '',
@@ -1910,17 +1912,43 @@ export default function AdminDashboard() {
 
                 <div className="admin-form-grid-2">
                   <div className="admin-form-group">
-                    <label className="admin-label">CATEGORY</label>
-                    <select 
-                      value={articleForm.category} 
-                      onChange={e => setArticleForm(p => ({ ...p, category: e.target.value }))}
-                      className="admin-select"
-                    >
-                      <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
-                      <option value="RECRUITMENT">RECRUITMENT</option>
-                      <option value="ENGINEERING">ENGINEERING</option>
-                      <option value="EVENT">EVENT</option>
-                    </select>
+                    <label className="admin-label">CATEGORY / TAG</label>
+                    {(() => {
+                      const presets = ['ANNOUNCEMENT', 'RECRUITMENT', 'ENGINEERING', 'EVENT'];
+                      const isCustom = !presets.includes(articleForm.category);
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                          <select
+                            value={isCustom ? '__CUSTOM__' : articleForm.category}
+                            onChange={e => {
+                              const val = e.target.value;
+                              setArticleForm(p => ({
+                                ...p,
+                                category: val === '__CUSTOM__' ? (isCustom ? p.category : '') : val
+                              }));
+                            }}
+                            className="admin-select"
+                          >
+                            <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
+                            <option value="RECRUITMENT">RECRUITMENT</option>
+                            <option value="ENGINEERING">ENGINEERING</option>
+                            <option value="EVENT">EVENT</option>
+                            <option value="__CUSTOM__">+ Custom Tag...</option>
+                          </select>
+                          {isCustom && (
+                            <input
+                              type="text"
+                              value={articleForm.category}
+                              onChange={e => setArticleForm(p => ({ ...p, category: e.target.value }))}
+                              placeholder="Enter custom tag (e.g. WORKSHOP, RELEASE)..."
+                              required
+                              className="admin-input"
+                              style={{ fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}
+                            />
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="admin-form-group">
@@ -2212,9 +2240,13 @@ export default function AdminDashboard() {
                     >
                       <option value="UPCOMING">UPCOMING</option>
                       <option value="REGISTRATION OPEN">REGISTRATION OPEN</option>
+                      <option value="ONGOING">ONGOING</option>
                       <option value="COMPLETED">COMPLETED</option>
                       <option value="POSTPONED">POSTPONED</option>
                     </select>
+                    <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'block' }}>
+                      Auto-updates in IST when a date is set (UPCOMING &rarr; ONGOING &rarr; COMPLETED).
+                    </span>
                   </div>
                 </div>
 
@@ -2266,7 +2298,7 @@ export default function AdminDashboard() {
                       type="text" 
                       value={eventForm.venue} 
                       onChange={e => setEventForm(p => ({ ...p, venue: e.target.value }))} 
-                      placeholder="Seminar Hall 317, CSE Deptt."
+                      placeholder="e.g. CSE Dept., JMIT Radaur or TBA"
                       className="admin-input"
                     />
                   </div>
