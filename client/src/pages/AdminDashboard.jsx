@@ -19,6 +19,8 @@ import {
   bulkCreateCertificates,
   bulkUpdateCertificates,
   bulkDeleteCertificates,
+  sendCertificateEmail,
+  bulkSendCertificateEmails,
   updateCertificate,
   deleteCertificate,
   getMembers,
@@ -164,6 +166,8 @@ export default function AdminDashboard() {
   const [batchDownloadProgress, setBatchDownloadProgress] = useState(null);
   const [showBatchDownloadChoice, setShowBatchDownloadChoice] = useState(false);
   const [pendingRevoke, setPendingRevoke] = useState(null);
+  const [sendingCertEmailId, setSendingCertEmailId] = useState('');
+  const [isBulkSendingEmails, setIsBulkSendingEmails] = useState(false);
   const [editingCertId, setEditingCertId] = useState(null);
   const [certForm, setCertForm] = useState({
     certificateId: '',
@@ -1114,6 +1118,43 @@ export default function AdminDashboard() {
       type: 'bulk',
       label: `${ids.length} selected certificate(s)`
     });
+  };
+
+  const handleSendSingleCertEmail = async (cert) => {
+    if (!cert?._id || sendingCertEmailId || isBulkSendingEmails) return;
+    setSendingCertEmailId(cert._id);
+    setMessage({ text: '', type: '' });
+    try {
+      const res = await sendCertificateEmail(cert._id, getStoredKey());
+      setMessage({ text: res?.message || `Email sent for ${cert.studentName}.`, type: 'success' });
+    } catch (err) {
+      setMessage({
+        text: err.response?.data?.message || err.message || 'Failed to send certificate email.',
+        type: 'error'
+      });
+    } finally {
+      setSendingCertEmailId('');
+    }
+  };
+
+  const handleBulkSendCertEmails = async () => {
+    const ids = Array.from(selectedCertIds);
+    if (ids.length === 0 || isBulkSendingEmails || isBulkModifying) return;
+    setIsBulkSendingEmails(true);
+    setBulkFeedback({ text: '', type: '' });
+    setMessage({ text: '', type: '' });
+    try {
+      const res = await bulkSendCertificateEmails(ids, getStoredKey());
+      const msg = res?.message || `Sent emails for ${ids.length} certificate(s).`;
+      setBulkFeedback({ text: msg, type: 'success' });
+      setMessage({ text: msg, type: 'success' });
+    } catch (err) {
+      const errMsg = err.response?.data?.message || err.message || 'Bulk email failed.';
+      setBulkFeedback({ text: errMsg, type: 'error' });
+      setMessage({ text: errMsg, type: 'error' });
+    } finally {
+      setIsBulkSendingEmails(false);
+    }
   };
 
   const handleExportCertsCsv = () => {
@@ -2989,7 +3030,7 @@ export default function AdminDashboard() {
                       <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                         <button
                           type="button"
-                          disabled={isBulkModifying || Boolean(batchDownloadProgress)}
+                          disabled={isBulkModifying || Boolean(batchDownloadProgress) || isBulkSendingEmails}
                           onClick={() => setShowBatchDownloadChoice(true)}
                           className="admin-btn-secondary"
                           style={{ padding: '0.26rem 0.6rem', fontSize: '0.72rem' }}
@@ -2997,6 +3038,15 @@ export default function AdminDashboard() {
                           {batchDownloadProgress
                             ? `${batchDownloadProgress.mode === 'merged' ? 'Merging' : 'Zipping'} ${batchDownloadProgress.current}/${batchDownloadProgress.total}...`
                             : `Download PDFs (${selectedCertIds.size})`}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBulkModifying || isBulkSendingEmails}
+                          onClick={handleBulkSendCertEmails}
+                          className="admin-btn-secondary"
+                          style={{ padding: '0.26rem 0.6rem', fontSize: '0.72rem' }}
+                        >
+                          {isBulkSendingEmails ? 'Sending Emails...' : `Send Emails (${selectedCertIds.size})`}
                         </button>
                         <button
                           type="button"
@@ -3184,6 +3234,16 @@ export default function AdminDashboard() {
                             >
                               PDF &darr;
                             </a>
+                            <button
+                              type="button"
+                              disabled={!cert.rollNumber || sendingCertEmailId === cert._id || isBulkSendingEmails}
+                              onClick={() => handleSendSingleCertEmail(cert)}
+                              title={cert.rollNumber ? 'Send confirmation email with PDF' : 'Roll Number required to derive @jmit.ac.in email'}
+                              className="admin-btn-secondary"
+                              style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem', opacity: !cert.rollNumber ? 0.45 : 1 }}
+                            >
+                              {sendingCertEmailId === cert._id ? 'Sending...' : 'Email'}
+                            </button>
                             <button type="button" onClick={() => handleEditCert(cert)} className="admin-btn-secondary" style={{ padding: '0.24rem 0.55rem', fontSize: '0.71rem' }}>
                               Edit
                             </button>

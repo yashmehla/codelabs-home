@@ -309,6 +309,20 @@ export const bulkDeleteCertificates = async (ids, adminKey) => {
   return res.data;
 };
 
+export const sendCertificateEmail = async (id, adminKey) => {
+  const res = await api.post(`/certificates/${id}/send-email`, {}, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
+export const bulkSendCertificateEmails = async (ids, adminKey) => {
+  const res = await api.post('/certificates/bulk-send-email', { ids }, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  return res.data;
+};
+
 export const updateCertificate = async (id, certData, adminKey) => {
   const res = await api.put(`/certificates/${id}`, certData, {
     headers: { 'x-admin-key': adminKey }
