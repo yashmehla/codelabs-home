@@ -1,11 +1,25 @@
 const fs = require('fs');
 const path = require('path');
 const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
+const fontkit = require('@pdf-lib/fontkit');
 const QRCode = require('qrcode');
 
 const PAGE_WIDTH = 841.89;
 const PAGE_HEIGHT = 595.28;
 const SCALE = PAGE_WIDTH / 2000;
+const FONTS_DIR = path.join(__dirname, '../fonts');
+
+async function embedFontOrFallback(pdfDoc, filename, fallbackStandardFont) {
+  const fontPath = path.join(FONTS_DIR, filename);
+  if (fs.existsSync(fontPath)) {
+    try {
+      return await pdfDoc.embedFont(fs.readFileSync(fontPath));
+    } catch {
+      // Fall back to standard PDF font if custom font fails to parse
+    }
+  }
+  return pdfDoc.embedFont(fallbackStandardFont);
+}
 
 const ACHIEVEMENT_TEMPLATE = path.join(__dirname, '../../client/public/assets/certificate-template.png');
 const PARTICIPATION_TEMPLATE = path.join(
@@ -142,18 +156,19 @@ async function generateCertificatePdfBuffer(certificate, baseUrl) {
   ]);
 
   const pdfDoc = await PDFDocument.create();
+  pdfDoc.registerFontkit(fontkit);
   pdfDoc.setTitle(`${certificate.studentName || 'Certificate'} - ${certificate.certificateId || ''}`);
   pdfDoc.setAuthor('CodeLABS JMIT');
   pdfDoc.setSubject(certificate.eventOrDomain || 'CodeLABS Credential');
 
   const page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
 
-  const [timesFont, helveticaFont, helveticaBoldFont, courierBoldFont, bgImage, qrImage] =
+  const [serifFont, sansFont, sansBoldFont, monoFont, bgImage, qrImage] =
     await Promise.all([
-      pdfDoc.embedFont(StandardFonts.TimesRoman),
-      pdfDoc.embedFont(StandardFonts.Helvetica),
-      pdfDoc.embedFont(StandardFonts.HelveticaBold),
-      pdfDoc.embedFont(StandardFonts.CourierBold),
+      embedFontOrFallback(pdfDoc, 'Gelasio-Regular.ttf', StandardFonts.TimesRoman),
+      embedFontOrFallback(pdfDoc, 'Inter-Regular.ttf', StandardFonts.Helvetica),
+      embedFontOrFallback(pdfDoc, 'Inter-Bold.ttf', StandardFonts.HelveticaBold),
+      embedFontOrFallback(pdfDoc, 'JetBrainsMono-Medium.ttf', StandardFonts.CourierBold),
       pdfDoc.embedPng(bgBuffer),
       pdfDoc.embedPng(qrBuffer)
     ]);
@@ -170,15 +185,15 @@ async function generateCertificatePdfBuffer(certificate, baseUrl) {
   // 2. Recipient Name
   let nameSize = 86 * SCALE;
   const studentName = String(certificate.studentName || '').trim();
-  while (timesFont.widthOfTextAtSize(studentName, nameSize) > 1560 * SCALE && nameSize > 52 * SCALE) {
+  while (serifFont.widthOfTextAtSize(studentName, nameSize) > 1560 * SCALE && nameSize > 52 * SCALE) {
     nameSize -= 4 * SCALE;
   }
-  const nameWidth = timesFont.widthOfTextAtSize(studentName, nameSize);
+  const nameWidth = serifFont.widthOfTextAtSize(studentName, nameSize);
   page.drawText(studentName, {
     x: centerX - nameWidth / 2,
     y: PAGE_HEIGHT - 528 * SCALE,
     size: nameSize,
-    font: timesFont,
+    font: serifFont,
     color: darkInk
   });
 
@@ -200,56 +215,56 @@ async function generateCertificatePdfBuffer(certificate, baseUrl) {
   const segments = [];
   if (rawRoll) {
     segments.push(
-      { text: 'bearing Roll No. ', font: helveticaFont, size: bodySize, color: bodyInk },
-      { text: rawRoll, font: helveticaBoldFont, size: bodySize, color: bodyInk },
-      { text: ', ', font: helveticaFont, size: bodySize, color: bodyInk }
+      { text: 'bearing Roll No. ', font: sansFont, size: bodySize, color: bodyInk },
+      { text: rawRoll, font: sansBoldFont, size: bodySize, color: bodyInk },
+      { text: ', ', font: sansFont, size: bodySize, color: bodyInk }
     );
   }
 
   if (isParticipation) {
     if (roleText) {
       segments.push(
-        { text: 'for actively participating as ', font: helveticaFont, size: bodySize, color: bodyInk },
-        { text: roleText, font: helveticaBoldFont, size: bodySize, color: bodyInk },
-        { text: ' in ', font: helveticaFont, size: bodySize, color: bodyInk },
-        { text: eventName, font: helveticaBoldFont, size: bodySize, color: bodyInk }
+        { text: 'for actively participating as ', font: sansFont, size: bodySize, color: bodyInk },
+        { text: roleText, font: sansBoldFont, size: bodySize, color: bodyInk },
+        { text: ' in ', font: sansFont, size: bodySize, color: bodyInk },
+        { text: eventName, font: sansBoldFont, size: bodySize, color: bodyInk }
       );
     } else {
       segments.push(
-        { text: 'for actively participating in ', font: helveticaFont, size: bodySize, color: bodyInk },
-        { text: eventName, font: helveticaBoldFont, size: bodySize, color: bodyInk }
+        { text: 'for actively participating in ', font: sansFont, size: bodySize, color: bodyInk },
+        { text: eventName, font: sansBoldFont, size: bodySize, color: bodyInk }
       );
     }
   } else {
     segments.push(
-      { text: 'for securing ', font: helveticaFont, size: bodySize, color: bodyInk },
-      { text: roleText, font: helveticaBoldFont, size: bodySize, color: bodyInk },
-      { text: ' in ', font: helveticaFont, size: bodySize, color: bodyInk },
-      { text: eventName, font: helveticaBoldFont, size: bodySize, color: bodyInk }
+      { text: 'for securing ', font: sansFont, size: bodySize, color: bodyInk },
+      { text: roleText, font: sansBoldFont, size: bodySize, color: bodyInk },
+      { text: ' in ', font: sansFont, size: bodySize, color: bodyInk },
+      { text: eventName, font: sansBoldFont, size: bodySize, color: bodyInk }
     );
   }
 
   if (trackName) {
     segments.push(
-      { text: ' under the ', font: helveticaFont, size: bodySize, color: bodyInk },
-      { text: trackName, font: helveticaBoldFont, size: bodySize, color: bodyInk },
-      { text: ' track', font: helveticaFont, size: bodySize, color: bodyInk }
+      { text: ' under the ', font: sansFont, size: bodySize, color: bodyInk },
+      { text: trackName, font: sansBoldFont, size: bodySize, color: bodyInk },
+      { text: ' track', font: sansFont, size: bodySize, color: bodyInk }
     );
   }
 
   segments.push(
-    { text: ', organized by ', font: helveticaFont, size: bodySize, color: bodyInk },
-    { text: 'CodeLABS', font: helveticaBoldFont, size: bodySize, color: bodyInk },
-    { text: ', CSE Department, JMIT, Radaur', font: helveticaFont, size: bodySize, color: bodyInk }
+    { text: ', organized by ', font: sansFont, size: bodySize, color: bodyInk },
+    { text: 'CodeLABS', font: sansBoldFont, size: bodySize, color: bodyInk },
+    { text: ', CSE Department, JMIT, Radaur', font: sansFont, size: bodySize, color: bodyInk }
   );
 
   if (formattedDate) {
     segments.push(
-      { text: ' on ', font: helveticaFont, size: bodySize, color: bodyInk },
-      { text: formattedDate, font: helveticaBoldFont, size: bodySize, color: bodyInk }
+      { text: ' on ', font: sansFont, size: bodySize, color: bodyInk },
+      { text: formattedDate, font: sansBoldFont, size: bodySize, color: bodyInk }
     );
   }
-  segments.push({ text: '.', font: helveticaFont, size: bodySize, color: bodyInk });
+  segments.push({ text: '.', font: sansFont, size: bodySize, color: bodyInk });
 
   let nextCanvasY = drawWrappedRichParagraphPdfLib(
     page,
@@ -267,17 +282,17 @@ async function generateCertificatePdfBuffer(certificate, baseUrl) {
     'We hope that this experience strengthens your coding, logical reasoning, and problem-solving';
   const line2 = 'abilities and inspires you to take on greater challenges.';
   page.drawText(line1, {
-    x: centerX - helveticaFont.widthOfTextAtSize(line1, closingSize) / 2,
+    x: centerX - sansFont.widthOfTextAtSize(line1, closingSize) / 2,
     y: PAGE_HEIGHT - nextCanvasY * SCALE,
     size: closingSize,
-    font: helveticaFont,
+    font: sansFont,
     color: mutedInk
   });
   page.drawText(line2, {
-    x: centerX - helveticaFont.widthOfTextAtSize(line2, closingSize) / 2,
+    x: centerX - sansFont.widthOfTextAtSize(line2, closingSize) / 2,
     y: PAGE_HEIGHT - (nextCanvasY + 40) * SCALE,
     size: closingSize,
-    font: helveticaFont,
+    font: sansFont,
     color: mutedInk
   });
 
@@ -299,20 +314,20 @@ async function generateCertificatePdfBuffer(certificate, baseUrl) {
   const scanSize = 22 * SCALE;
   const scanText = 'Scan to verify';
   page.drawText(scanText, {
-    x: 1816 * SCALE - helveticaBoldFont.widthOfTextAtSize(scanText, scanSize) / 2,
+    x: 1816 * SCALE - sansBoldFont.widthOfTextAtSize(scanText, scanSize) / 2,
     y: PAGE_HEIGHT - 1302 * SCALE,
     size: scanSize,
-    font: helveticaBoldFont,
+    font: sansBoldFont,
     color: darkInk
   });
 
   const idSize = 16 * SCALE;
   const certIdStr = String(certificate.certificateId || '');
   page.drawText(certIdStr, {
-    x: 1816 * SCALE - courierBoldFont.widthOfTextAtSize(certIdStr, idSize) / 2,
+    x: 1816 * SCALE - monoFont.widthOfTextAtSize(certIdStr, idSize) / 2,
     y: PAGE_HEIGHT - 1326 * SCALE,
     size: idSize,
-    font: courierBoldFont,
+    font: monoFont,
     color: idInk
   });
 
