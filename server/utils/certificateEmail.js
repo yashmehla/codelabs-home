@@ -72,6 +72,7 @@ function buildCertificateEmailHtml({
       .hero-logo { width: 42px !important; height: 42px !important; }
       .header-labs-img { width: 46px !important; height: 17px !important; }
       .signoff-labs-img { width: 31px !important; height: 11px !important; }
+      .footer-labs-img { width: 20px !important; height: 7px !important; }
       .footer-content { padding: 24px 12px !important; font-size: 11px !important; }
     }
   </style>
@@ -181,7 +182,7 @@ function buildCertificateEmailHtml({
               <p style="margin: 0 0 6px 0; font-weight: 500; color: #B0AEA5;">Official Technical &amp; Computing Club</p>
               <p style="margin: 0 0 12px 0; max-width: 440px; margin-left: auto; margin-right: auto; color: #85837A;">Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur, Haryana.</p>
               <p style="margin: 0; font-size: 11px; color: #605E57;">
-                &copy; 2026 <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #D6454E; font-weight: 500;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-muted.png" alt="LABS" width="23" height="8" style="display: inline-block; width: 23px; height: 8.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 1.5px;" /> JMIT &bull; <a href="mailto:codelabs@jmit.ac.in" style="color: #85837A; text-decoration: underline;">codelabs@jmit.ac.in</a>
+                &copy; 2026 <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #D6454E; font-weight: 500;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-muted.png" alt="LABS" width="23" height="8" class="footer-labs-img" style="display: inline-block; width: 23px; height: 8.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 1.5px;" /> JMIT &bull; <a href="mailto:codelabs@jmit.ac.in" style="color: #85837A; text-decoration: underline;">codelabs@jmit.ac.in</a>
               </p>
             </td>
           </tr>
