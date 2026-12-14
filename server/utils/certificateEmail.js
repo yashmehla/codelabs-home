@@ -249,6 +249,7 @@ async function sendCertificateIssuedEmail(certificate, baseUrl) {
   const fromEmail =
     String(process.env.RESEND_FROM_EMAIL || '').trim() ||
     'CodeLABS JMIT <certificates@thecodelabs.org>';
+  const ccEmail = String(process.env.RESEND_CC_EMAIL || 'codelabs@jmit.ac.in').trim();
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -259,6 +260,8 @@ async function sendCertificateIssuedEmail(certificate, baseUrl) {
     body: JSON.stringify({
       from: fromEmail,
       to: [toEmail],
+      ...(ccEmail ? { cc: [ccEmail] } : {}),
+      reply_to: 'codelabs@jmit.ac.in',
       subject,
       html,
       ...(attachments.length > 0 ? { attachments } : {})
