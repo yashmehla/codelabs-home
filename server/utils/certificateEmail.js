@@ -91,7 +91,7 @@ function buildCertificateEmailHtml({
                 <tr>
                   <td align="left" style="vertical-align: middle;">
                     <span style="display: inline-block; line-height: 1;">
-                      <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 500; color: #D6454E; letter-spacing: -0.5px; vertical-align: baseline;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-light.png" alt="LABS" width="46" height="17" style="display: inline-block; width: 46px; height: 17px; border: 0; outline: none; vertical-align: baseline; margin-left: 3px;" />
+                      <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 500; color: #D6454E; letter-spacing: -0.5px; vertical-align: baseline;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-light.png" alt="LABS" width="52" height="19" style="display: inline-block; width: 52px; height: 19px; border: 0; outline: none; vertical-align: baseline; margin-left: 3px;" />
                     </span>
                   </td>
                   <td align="right" style="vertical-align: middle;">
@@ -138,7 +138,7 @@ function buildCertificateEmailHtml({
 
                           <div style="margin: 0; color: #2C2A26; white-space: pre-line; word-break: break-word;">${escapeHtml(regards)}</div>
                           <div style="margin: 4px 0 0 0; font-size: 16px; color: #141413;">
-                            <span style="font-weight: 600;">Team </span><strong style="color: #141413; font-size: 16px;"><span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #BC363E; font-weight: 600;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-dark.png" alt="LABS" width="31" height="11" style="display: inline-block; width: 31px; height: 11px; border: 0; outline: none; vertical-align: baseline; margin-left: 2px;" /></strong>
+                            <span style="font-weight: 600;">Team </span><strong style="color: #141413; font-size: 16px;"><span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #BC363E; font-weight: 600;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-dark.png" alt="LABS" width="34" height="12" style="display: inline-block; width: 34px; height: 12.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 2px;" /></strong>
                           </div>
                         </td>
                       </tr>
@@ -179,7 +179,7 @@ function buildCertificateEmailHtml({
               <p style="margin: 0 0 6px 0; font-weight: 500; color: #B0AEA5;">Official Technical &amp; Computing Club</p>
               <p style="margin: 0 0 12px 0; max-width: 440px; margin-left: auto; margin-right: auto; color: #85837A;">Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur, Haryana.</p>
               <p style="margin: 0; font-size: 11px; color: #605E57;">
-                &copy; 2026 <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #D6454E; font-weight: 500;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-muted.png" alt="LABS" width="20" height="7" style="display: inline-block; width: 20px; height: 7px; border: 0; outline: none; vertical-align: baseline; margin-left: 1.5px;" /> JMIT &bull; <a href="mailto:codelabs@jmit.ac.in" style="color: #85837A; text-decoration: underline;">codelabs@jmit.ac.in</a>
+                &copy; 2026 <span style="font-family: 'Newsreader', Georgia, 'Times New Roman', serif; color: #D6454E; font-weight: 500;">Code</span><img src="https://thecodelabs.org/assets/labs-wordmark-muted.png" alt="LABS" width="23" height="8" style="display: inline-block; width: 23px; height: 8.5px; border: 0; outline: none; vertical-align: baseline; margin-left: 1.5px;" /> JMIT &bull; <a href="mailto:codelabs@jmit.ac.in" style="color: #85837A; text-decoration: underline;">codelabs@jmit.ac.in</a>
               </p>
             </td>
           </tr>
