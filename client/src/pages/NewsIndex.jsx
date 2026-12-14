@@ -152,14 +152,14 @@ export default function NewsIndex() {
                             e.target.src = "/assets/banner.png";
                           }}
                         />
-                        <span className="news-badge-ribbon">
-                          {displayTag}
-                        </span>
                       </div>
 
                       <div className="news-card-body">
-                        <div className="news-date">
-                          {formatDate(article.date || article.createdAt)} • {article.author || 'CodeLABS Lead'}
+                        <div className="news-meta-row">
+                          <span className="news-inline-tag">{displayTag}</span>
+                          <span className="news-date">
+                            {formatDate(article.date || article.createdAt)} • {article.author || 'CodeLABS Lead'}
+                          </span>
                         </div>
                         <h2 className="news-title">{article.title}</h2>
                         <p className="news-snippet">{article.summary}</p>
