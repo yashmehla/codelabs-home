@@ -38,6 +38,8 @@ function buildCertificateEmailHtml({
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="x-apple-disable-message-reformatting">
   <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
   <title>${escapeHtml(emailTitle)} — CodeLABS</title>
 
   <!--[if !mso]><!-->
@@ -47,12 +49,17 @@ function buildCertificateEmailHtml({
   <!--<![endif]-->
 
   <style>
+    :root {
+      color-scheme: light only;
+      supported-color-schemes: light only;
+    }
     html, body {
       margin: 0 !important;
       padding: 0 !important;
       height: 100% !important;
       width: 100% !important;
-      background-color: #141413;
+      background-color: #141413 !important;
+      background-image: linear-gradient(#141413, #141413) !important;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -ms-text-size-adjust: 100%;
@@ -75,15 +82,27 @@ function buildCertificateEmailHtml({
       .footer-labs-img { width: 20px !important; height: 7px !important; }
       .footer-content { padding: 24px 12px !important; font-size: 11px !important; }
     }
+    @media (prefers-color-scheme: dark) {
+      .dm-outer-bg { background-color: #141413 !important; background-image: linear-gradient(#141413, #141413) !important; }
+      .dm-card-bg { background-color: #FBF9F5 !important; background-image: linear-gradient(#FBF9F5, #FBF9F5) !important; color: #2C2A26 !important; }
+      .dm-card-bar { background-color: #F4F2EB !important; background-image: linear-gradient(#F4F2EB, #F4F2EB) !important; }
+      .dm-dark-ink { color: #141413 !important; }
+      .dm-body-ink { color: #2C2A26 !important; }
+    }
+    [data-ogsb] .dm-outer-bg { background-color: #141413 !important; background-image: linear-gradient(#141413, #141413) !important; }
+    [data-ogsb] .dm-card-bg { background-color: #FBF9F5 !important; background-image: linear-gradient(#FBF9F5, #FBF9F5) !important; }
+    [data-ogsb] .dm-card-bar { background-color: #F4F2EB !important; background-image: linear-gradient(#F4F2EB, #F4F2EB) !important; }
+    [data-ogsc] .dm-dark-ink { color: #141413 !important; }
+    [data-ogsc] .dm-body-ink { color: #2C2A26 !important; }
   </style>
 </head>
 
-<body style="margin: 0; padding: 0; background-color: #141413; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+<body class="dm-outer-bg" style="margin: 0; padding: 0; background-color: #141413; background-image: linear-gradient(#141413, #141413); -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
   <div style="display: none; font-size: 1px; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all; font-family: sans-serif;">
     ${escapeHtml(subject)}
   </div>
 
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #141413; min-height: 100%; padding: 28px 0 32px 0;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="dm-outer-bg" style="background-color: #141413; background-image: linear-gradient(#141413, #141413); min-height: 100%; padding: 28px 0 32px 0;">
     <tr>
       <td align="center" style="padding: 0 10px;">
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="email-container" style="max-width: 580px; width: 100%; margin: 0 auto;">
@@ -109,14 +128,14 @@ function buildCertificateEmailHtml({
 
           <tr>
             <td>
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FBF9F5; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); overflow: hidden;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="dm-card-bg" style="background-color: #FBF9F5; background-image: linear-gradient(#FBF9F5, #FBF9F5); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); overflow: hidden;">
                 <tr>
-                  <td class="card-content" style="padding: 38px 34px 34px 34px;">
+                  <td class="card-content dm-card-bg dm-body-ink" style="padding: 38px 34px 34px 34px; background-color: #FBF9F5; background-image: linear-gradient(#FBF9F5, #FBF9F5); color: #2C2A26;">
 
                     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td align="left" style="vertical-align: middle;">
-                          <h1 class="hero-title" style="margin: 0 0 22px 0; font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 32px; font-weight: 500; color: #141413; line-height: 1.22; letter-spacing: -0.6px;">
+                          <h1 class="hero-title dm-dark-ink" style="margin: 0 0 22px 0; font-family: 'Newsreader', Georgia, 'Times New Roman', serif; font-size: 32px; font-weight: 500; color: #141413; line-height: 1.22; letter-spacing: -0.6px;">
                             ${escapeHtml(emailTitle)}
                           </h1>
                         </td>
@@ -150,7 +169,7 @@ function buildCertificateEmailHtml({
                 </tr>
 
                 <tr>
-                  <td style="background-color: #F4F2EB; border-top: 1px solid #EAE7DC; padding: 14px 34px; text-align: center;">
+                  <td class="dm-card-bar" style="background-color: #F4F2EB; background-image: linear-gradient(#F4F2EB, #F4F2EB); border-top: 1px solid #EAE7DC; padding: 14px 34px; text-align: center;">
                     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
                         <td align="center" style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; color: #6A6861;">
