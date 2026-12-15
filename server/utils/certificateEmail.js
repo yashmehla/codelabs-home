@@ -40,7 +40,7 @@ function buildCertificateEmailHtml({
   <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
   <meta name="color-scheme" content="light only">
   <meta name="supported-color-schemes" content="light only">
-  <title>${escapeHtml(emailTitle)} — CodeLABS</title>
+  <title>${escapeHtml(emailTitle)} - CodeLABS</title>
 
   <!--[if !mso]><!-->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -233,7 +233,7 @@ async function sendCertificateIssuedEmail(certificate, baseUrl) {
     : '';
 
   const emailTitle = isParticipation ? 'Your Certificate is Ready' : 'Congratulations on Your Achievement';
-  const subject = `Your CodeLABS Certificate — ${certificate.eventOrDomain} (${certificate.certificateId})`;
+  const subject = `Your CodeLABS Certificate - ${certificate.eventOrDomain} (${certificate.certificateId})`;
 
   const lines = [
     `Hi ${String(certificate.studentName || '').trim()},`,
