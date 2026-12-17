@@ -32,11 +32,11 @@ const eventSchema = new mongoose.Schema({
   },
   venue: {
     type: String,
-    default: 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT'
+    default: ''
   },
   location: {
     type: String,
-    default: 'CSE Department Labs, JMIT Radaur'
+    default: ''
   },
   mode: {
     type: String,

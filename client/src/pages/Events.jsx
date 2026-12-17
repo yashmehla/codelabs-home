@@ -252,7 +252,21 @@ export default function Events() {
                         <span className="dark-pill" style={{ fontSize: '0.68rem', padding: '0.15rem 0.55rem', background: '#e8eef7', color: '#0f141e', border: '1px solid rgba(15, 20, 30, 0.08)' }}>
                           {evt.category || 'WORKSHOP'}
                         </span>
-                        <span className="mono" style={{ fontSize: '0.72rem', color: evt.status === 'UPCOMING' ? '#16a34a' : '#526075', fontWeight: 600 }}>
+                        <span
+                          className="mono"
+                          style={{
+                            fontSize: '0.72rem',
+                            color:
+                              evt.status === 'ONGOING'
+                                ? '#d6454e'
+                                : evt.status === 'UPCOMING' || evt.status === 'REGISTRATION OPEN'
+                                  ? '#16a34a'
+                                  : evt.status === 'POSTPONED'
+                                    ? '#d97706'
+                                    : '#526075',
+                            fontWeight: 600
+                          }}
+                        >
                           ● {evt.status || 'UPCOMING'}
                         </span>
                       </div>
@@ -284,7 +298,7 @@ export default function Events() {
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                           </svg>
-                          <span>{evt.venue || evt.location || 'Seminar Hall 317, JMIT'}</span>
+                          <span>{evt.venue || evt.location || 'Venue TBA'}</span>
                         </div>
 
                         {evt.mode && (
