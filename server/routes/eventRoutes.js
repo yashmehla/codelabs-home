@@ -2,18 +2,38 @@ const express = require('express');
 const router = express.Router();
 const Event = require('../models/Event');
 const { requirePermission } = require('../middleware/auth');
+const { resolveEventStatus } = require('../utils/eventStatus');
 const requireEventsAccess = requirePermission('events');
 
-// GET /api/events - List club events with Lean Query & CDN Caching
+// GET /api/events - List club events with Lean Query, IST auto-status sync & CDN Caching
 router.get('/', async (req, res) => {
   try {
     const events = await Event.find().sort({ createdAt: -1 }).lean();
+    const bulkOps = [];
+    const syncedEvents = events.map(evt => {
+      const nextStatus = resolveEventStatus(evt);
+      if (nextStatus !== (evt.status || 'UPCOMING')) {
+        bulkOps.push({
+          updateOne: {
+            filter: { _id: evt._id },
+            update: { $set: { status: nextStatus } }
+          }
+        });
+        return { ...evt, status: nextStatus };
+      }
+      return evt;
+    });
+
+    if (bulkOps.length > 0) {
+      await Event.bulkWrite(bulkOps).catch(err => console.error('Event status auto-sync failed:', err));
+    }
+
     if (req.query._t) {
       res.set('Cache-Control', 'no-store');
     } else {
       res.set('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=20');
     }
-    res.json({ success: true, count: events.length, data: events });
+    res.json({ success: true, count: syncedEvents.length, data: syncedEvents });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -25,6 +45,13 @@ router.get('/:id', async (req, res) => {
     const event = await Event.findById(req.params.id).lean();
     if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found.' });
+    }
+    const nextStatus = resolveEventStatus(event);
+    if (nextStatus !== (event.status || 'UPCOMING')) {
+      event.status = nextStatus;
+      await Event.updateOne({ _id: event._id }, { $set: { status: nextStatus } }).catch(err =>
+        console.error('Event status auto-sync failed:', err)
+      );
     }
     if (req.query._t) {
       res.set('Cache-Control', 'no-store');
@@ -64,7 +91,7 @@ router.post('/', requireEventsAccess, async (req, res) => {
     }
 
     const regLink = registrationLink || registrationUrl || '';
-    const loc = venue || location || 'Seminar Hall 317, Top Floor, CSE Deptt., JMIT';
+    const loc = (venue || location || '').trim();
 
     const event = await Event.create({
       title: title.trim(),
