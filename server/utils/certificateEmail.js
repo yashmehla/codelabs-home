@@ -38,8 +38,8 @@ function buildCertificateEmailHtml({
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="x-apple-disable-message-reformatting">
   <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
-  <meta name="color-scheme" content="light only">
-  <meta name="supported-color-schemes" content="light only">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>${escapeHtml(emailTitle)} - CodeLABS</title>
 
   <!--[if !mso]><!-->
@@ -50,16 +50,15 @@ function buildCertificateEmailHtml({
 
   <style>
     :root {
-      color-scheme: light only;
-      supported-color-schemes: light only;
+      color-scheme: light dark;
+      supported-color-schemes: light dark;
     }
     html, body {
       margin: 0 !important;
       padding: 0 !important;
-      height: 100% !important;
       width: 100% !important;
-      background-color: #141413 !important;
-      background-image: linear-gradient(#141413, #141413) !important;
+      background-color: #141413;
+      background-image: linear-gradient(#141413, #141413);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -ms-text-size-adjust: 100%;
@@ -97,14 +96,14 @@ function buildCertificateEmailHtml({
   </style>
 </head>
 
-<body class="dm-outer-bg" bgcolor="#141413" style="margin: 0; padding: 0; width: 100% !important; background-color: #141413; background-image: linear-gradient(#141413, #141413); -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+<body class="dm-outer-bg" bgcolor="#141413" style="margin: 0; padding: 0; width: 100%; background-color: #141413; background-image: linear-gradient(#141413, #141413); -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
   <div style="display: none; font-size: 1px; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all; font-family: sans-serif;">
     ${escapeHtml(subject)}
   </div>
 
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#141413" class="dm-outer-bg" style="width: 100% !important; min-width: 100% !important; background-color: #141413; background-image: linear-gradient(#141413, #141413); min-height: 100%;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#141413" class="dm-outer-bg" style="width: 100%; background-color: #141413; background-image: linear-gradient(#141413, #141413);">
     <tr>
-      <td align="center" bgcolor="#141413" class="dm-outer-bg" style="padding: 28px 10px 32px 10px; background-color: #141413; background-image: linear-gradient(#141413, #141413);">
+      <td align="center" valign="top" bgcolor="#141413" class="dm-outer-bg" style="padding: 20px 10px 32px 10px; vertical-align: top; background-color: #141413; background-image: linear-gradient(#141413, #141413);">
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="email-container" style="max-width: 580px; width: 100%; margin: 0 auto;">
 
           <tr>
