@@ -91,6 +91,9 @@ export default function Navbar() {
             <NavLink to="/news" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
               Newsroom
             </NavLink>
+            <NavLink to="/verify" className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}>
+              Verify
+            </NavLink>
 
             <div className="nav-cta-group">
               <button
@@ -223,6 +226,15 @@ export default function Navbar() {
               <div className="mobile-link-title">Newsroom &amp; Articles</div>
               <div className="mobile-link-sub">Official announcements &amp; technical dispatches</div>
             </NavLink>
+
+            <NavLink
+              to="/verify"
+              className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+              onClick={closeMenu}
+            >
+              <div className="mobile-link-title">Verify Credentials</div>
+              <div className="mobile-link-sub">Certificate &amp; workshop verification</div>
+            </NavLink>
           </nav>
 
           <div className="mobile-menu-footer">
@@ -233,7 +245,7 @@ export default function Navbar() {
                 closeMenu();
                 window.dispatchEvent(new CustomEvent('codelabs:open-palette'));
               }}
-              style={{ width: '100%', justifyContent: 'space-between', padding: '0.72rem 1rem', marginBottom: '0.75rem' }}
+              style={{ width: '100%', justifyContent: 'space-between', padding: '0.6rem 0.9rem', marginBottom: '0.55rem' }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Search size={14} />
@@ -246,7 +258,7 @@ export default function Navbar() {
               target="_blank" 
               rel="noopener noreferrer" 
               className="btn-white" 
-              style={{ width: '100%', justifyContent: 'center', padding: '0.85rem' }}
+              style={{ width: '100%', justifyContent: 'center', padding: '0.7rem' }}
               onClick={closeMenu}
             >
               Apply for Winter 2K27 Intake &rarr;
