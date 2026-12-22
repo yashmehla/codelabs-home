@@ -16,7 +16,6 @@ import Events from './pages/Events';
 import NewsIndex from './pages/NewsIndex';
 import ArticleView from './pages/ArticleView';
 import VerifyCertificate from './pages/VerifyCertificate';
-import SpeedTest from './pages/SpeedTest';
 import NotFound from './pages/NotFound';
 
 // Keep heavy Quill-based admin portal lazy-loaded while public pages switch instantaneously
@@ -72,7 +71,6 @@ export default function App() {
             <Route path="/news/:id" element={<ArticleView />} />
             <Route path="/verify" element={<VerifyCertificate />} />
             <Route path="/verify/:certId" element={<VerifyCertificate />} />
-            <Route path="/speed" element={<SpeedTest />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/news/admin" element={<AdminDashboard />} />
 
