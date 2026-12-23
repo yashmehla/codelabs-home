@@ -2883,7 +2883,7 @@ a.leader-portrait-link:hover .leader-linkedin-corner {
   border: none;
   color: #ffffff;
   font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-size: 16px;
   outline: none;
 }
 
@@ -2947,7 +2947,7 @@ a.leader-portrait-link:hover .leader-linkedin-corner {
   }
   .verify-search-input {
     width: calc(100% - 64px);
-    font-size: 0.88rem;
+    font-size: 16px;
     padding: 0.55rem 0.25rem;
   }
   .verify-submit-btn {
