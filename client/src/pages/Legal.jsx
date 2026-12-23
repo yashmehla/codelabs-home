@@ -5,7 +5,7 @@ import { setPageSEO } from '../utils/seo';
 const SECTION_META = {
   overview: {
     title: 'Legal',
-    description: 'Official Privacy Policy and Terms & Conditions for thecodelabs.org — CodeLABS, an authorized technical club under the CSE Department, JMIT Radaur.',
+    description: 'Official Privacy Policy and Terms & Conditions for thecodelabs.org (CodeLABS, an authorized technical club under the CSE Department, JMIT Radaur).',
     path: '/legal'
   },
   privacy: {
@@ -87,7 +87,7 @@ export default function Legal() {
               lineHeight: 1.2
             }}
           >
-            {active === 'overview' && 'Legal & Policies — thecodelabs.org'}
+            {active === 'overview' && 'Legal & Policies (thecodelabs.org)'}
             {active === 'privacy' && 'Privacy Policy'}
             {active === 'terms' && 'Terms & Conditions'}
           </h1>
