@@ -220,9 +220,9 @@ export default function Legal() {
             </section>
 
             <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
-              <h2 style={sectionHeadingStyle}>2. Public Website and Technical Logs</h2>
+              <h2 style={sectionHeadingStyle}>2. Public Website, Analytics, and Technical Logs</h2>
               <p style={paragraphStyle}>
-                Browsing <code>thecodelabs.org</code> does not require account registration or login. Standard server and hosting infrastructure may record basic technical request metadata (such as IP address, browser user-agent, and request timestamps) strictly for security, uptime monitoring, and abuse prevention. CodeLABS does not sell user data or run third-party advertising trackers.
+                Browsing <code>thecodelabs.org</code> does not require account registration or login. We use <strong>Google Analytics</strong> (<code>gtag.js</code>) to understand aggregated traffic, page views, and device/browser compatibility, which may use cookies or pseudonymous usage identifiers. Standard hosting infrastructure may also record basic technical request metadata (such as IP address, user-agent, and timestamps) for security, uptime monitoring, and abuse prevention. CodeLABS does not sell user data or run third-party advertising networks.
               </p>
             </section>
 
