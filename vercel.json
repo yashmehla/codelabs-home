@@ -43,6 +43,17 @@
       "dest": "client/llms-full.txt"
     },
     {
+      "src": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Gg]ooglebot|[Bb]ot|[Cc]rawler|[Ss]pider|[Ii]nspection|[Bb]ing|[Dd]uck[Dd]uck|[Ss]lurp|[Bb]aidu|[Yy]andex|facebookexternalhit|[Ww]hats[Aa]pp|[Tt]elegram|[Tt]witterbot|[Ll]inked[Ii]n[Bb]ot|[Dd]iscordbot|[Ss]lackbot|[Aa]pplebot|[Cc]url|[Ww]get).*"
+        }
+      ],
+      "dest": "api/index.js"
+    },
+    {
       "src": "/(members|domains|events|news|verify)(.*)",
       "has": [
         {

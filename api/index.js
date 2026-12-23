@@ -418,6 +418,36 @@ app.get('/news/:id', async (req, res) => {
   }
 });
 
+// 0. Homepage Route Open Graph & SEO (bot SSR)
+app.get('/', (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(renderMetaHTML({
+    title: 'CodeLABS JMIT • Technical & Computing Club • JMIT Radaur',
+    description: 'Official student computing club of JMIT Radaur. Empowering engineering students across AI & ML, Fullstack Development, and Data Structures & Algorithms.',
+    url: 'https://thecodelabs.org/',
+    image: 'https://thecodelabs.org/assets/favicon-wa.png',
+    cardType: 'summary',
+    imageWidth: 120,
+    imageHeight: 120,
+    bodyContent: `
+      <h1>CodeLABS JMIT — Technical &amp; Computing Club</h1>
+      <p>Official Technical &amp; Computing Club of Seth Jai Parkash Mukand Lal Institute of Engineering and Technology (JMIT), Radaur, Haryana.</p>
+      <h2>Core Engineering Domains</h2>
+      <ul>
+        <li><a href="https://thecodelabs.org/domains#domain-ai">AI &amp; Machine Learning</a></li>
+        <li><a href="https://thecodelabs.org/domains#domain-dev">Fullstack Development (MERN &amp; Java)</a></li>
+        <li><a href="https://thecodelabs.org/domains#domain-dsa">Technical DSA &amp; Competitive Programming</a></li>
+      </ul>
+      <nav>
+        <a href="https://thecodelabs.org/members">Members &amp; Heads</a> |
+        <a href="https://thecodelabs.org/events">Events</a> |
+        <a href="https://thecodelabs.org/news">Newsroom</a> |
+        <a href="https://thecodelabs.org/verify">Verify Credentials</a>
+      </nav>
+    `
+  }));
+});
+
 // 6. Verify Certificate Route Open Graph & SEO
 app.get(['/verify', '/verify/:certId'], (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
