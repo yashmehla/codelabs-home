@@ -27,6 +27,27 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+const {
+  agentRouter,
+  handleAgentVerify,
+  handleAgentEvents,
+  handleAgentMembers,
+  hasAgentKeyParam
+} = require('../server/routes/agentRoutes');
+
+// Agent/Automation Plain-Text Key-Protected Endpoints
+app.use('/api/agent', agentRouter);
+app.get('/api/verify', handleAgentVerify);
+app.get('/api/verify/:certId', handleAgentVerify);
+app.get('/api/events', (req, res, next) => {
+  if (hasAgentKeyParam(req)) return handleAgentEvents(req, res);
+  return next();
+});
+app.get('/api/members', (req, res, next) => {
+  if (hasAgentKeyParam(req)) return handleAgentMembers(req, res);
+  return next();
+});
+
 // Mount REST API Routes
 app.use('/api/admin', require('../server/routes/authRoutes'));
 app.use('/api/articles', require('../server/routes/articleRoutes'));
