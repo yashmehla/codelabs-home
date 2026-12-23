@@ -57,7 +57,7 @@ export default function Legal() {
   }, [meta]);
 
   return (
-    <main style={{ paddingTop: '2.75rem', paddingBottom: '5rem' }}>
+    <main style={{ paddingTop: '2.75rem', paddingBottom: '5rem', background: '#09090b', minHeight: '75vh' }}>
       <div className="container" style={{ maxWidth: active === 'overview' ? '920px' : '780px' }}>
         <nav aria-label="Breadcrumb" style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
           <Link to="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>CodeLABS</Link>
@@ -141,9 +141,9 @@ export default function Legal() {
           >
             <section
               style={{
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                border: '1px solid #27272a',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.015)',
+                background: '#111114',
                 padding: '1.75rem',
                 display: 'flex',
                 flexDirection: 'column',
@@ -174,9 +174,9 @@ export default function Legal() {
 
             <section
               style={{
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                border: '1px solid #27272a',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.015)',
+                background: '#111114',
                 padding: '1.75rem',
                 display: 'flex',
                 flexDirection: 'column',

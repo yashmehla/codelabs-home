@@ -42,7 +42,7 @@ export default function App() {
   return (
     <div
       className="app-layout"
-      style={isAdminRoute ? { background: '#09090b', color: '#fafafa' } : undefined}
+      style={(isAdminRoute || isLegalRoute) ? { background: '#09090b', color: '#fafafa' } : undefined}
     >
       {/* First-Visit Animated SVG Barcode Preloader */}
       {!isAdminRoute && <Preloader />}
