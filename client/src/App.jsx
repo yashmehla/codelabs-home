@@ -26,7 +26,8 @@ export default function App() {
   const location = useLocation();
   const isAdminRoute = location.pathname === '/admin' || location.pathname === '/news/admin';
   const isVerifyRoute = location.pathname === '/verify' || location.pathname.startsWith('/verify/');
-  const disableSnow = isAdminRoute || isVerifyRoute;
+  const isLegalRoute = location.pathname === '/legal' || location.pathname.startsWith('/legal/');
+  const disableSnow = isAdminRoute || isVerifyRoute || isLegalRoute;
 
   useEffect(() => {
     if (isAdminRoute) return undefined;
