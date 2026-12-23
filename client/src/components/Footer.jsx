@@ -80,17 +80,12 @@ export default function Footer() {
 
         <div className="footer-bottom-line">
           <div>&copy; 2026 CodeLABS JMIT Radaur. All rights reserved.</div>
-          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <span className="mono footer-kbd-hint" style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
-              Press <kbd style={{ padding: '2px 5px', background: 'rgba(186, 230, 253, 0.08)', borderRadius: '3px', border: '1px solid rgba(186, 230, 253, 0.16)' }}>Ctrl+K</kbd> / <kbd style={{ padding: '2px 5px', background: 'rgba(186, 230, 253, 0.08)', borderRadius: '3px', border: '1px solid rgba(186, 230, 253, 0.16)' }}>⌘K</kbd> for quick jump
-            </span>
-            <div style={{ display: 'flex', gap: '0.9rem', alignItems: 'center' }}>
-              <NavLink to="/legal" style={{ color: 'inherit', textDecoration: 'none' }}>Legal</NavLink>
-              <span style={{ color: 'var(--text-dim)' }}>•</span>
-              <NavLink to="/legal/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Privacy</NavLink>
-              <span style={{ color: 'var(--text-dim)' }}>•</span>
-              <NavLink to="/legal/terms" style={{ color: 'inherit', textDecoration: 'none' }}>Terms</NavLink>
-            </div>
+          <div style={{ display: 'flex', gap: '0.9rem', alignItems: 'center' }}>
+            <NavLink to="/legal" style={{ color: 'inherit', textDecoration: 'none' }}>Legal</NavLink>
+            <span style={{ color: 'var(--text-dim)' }}>•</span>
+            <NavLink to="/legal/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Privacy</NavLink>
+            <span style={{ color: 'var(--text-dim)' }}>•</span>
+            <NavLink to="/legal/terms" style={{ color: 'inherit', textDecoration: 'none' }}>Terms</NavLink>
           </div>
         </div>
       </div>
