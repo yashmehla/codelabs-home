@@ -54,7 +54,7 @@
       "dest": "api/index.js"
     },
     {
-      "src": "/(members|domains|events|news|verify)(.*)",
+      "src": "/(members|domains|events|news|verify|legal)(.*)",
       "has": [
         {
           "type": "header",

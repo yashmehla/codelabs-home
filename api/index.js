@@ -235,6 +235,24 @@ app.get('/sitemap.xml', async (req, res) => {
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>${baseUrl}/legal</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/legal/privacy</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/legal/terms</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
 `;
 
     if (Array.isArray(articles) && articles.length > 0) {
@@ -480,6 +498,46 @@ app.get(['/verify', '/verify/:certId'], (req, res) => {
     cardType: 'summary',
     imageWidth: 120,
     imageHeight: 120
+  }));
+});
+
+// 7. Legal, Privacy Policy & Terms Route Open Graph & SEO
+app.get(['/legal', '/legal/:section'], (req, res) => {
+  const section = String(req.params.section || '').toLowerCase();
+  const metaBySection = {
+    privacy: {
+      title: 'Privacy Policy',
+      description: 'Privacy Policy for thecodelabs.org covering public portal usage, credential verification, analytics, and enquiry communications.',
+      url: 'https://thecodelabs.org/legal/privacy'
+    },
+    terms: {
+      title: 'Terms & Conditions',
+      description: 'Terms & Conditions for thecodelabs.org covering institutional authorization under CSE Department JMIT, events, verification, disclaimers, and CodeLABS AI enquiries.',
+      url: 'https://thecodelabs.org/legal/terms'
+    }
+  };
+  const chosen = metaBySection[section] || {
+    title: 'Legal',
+    description: 'Official Privacy Policy and Terms & Conditions for thecodelabs.org (CodeLABS, an authorized technical club under the CSE Department, JMIT Radaur).',
+    url: 'https://thecodelabs.org/legal'
+  };
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(renderMetaHTML({
+    ...chosen,
+    image: 'https://thecodelabs.org/assets/favicon-wa.png',
+    cardType: 'summary',
+    imageWidth: 120,
+    imageHeight: 120,
+    bodyContent: `
+      <h1>${chosen.title} • CodeLABS JMIT</h1>
+      <p>${chosen.description}</p>
+      <nav>
+        <a href="https://thecodelabs.org/legal">Legal Overview</a> |
+        <a href="https://thecodelabs.org/legal/privacy">Privacy Policy</a> |
+        <a href="https://thecodelabs.org/legal/terms">Terms &amp; Conditions</a>
+      </nav>
+    `
   }));
 });
 
