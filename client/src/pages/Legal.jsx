@@ -17,13 +17,19 @@ const SECTION_META = {
     title: 'Terms & Conditions',
     description: 'Terms & Conditions for thecodelabs.org covering institutional authorization under CSE Department JMIT, events, intellectual property, verification, and CodeLABS AI enquiries.',
     path: '/legal/terms'
+  },
+  copyright: {
+    title: 'Copyright Infringement & DMCA Policy',
+    description: 'Official Copyright Infringement and DMCA Policy for CodeLABS JMIT Radaur, recognizing the Indian Copyright Act, 1957 and US DMCA notice procedures.',
+    path: '/legal/copyright'
   }
 };
 
 const TABS = [
   { id: 'overview', to: '/legal', label: 'Overview' },
   { id: 'privacy', to: '/legal/privacy', label: 'Privacy Policy' },
-  { id: 'terms', to: '/legal/terms', label: 'Terms & Conditions' }
+  { id: 'terms', to: '/legal/terms', label: 'Terms & Conditions' },
+  { id: 'copyright', to: '/legal/copyright', label: 'Copyright & DMCA' }
 ];
 
 const linkStyle = {
@@ -49,7 +55,14 @@ const paragraphStyle = {
 
 export default function Legal() {
   const { section } = useParams();
-  const active = section === 'privacy' || section === 'terms' ? section : 'overview';
+  const active =
+    section === 'privacy'
+      ? 'privacy'
+      : section === 'terms'
+        ? 'terms'
+        : section === 'copyright' || section === 'dmca'
+          ? 'copyright'
+          : 'overview';
   const meta = SECTION_META[active];
 
   useEffect(() => {
@@ -65,13 +78,17 @@ export default function Legal() {
           {active === 'overview' ? (
             <span style={{ color: 'var(--text-secondary)' }}>Legal</span>
           ) : (
-            <>
-              <Link to="/legal" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Legal</Link>
-              <span style={{ margin: '0 0.45rem' }}>/</span>
-              <span style={{ color: 'var(--text-secondary)' }}>
-                {active === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
-              </span>
-            </>
+              <>
+                <Link to="/legal" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Legal</Link>
+                <span style={{ margin: '0 0.45rem' }}>/</span>
+                <span style={{ color: 'var(--text-secondary)' }}>
+                  {active === 'privacy'
+                    ? 'Privacy Policy'
+                    : active === 'terms'
+                      ? 'Terms & Conditions'
+                      : 'Copyright & DMCA Policy'}
+                </span>
+              </>
           )}
         </nav>
 
@@ -90,9 +107,11 @@ export default function Legal() {
             {active === 'overview' && 'Legal & Policies (thecodelabs.org)'}
             {active === 'privacy' && 'Privacy Policy'}
             {active === 'terms' && 'Terms & Conditions'}
+            {active === 'copyright' && 'Copyright Infringement and DMCA Policy'}
           </h1>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.25rem', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            <span>Effective Date: December 23, 2026</span>
+            <span>Effective Date: {active === 'copyright' ? 'December 26, 2026' : 'December 23, 2026'}</span>
+            <span>Last Updated: December 26, 2026</span>
             <span>Scope: thecodelabs.org</span>
             <span>Authority: CSE Department, JMIT Radaur</span>
           </div>
@@ -204,6 +223,39 @@ export default function Legal() {
                 </Link>
               </div>
             </section>
+
+            <section
+              style={{
+                gridColumn: '1 / -1',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                borderRadius: '6px',
+                background: 'rgba(255, 255, 255, 0.015)',
+                padding: '1.75rem',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '1.25rem'
+              }}
+            >
+              <div>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 0.65rem' }}>
+                  Copyright Infringement &amp; DMCA Policy
+                </h2>
+                <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                  Explains how to report suspected copyright infringement involving CodeLABS-operated platforms, repositories, or events under the Indian Copyright Act, 1957 and US DMCA procedures, as well as how affected users may submit a response or counter-notification.
+                </p>
+                <ul style={{ margin: 0, paddingLeft: '1.15rem', color: 'var(--text-muted)', fontSize: '0.88rem', lineHeight: 1.7 }}>
+                  <li>Scope and copyright under the Copyright Act, 1957 (India)</li>
+                  <li>Notice requirements, review process, and counter-notifications</li>
+                  <li>Repeat infringement policy and official contact (codelabs@jmit.ac.in)</li>
+                </ul>
+              </div>
+              <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1rem' }}>
+                <Link to="/legal/copyright" style={{ ...linkStyle, fontSize: '0.9rem', fontWeight: 500 }}>
+                  Read Copyright &amp; DMCA Policy →
+                </Link>
+              </div>
+            </section>
           </div>
         )}
 
@@ -297,6 +349,132 @@ export default function Legal() {
                 General enquiries sent by emailing{' '}
                 <a href="mailto:codelabs@jmit.ac.in" style={linkStyle}>codelabs@jmit.ac.in</a>{' '}
                 may be handled, triaged, or responded to by <strong>CodeLABS AI</strong> alongside or prior to review by a human coordinator. Do not include passwords or sensitive personal documents in general enquiry emails. Matters requiring formal review (including certificate corrections or institutional escalations) should state your Certificate ID or Roll Number clearly so they can be routed to a club administrator or CSE Department coordinator.
+              </p>
+            </section>
+          </article>
+        )}
+
+        {active === 'copyright' && (
+          <article style={{ display: 'grid', gap: '1.75rem' }}>
+            <section>
+              <p style={{ ...paragraphStyle, marginBottom: '0.9rem' }}>
+                CodeLABS respects the intellectual property rights of creators, authors, developers, publishers, and other rights holders. We expect members, contributors, applicants, and users of CodeLABS-managed platforms and services to respect those rights as well.
+              </p>
+              <p style={{ ...paragraphStyle, marginBottom: '0.9rem' }}>
+                This policy explains how to report suspected copyright infringement involving content made available through CodeLABS, how affected users may respond to a complaint, and how CodeLABS may address repeated infringement.
+              </p>
+              <p style={paragraphStyle}>
+                Because CodeLABS is based in India, this policy primarily recognises the <strong>Copyright Act, 1957 (India)</strong> and other applicable Indian laws. It also provides a process for receiving notices that invoke the <strong>Digital Millennium Copyright Act of 1998 (DMCA), United States</strong>, where relevant. The DMCA process described here does not mean that CodeLABS is a US-based service provider or that it has registered a DMCA-designated agent with the US Copyright Office.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>1. Scope</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                This policy applies to material submitted, uploaded, shared, displayed, or otherwise made available through CodeLABS-operated websites, applications, repositories, events, or other services. Examples may include source code, software, documentation, notes, articles, photographs, illustrations, graphics, videos, audio, and other creative or educational material.
+              </p>
+              <p style={paragraphStyle}>
+                This policy does not determine ownership of a work or replace the terms of any licence under which that work is distributed. A work being publicly accessible online does not, by itself, mean that it may be copied, republished, or redistributed.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>2. Copyright under Indian law</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                The Copyright Act, 1957 protects qualifying original literary, dramatic, musical, and artistic works, cinematograph films, and sound recordings. Computer programs are treated as literary works under the Act. Section 14 describes the exclusive rights associated with copyright. Section 51 addresses when copyright is infringed, including certain unauthorised acts involving those exclusive rights. Section 52 lists acts that do not constitute infringement, including specified fair-dealing purposes and other statutory exceptions.
+              </p>
+              <p style={paragraphStyle}>
+                A copyright complaint should therefore identify the protected work and explain the rights allegedly affected. CodeLABS will consider the information provided and any applicable licence, permission, exception, or other relevant circumstances before deciding what action is appropriate.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>3. Reporting copyright infringement</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                If you believe that material available through a CodeLABS service infringes copyright that you own or are authorised to represent, send a written notice to the contact listed in <strong>Section 7</strong> with the subject line <strong>Copyright Infringement Notice</strong>. To help us assess the complaint, include:
+              </p>
+              <ol style={{ margin: '0 0 0.85rem', paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.93rem', lineHeight: 1.72, display: 'grid', gap: '0.4rem' }}>
+                <li><strong>Your identity and authority:</strong> Your full name and, if applicable, the name of the organisation or rights holder you represent. Explain your authority to submit the notice.</li>
+                <li><strong>Your contact details:</strong> A working email address and, where appropriate, a telephone number and postal address.</li>
+                <li><strong>Identification of the copyrighted work:</strong> Describe the work you believe is protected. If several works are involved, provide a representative list.</li>
+                <li><strong>Location of the material:</strong> Provide the exact URL or other information that allows us to locate the allegedly infringing material. Identify the specific content where possible.</li>
+                <li><strong>Basis of the complaint:</strong> Explain why you believe the use is unauthorised and identify any relevant ownership or licensing information.</li>
+                <li><strong>Good-faith statement:</strong> State that you have a good-faith belief that the disputed use is not authorised by the copyright owner, its authorised representative, or applicable law.</li>
+                <li><strong>Accuracy and authority statement:</strong> Confirm that the information in the notice is accurate and that you are the copyright owner or are authorised to act on the owner&apos;s behalf.</li>
+                <li><strong>Signature:</strong> Include a physical or electronic signature.</li>
+              </ol>
+              <p style={paragraphStyle}>
+                A notice submitted under the DMCA should also contain the statements required by applicable US law, including the applicable statement under penalty of perjury. A notice concerning rights under Indian law should accurately state the complainant&apos;s authority and the basis of the claim. Do not make a statement under penalty of perjury unless that wording and obligation are applicable to your notice.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>4. Review and action on a notice</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                CodeLABS may acknowledge receipt and review a notice for completeness and credibility. We may request additional information where the material, rights holder, authority, or location of the content is unclear. Depending on the circumstances and applicable law, CodeLABS may remove or restrict access to the reported material, ask the person who submitted it for an explanation or evidence of permission, preserve relevant records, or take another appropriate step.
+              </p>
+              <p style={paragraphStyle}>
+                Where reasonably practicable, CodeLABS may notify the person who submitted the material and provide an opportunity to respond. We may decline to act on notices that are incomplete, misleading, abusive, or do not provide a reasonable basis to identify the material or the rights claimed. A report does not automatically establish infringement; CodeLABS&apos;s review is an administrative process and is not a court determination of copyright ownership or liability.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>5. Response and counter-notification</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                If your material has been removed or access to it has been restricted following a copyright complaint, and you believe this happened because of a mistake, misidentification, licence, permission, or other valid basis, you may send a written response to the contact in Section 7 including:
+              </p>
+              <ol style={{ margin: '0 0 1rem', paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.93rem', lineHeight: 1.72, display: 'grid', gap: '0.35rem' }}>
+                <li>Your full name and contact details.</li>
+                <li>Identification of the material removed or restricted and the URL or location where it appeared before the action.</li>
+                <li>An explanation of why you believe the removal or restriction was mistaken or the use was authorised, including relevant licence terms, permissions, or other supporting information.</li>
+                <li>A physical or electronic signature.</li>
+              </ol>
+              <h3 style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 0.45rem' }}>
+                DMCA counter-notifications
+              </h3>
+              <p style={{ ...paragraphStyle, marginBottom: '0.9rem' }}>
+                If you are submitting a formal counter-notification under section 512(g) of the US DMCA, it must include the information required by that provision: identification of the removed material and its former location; a statement under penalty of perjury that you have a good-faith belief the material was removed or disabled as a result of mistake or misidentification; your name, address, and telephone number; the required consent to the jurisdiction of the appropriate US federal district court (or, if outside the United States, the relevant judicial district specified by the statute); and an agreement to accept service of process from the original complainant or their authorised agent. CodeLABS does not promise restoration on a fixed timetable merely upon receiving a response; any restoration will be considered in light of applicable law, the information received, and any court action or other legal restriction.
+              </p>
+              <h3 style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 0.45rem' }}>
+                Responses under Indian law
+              </h3>
+              <p style={paragraphStyle}>
+                The Copyright Act, 1957 does not establish the same notice-and-counter-notice procedure as section 512 of the US DMCA. For complaints concerning Indian law, CodeLABS may consider a response and supporting documents as part of its review, but this internal process should not be understood as a statutory Indian counter-notice procedure.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>6. Repeat infringement and misuse of the process</h2>
+              <p style={paragraphStyle}>
+                CodeLABS may take appropriate action where a person repeatedly submits or distributes material that infringes another person&apos;s copyright, including content removal, restrictions on submissions or platform access, suspension of membership, or termination of access to a CodeLABS-managed service. CodeLABS may also take appropriate action in response to knowingly false, misleading, or abusive infringement notices or counter-notifications, assessed in context and subject to applicable law and institutional rules.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>7. Copyright contact</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.75rem' }}>
+                <strong>CodeLABS</strong><br />
+                Attn: Copyright Infringement Representative<br />
+                JMIT, Radaur, Haryana, India<br />
+                Email: <a href="mailto:codelabs@jmit.ac.in" style={linkStyle}>codelabs@jmit.ac.in</a>
+              </p>
+              <ul style={{ margin: '0 0 0.75rem', paddingLeft: '1.15rem', color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.7 }}>
+                <li><strong>Copyright Infringement Notice:</strong> to report material you believe infringes copyright.</li>
+                <li><strong>Copyright Counter-Notification:</strong> to respond to a removal or restriction.</li>
+                <li><strong>Copyright Policy Enquiry:</strong> for general questions about this policy.</li>
+              </ul>
+              <p style={paragraphStyle}>
+                Do not send passwords, payment details, or unrelated sensitive personal information with a notice.
+              </p>
+            </section>
+
+            <section style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1.5rem' }}>
+              <h2 style={sectionHeadingStyle}>8. Important legal information</h2>
+              <p style={{ ...paragraphStyle, marginBottom: '0.85rem' }}>
+                This policy is intended to explain CodeLABS&apos;s copyright-reporting and content-review process. It is not legal advice and does not create rights or obligations beyond those imposed by applicable law.
+              </p>
+              <p style={paragraphStyle}>
+                References to the Indian Copyright Act, 1957 and the US DMCA are not a representation that every provision of either law applies to every CodeLABS service or situation. In particular, this policy does not represent that CodeLABS has registered a DMCA agent with the US Copyright Office or qualifies for any statutory safe harbour; the availability of any legal protection depends on the facts and applicable legal requirements. CodeLABS may update this policy when its services, procedures, or applicable legal requirements change.
               </p>
             </section>
           </article>

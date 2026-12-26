@@ -86,6 +86,8 @@ export default function Footer() {
             <NavLink to="/legal/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Privacy</NavLink>
             <span style={{ color: 'var(--text-dim)' }}>•</span>
             <NavLink to="/legal/terms" style={{ color: 'inherit', textDecoration: 'none' }}>Terms</NavLink>
+            <span style={{ color: 'var(--text-dim)' }}>•</span>
+            <NavLink to="/legal/copyright" style={{ color: 'inherit', textDecoration: 'none' }}>Copyright</NavLink>
           </div>
         </div>
       </div>

@@ -253,6 +253,12 @@ app.get('/sitemap.xml', async (req, res) => {
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>${baseUrl}/legal/copyright</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
 `;
 
     if (Array.isArray(articles) && articles.length > 0) {
@@ -514,6 +520,16 @@ app.get(['/legal', '/legal/:section'], (req, res) => {
       title: 'Terms & Conditions',
       description: 'Terms & Conditions for thecodelabs.org covering institutional authorization under CSE Department JMIT, events, verification, disclaimers, and CodeLABS AI enquiries.',
       url: 'https://thecodelabs.org/legal/terms'
+    },
+    copyright: {
+      title: 'Copyright Infringement & DMCA Policy',
+      description: 'Official Copyright Infringement and DMCA Policy for CodeLABS JMIT Radaur, recognizing the Indian Copyright Act, 1957 and US DMCA notice procedures.',
+      url: 'https://thecodelabs.org/legal/copyright'
+    },
+    dmca: {
+      title: 'Copyright Infringement & DMCA Policy',
+      description: 'Official Copyright Infringement and DMCA Policy for CodeLABS JMIT Radaur, recognizing the Indian Copyright Act, 1957 and US DMCA notice procedures.',
+      url: 'https://thecodelabs.org/legal/copyright'
     }
   };
   const chosen = metaBySection[section] || {
@@ -535,7 +551,8 @@ app.get(['/legal', '/legal/:section'], (req, res) => {
       <nav>
         <a href="https://thecodelabs.org/legal">Legal Overview</a> |
         <a href="https://thecodelabs.org/legal/privacy">Privacy Policy</a> |
-        <a href="https://thecodelabs.org/legal/terms">Terms &amp; Conditions</a>
+        <a href="https://thecodelabs.org/legal/terms">Terms &amp; Conditions</a> |
+        <a href="https://thecodelabs.org/legal/copyright">Copyright &amp; DMCA</a>
       </nav>
     `
   }));
