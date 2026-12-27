@@ -4,6 +4,7 @@ import { getApplyUrl } from '../utils/navigation';
 import { setPageSEO } from '../utils/seo';
 import LabsLogoSvg from '../components/LabsLogoSvg';
 import ProjectShowcaseRibbon from '../components/ProjectShowcaseRibbon';
+import PartnerShowcaseRibbon from '../components/PartnerShowcaseRibbon';
 
 const ORIGINAL_TEXTS = {
   ai: `# PyTorch Real-Time Edge Vision Pipeline (YOLOv10 / ViT)
@@ -548,6 +549,7 @@ export default function Home() {
           PROJECT SHOWCASE RIBBON (CONFIGURABLE CIRCULAR MARQUEE)
           =================================================================== */}
       <ProjectShowcaseRibbon />
+      <PartnerShowcaseRibbon />
 
       {/* ===================================================================
           2. THE THREE DOMAINS (FROSTED EDITORIAL CARDS)

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const VALID_PERMISSIONS = ['news', 'events', 'certificates', 'members'];
+const VALID_PERMISSIONS = ['news', 'events', 'certificates', 'members', 'operations'];
 
 const staffUserSchema = new mongoose.Schema(
   {

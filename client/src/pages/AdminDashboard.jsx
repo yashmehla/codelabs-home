@@ -75,7 +75,8 @@ const PERMISSION_OPTIONS = [
   { key: 'certificates', label: 'Certificate Generation' },
   { key: 'events', label: 'Events' },
   { key: 'members', label: 'Members List' },
-  { key: 'news', label: 'News & Articles' }
+  { key: 'news', label: 'News & Articles' },
+  { key: 'operations', label: 'Operations (Ticker & Ribbons)' }
 ];
 
 export default function AdminDashboard() {
@@ -193,17 +194,20 @@ export default function AdminDashboard() {
   const [mergingMemberId, setMergingMemberId] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
 
-  // 5. Site Settings (Top Ticker & Home Project Showcase Ribbon)
+  // 5. Site Settings (Top Ticker & Home Project/Partner Showcase Ribbons)
   const [siteConfig, setSiteConfig] = useState({
     tickerEnabled: true,
     tickerItems: [],
     showcaseEnabled: true,
     showcaseLabel: 'ECOSYSTEM & PROJECTS',
-    showcaseProjects: []
+    showcaseProjects: [],
+    partnerShowcaseEnabled: true,
+    partnerShowcaseLabel: 'PARTNERS & SUPPORTERS',
+    partnerProjects: []
   });
   const [siteConfigLoading, setSiteConfigLoading] = useState(false);
   const [savingSiteConfig, setSavingSiteConfig] = useState(false);
-  const [uploadingShowcaseIdx, setUploadingShowcaseIdx] = useState(-1);
+  const [uploadingShowcaseKey, setUploadingShowcaseKey] = useState('');
 
   const [memberForm, setMemberForm] = useState({
     name: '',
@@ -237,7 +241,7 @@ export default function AdminDashboard() {
             username: 'admin',
             displayName: 'Superuser',
             isSuperuser: true,
-            permissions: ['news', 'events', 'certificates', 'members', 'staff']
+            permissions: ['news', 'events', 'certificates', 'members', 'operations', 'staff']
           };
           setCurrentUser(user);
           setIsAuthenticated(true);
@@ -285,7 +289,13 @@ export default function AdminDashboard() {
             tickerItems: Array.isArray(res.data.tickerItems) ? res.data.tickerItems : [],
             showcaseEnabled: res.data.showcaseEnabled !== false,
             showcaseLabel: typeof res.data.showcaseLabel === 'string' ? res.data.showcaseLabel : 'ECOSYSTEM & PROJECTS',
-            showcaseProjects: Array.isArray(res.data.showcaseProjects) ? res.data.showcaseProjects : []
+            showcaseProjects: Array.isArray(res.data.showcaseProjects) ? res.data.showcaseProjects : [],
+            partnerShowcaseEnabled: res.data.partnerShowcaseEnabled !== false,
+            partnerShowcaseLabel:
+              typeof res.data.partnerShowcaseLabel === 'string'
+                ? res.data.partnerShowcaseLabel
+                : 'PARTNERS & SUPPORTERS',
+            partnerProjects: Array.isArray(res.data.partnerProjects) ? res.data.partnerProjects : []
           });
         }
       })
@@ -293,13 +303,14 @@ export default function AdminDashboard() {
       .finally(() => setSiteConfigLoading(false));
   };
 
-  const handleShowcaseLogoUpload = (idx, file) => {
+  const handleSiteLogoUpload = (listKey, idx, file) => {
     if (!file) return;
     if (file.size > 4 * 1024 * 1024) {
       setMessage({ text: 'Logo file must be under 4 MB.', type: 'error' });
       return;
     }
-    setUploadingShowcaseIdx(idx);
+    const uploadKey = `${listKey}:${idx}`;
+    setUploadingShowcaseKey(uploadKey);
     setMessage({ text: '', type: '' });
     const reader = new FileReader();
     reader.onload = async () => {
@@ -313,8 +324,8 @@ export default function AdminDashboard() {
         }
         setSiteConfig((prev) => ({
           ...prev,
-          showcaseProjects: prev.showcaseProjects.map((p, i) =>
-            i === idx ? { ...p, logoUrl: uploaded.url } : p
+          [listKey]: prev[listKey].map((item, i) =>
+            i === idx ? { ...item, logoUrl: uploaded.url } : item
           )
         }));
         setMessage({ text: `Logo "${file.name}" uploaded to ImageKit (/CodeLABS/Showcase).`, type: 'success' });
@@ -324,11 +335,11 @@ export default function AdminDashboard() {
           type: 'error'
         });
       } finally {
-        setUploadingShowcaseIdx(-1);
+        setUploadingShowcaseKey('');
       }
     };
     reader.onerror = () => {
-      setUploadingShowcaseIdx(-1);
+      setUploadingShowcaseKey('');
       setMessage({ text: 'Failed to read selected logo file.', type: 'error' });
     };
     reader.readAsDataURL(file);
@@ -343,7 +354,7 @@ export default function AdminDashboard() {
       if (res && res.success && res.data) {
         setSiteConfig(res.data);
       }
-      setMessage({ text: 'Top ticker & project showcase settings saved.', type: 'success' });
+      setMessage({ text: 'Top ticker & showcase ribbon settings saved.', type: 'success' });
     } catch (err) {
       setMessage({
         text: err.response?.data?.message || err.message || 'Failed to save site settings.',
@@ -364,7 +375,7 @@ export default function AdminDashboard() {
     if (canAll || perms.includes('certificates')) fetchCertificatesList(adminKey);
     if (canAll || perms.includes('members')) fetchMembersList();
     if (canAll) fetchStaffUsersList(adminKey);
-    fetchSiteConfigData();
+    if (canAll || perms.includes('operations')) fetchSiteConfigData();
   };
 
   const handleLogin = async (e) => {
@@ -1923,13 +1934,15 @@ export default function AdminDashboard() {
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => { setActiveTab('site'); setMessage({ text: '', type: '' }); }}
-            className={`admin-tab-btn ${activeTab === 'site' ? 'active' : ''}`}
-          >
-            Ticker &amp; Showcase <span className="admin-tab-count">{siteConfig.showcaseProjects.length}</span>
-          </button>
+          {hasPerm('operations') && (
+            <button
+              type="button"
+              onClick={() => { setActiveTab('site'); setMessage({ text: '', type: '' }); }}
+              className={`admin-tab-btn ${activeTab === 'site' ? 'active' : ''}`}
+            >
+              Ticker &amp; Ribbons <span className="admin-tab-count">{siteConfig.showcaseProjects.length + siteConfig.partnerProjects.length}</span>
+            </button>
+          )}
 
           {currentUser?.isSuperuser && (
             <button
@@ -3936,7 +3949,7 @@ export default function AdminDashboard() {
         {/* ====================================================================
             TAB 6: TOP TICKER & HOME PROJECT SHOWCASE SETTINGS
             ==================================================================== */}
-        {activeTab === 'site' && (
+        {activeTab === 'site' && hasPerm('operations') && (
           <form onSubmit={handleSaveSiteConfig} style={{ display: 'grid', gap: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div>
@@ -4224,20 +4237,20 @@ export default function AdminDashboard() {
                         style={{
                           padding: '0.36rem 0.55rem',
                           fontSize: '0.72rem',
-                          cursor: uploadingShowcaseIdx === idx ? 'wait' : 'pointer',
+                          cursor: uploadingShowcaseKey === `showcaseProjects:${idx}` ? 'wait' : 'pointer',
                           whiteSpace: 'nowrap',
                           flexShrink: 0
                         }}
                         title="Upload logo to ImageKit"
                       >
-                        {uploadingShowcaseIdx === idx ? 'Uploading...' : 'Upload'}
+                        {uploadingShowcaseKey === `showcaseProjects:${idx}` ? 'Uploading...' : 'Upload'}
                         <input
                           type="file"
                           accept="image/*"
-                          disabled={uploadingShowcaseIdx === idx}
+                          disabled={uploadingShowcaseKey === `showcaseProjects:${idx}`}
                           onChange={(e) => {
                             const f = e.target.files?.[0];
-                            if (f) handleShowcaseLogoUpload(idx, f);
+                            if (f) handleSiteLogoUpload('showcaseProjects', idx, f);
                             e.target.value = '';
                           }}
                           style={{ display: 'none' }}
@@ -4339,6 +4352,229 @@ export default function AdminDashboard() {
                   className="admin-btn-secondary"
                 >
                   + Add Project
+                </button>
+              </div>
+            </div>
+
+            {/* Section 3: Home Partner Logos Ribbon (Logos Only) */}
+            <div className="admin-panel" style={{ padding: '1.25rem', display: 'grid', gap: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1rem', color: '#fafafa' }}>3. Home Page Partners Ribbon (Logos Only)</h3>
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: '#a1a1aa' }}>
+                    Compact circular ribbon displaying partner logos only (no subtext below logos) with optional redirect URLs.
+                  </p>
+                </div>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', color: '#e4e4e7', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={siteConfig.partnerShowcaseEnabled}
+                    onChange={(e) => setSiteConfig((prev) => ({ ...prev, partnerShowcaseEnabled: e.target.checked }))}
+                  />
+                  Enable Partners Ribbon
+                </label>
+              </div>
+
+              <div style={{ maxWidth: '340px' }}>
+                <label style={{ display: 'block', fontSize: '0.76rem', color: '#a1a1aa', marginBottom: '0.3rem' }}>
+                  Partners Ribbon Eyebrow Label (optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="PARTNERS & SUPPORTERS"
+                  value={siteConfig.partnerShowcaseLabel || ''}
+                  onChange={(e) => setSiteConfig((prev) => ({ ...prev, partnerShowcaseLabel: e.target.value }))}
+                  className="admin-input"
+                />
+              </div>
+
+              <div style={{ display: 'grid', gap: '0.75rem' }}>
+                {siteConfig.partnerProjects.map((partner, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '52px 1fr 1.3fr 1.1fr auto',
+                      gap: '0.55rem',
+                      alignItems: 'center',
+                      padding: '0.65rem',
+                      borderRadius: '8px',
+                      background: 'rgba(255,255,255,0.02)',
+                      border: '1px solid #27272a'
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '46px',
+                        height: '36px',
+                        borderRadius: '6px',
+                        background: '#09090b',
+                        border: '1px solid #27272a',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      {partner.logoUrl ? (
+                        <img
+                          src={partner.logoUrl}
+                          alt={partner.name || 'Partner Logo'}
+                          style={{ maxWidth: '38px', maxHeight: '28px', objectFit: 'contain' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '0.65rem', color: '#71717a' }}>Logo</span>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Partner name (tooltip / alt)"
+                      value={partner.name || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          partnerProjects: prev.partnerProjects.map((p, i) => (i === idx ? { ...p, name: val } : p))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                      <input
+                        type="text"
+                        placeholder="Logo URL (/assets/... or https://...) *"
+                        value={partner.logoUrl || ''}
+                        required
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSiteConfig((prev) => ({
+                            ...prev,
+                            partnerProjects: prev.partnerProjects.map((p, i) => (i === idx ? { ...p, logoUrl: val } : p))
+                          }));
+                        }}
+                        className="admin-input"
+                        style={{ flex: 1, minWidth: 0 }}
+                      />
+                      <label
+                        className="admin-btn-secondary"
+                        style={{
+                          padding: '0.36rem 0.55rem',
+                          fontSize: '0.72rem',
+                          cursor: uploadingShowcaseKey === `partnerProjects:${idx}` ? 'wait' : 'pointer',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0
+                        }}
+                        title="Upload partner logo to ImageKit"
+                      >
+                        {uploadingShowcaseKey === `partnerProjects:${idx}` ? 'Uploading...' : 'Upload'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingShowcaseKey === `partnerProjects:${idx}`}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleSiteLogoUpload('partnerProjects', idx, f);
+                            e.target.value = '';
+                          }}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Redirect URL (https://... or /path)"
+                      value={partner.redirectUrl || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          partnerProjects: prev.partnerProjects.map((p, i) => (i === idx ? { ...p, redirectUrl: val } : p))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <label style={{ fontSize: '0.75rem', color: '#a1a1aa', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <input
+                          type="checkbox"
+                          checked={partner.active !== false}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSiteConfig((prev) => ({
+                              ...prev,
+                              partnerProjects: prev.partnerProjects.map((p, i) => (i === idx ? { ...p, active: checked } : p))
+                            }));
+                          }}
+                        />
+                        On
+                      </label>
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => {
+                          if (idx === 0) return;
+                          setSiteConfig((prev) => {
+                            const next = [...prev.partnerProjects];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            return { ...prev, partnerProjects: next };
+                          });
+                        }}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.22rem 0.45rem', fontSize: '0.72rem' }}
+                        title="Move Up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === siteConfig.partnerProjects.length - 1}
+                        onClick={() => {
+                          if (idx === siteConfig.partnerProjects.length - 1) return;
+                          setSiteConfig((prev) => {
+                            const next = [...prev.partnerProjects];
+                            [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                            return { ...prev, partnerProjects: next };
+                          });
+                        }}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.22rem 0.45rem', fontSize: '0.72rem' }}
+                        title="Move Down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSiteConfig((prev) => ({
+                            ...prev,
+                            partnerProjects: prev.partnerProjects.filter((_, i) => i !== idx)
+                          }))
+                        }
+                        className="admin-btn-danger"
+                        style={{ padding: '0.22rem 0.5rem', fontSize: '0.72rem' }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteConfig((prev) => ({
+                      ...prev,
+                      partnerProjects: [
+                        ...prev.partnerProjects,
+                        { name: '', logoUrl: '/assets/logo.png', redirectUrl: '', active: true }
+                      ]
+                    }))
+                  }
+                  className="admin-btn-secondary"
+                >
+                  + Add Partner
                 </button>
               </div>
             </div>

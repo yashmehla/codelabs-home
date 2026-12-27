@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const SiteConfig = require('../models/SiteConfig');
-const { authenticateAdmin } = require('../middleware/auth');
+const { requirePermission } = require('../middleware/auth');
+const requireOperationsAccess = requirePermission('operations');
 const { getImageKitKey, uploadBufferToImageKit } = require('../utils/imagekit');
 
 const DEFAULT_TICKER_ITEMS = [
@@ -68,7 +69,10 @@ function getDefaultSiteConfig() {
     tickerItems: DEFAULT_TICKER_ITEMS,
     showcaseEnabled: true,
     showcaseLabel: 'ECOSYSTEM & PROJECTS',
-    showcaseProjects: DEFAULT_SHOWCASE_PROJECTS
+    showcaseProjects: DEFAULT_SHOWCASE_PROJECTS,
+    partnerShowcaseEnabled: true,
+    partnerShowcaseLabel: 'PARTNERS & SUPPORTERS',
+    partnerProjects: []
   };
 }
 
@@ -92,7 +96,16 @@ router.get('/', async (req, res) => {
           tickerItems: Array.isArray(doc.tickerItems) ? doc.tickerItems : defaults.tickerItems,
           showcaseEnabled: typeof doc.showcaseEnabled === 'boolean' ? doc.showcaseEnabled : defaults.showcaseEnabled,
           showcaseLabel: typeof doc.showcaseLabel === 'string' ? doc.showcaseLabel : defaults.showcaseLabel,
-          showcaseProjects: Array.isArray(doc.showcaseProjects) ? doc.showcaseProjects : defaults.showcaseProjects
+          showcaseProjects: Array.isArray(doc.showcaseProjects) ? doc.showcaseProjects : defaults.showcaseProjects,
+          partnerShowcaseEnabled:
+            typeof doc.partnerShowcaseEnabled === 'boolean'
+              ? doc.partnerShowcaseEnabled
+              : defaults.partnerShowcaseEnabled,
+          partnerShowcaseLabel:
+            typeof doc.partnerShowcaseLabel === 'string'
+              ? doc.partnerShowcaseLabel
+              : defaults.partnerShowcaseLabel,
+          partnerProjects: Array.isArray(doc.partnerProjects) ? doc.partnerProjects : defaults.partnerProjects
         }
       : defaults;
 
@@ -108,12 +121,13 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT /api/site-config - Admin update for top ticker & home project showcase ribbon
-router.put('/', authenticateAdmin, async (req, res) => {
+// PUT /api/site-config - Admin update for top ticker & home project/partner showcase ribbons
+router.put('/', requireOperationsAccess, async (req, res) => {
   try {
     const body = req.body || {};
     const rawTickerItems = Array.isArray(body.tickerItems) ? body.tickerItems : [];
     const rawShowcaseProjects = Array.isArray(body.showcaseProjects) ? body.showcaseProjects : [];
+    const rawPartnerProjects = Array.isArray(body.partnerProjects) ? body.partnerProjects : [];
 
     const tickerItems = rawTickerItems
       .map((item) => ({
@@ -136,12 +150,25 @@ router.put('/', authenticateAdmin, async (req, res) => {
       .filter((proj) => proj.logoUrl.length > 0)
       .slice(0, 40);
 
+    const partnerProjects = rawPartnerProjects
+      .map((partner) => ({
+        name: String(partner?.name || '').trim().slice(0, 80),
+        logoUrl: sanitizeUrl(partner?.logoUrl),
+        redirectUrl: sanitizeUrl(partner?.redirectUrl),
+        active: partner?.active !== false
+      }))
+      .filter((partner) => partner.logoUrl.length > 0)
+      .slice(0, 40);
+
     const update = {
       tickerEnabled: body.tickerEnabled !== false,
       tickerItems,
       showcaseEnabled: body.showcaseEnabled !== false,
       showcaseLabel: String(body.showcaseLabel ?? 'ECOSYSTEM & PROJECTS').trim().slice(0, 80),
-      showcaseProjects
+      showcaseProjects,
+      partnerShowcaseEnabled: body.partnerShowcaseEnabled !== false,
+      partnerShowcaseLabel: String(body.partnerShowcaseLabel ?? 'PARTNERS & SUPPORTERS').trim().slice(0, 80),
+      partnerProjects
     };
 
     const doc = await SiteConfig.findByIdAndUpdate(
@@ -152,13 +179,16 @@ router.put('/', authenticateAdmin, async (req, res) => {
 
     return res.json({
       success: true,
-      message: 'Site ticker and project showcase settings saved.',
+      message: 'Site ticker and showcase ribbon settings saved.',
       data: {
         tickerEnabled: doc.tickerEnabled,
         tickerItems: doc.tickerItems,
         showcaseEnabled: doc.showcaseEnabled,
         showcaseLabel: doc.showcaseLabel,
-        showcaseProjects: doc.showcaseProjects
+        showcaseProjects: doc.showcaseProjects,
+        partnerShowcaseEnabled: doc.partnerShowcaseEnabled,
+        partnerShowcaseLabel: doc.partnerShowcaseLabel,
+        partnerProjects: doc.partnerProjects
       }
     });
   } catch (error) {
@@ -166,8 +196,8 @@ router.put('/', authenticateAdmin, async (req, res) => {
   }
 });
 
-// POST /api/site-config/upload-logo - Upload showcase project logo to ImageKit
-router.post('/upload-logo', authenticateAdmin, async (req, res) => {
+// POST /api/site-config/upload-logo - Upload showcase/partner logo to ImageKit
+router.post('/upload-logo', requireOperationsAccess, async (req, res) => {
   try {
     const imageApiKey = getImageKitKey();
     if (!imageApiKey) {

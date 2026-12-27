@@ -21,6 +21,16 @@ const showcaseProjectSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const partnerLogoSchema = new mongoose.Schema(
+  {
+    name: { type: String, default: '', trim: true, maxlength: 80 },
+    logoUrl: { type: String, required: true, trim: true, maxlength: 1000 },
+    redirectUrl: { type: String, default: '', trim: true, maxlength: 500 },
+    active: { type: Boolean, default: true }
+  },
+  { _id: false }
+);
+
 const siteConfigSchema = new mongoose.Schema(
   {
     _id: { type: String, default: 'default' },
@@ -28,7 +38,10 @@ const siteConfigSchema = new mongoose.Schema(
     tickerItems: { type: [tickerItemSchema], default: [] },
     showcaseEnabled: { type: Boolean, default: true },
     showcaseLabel: { type: String, default: 'ECOSYSTEM & PROJECTS', trim: true, maxlength: 80 },
-    showcaseProjects: { type: [showcaseProjectSchema], default: [] }
+    showcaseProjects: { type: [showcaseProjectSchema], default: [] },
+    partnerShowcaseEnabled: { type: Boolean, default: true },
+    partnerShowcaseLabel: { type: String, default: 'PARTNERS & SUPPORTERS', trim: true, maxlength: 80 },
+    partnerProjects: { type: [partnerLogoSchema], default: [] }
   },
   { timestamps: true }
 );
