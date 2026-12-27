@@ -549,7 +549,6 @@ export default function Home() {
           PROJECT SHOWCASE RIBBON (CONFIGURABLE CIRCULAR MARQUEE)
           =================================================================== */}
       <ProjectShowcaseRibbon />
-      <PartnerShowcaseRibbon />
 
       {/* ===================================================================
           2. THE THREE DOMAINS (FROSTED EDITORIAL CARDS)
@@ -732,6 +731,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ===================================================================
+          PARTNER SHOWCASE RIBBON (CONFIGURABLE LOGOS-ONLY MARQUEE)
+          =================================================================== */}
+      <PartnerShowcaseRibbon />
 
       {/* ===================================================================
           4. CONNECTED INTAKE TIMELINE
