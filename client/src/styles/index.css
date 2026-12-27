@@ -353,16 +353,16 @@ body {
 }
 
 .project-ribbon-logo-box {
-  height: 64px;
+  height: 72px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .project-ribbon-logo {
-  height: 62px;
+  height: 58px;
   width: auto;
-  max-width: 340px;
+  max-width: 280px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));

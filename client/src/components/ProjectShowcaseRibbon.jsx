@@ -34,9 +34,22 @@ const FALLBACK_PROJECTS = [
 ];
 
 function ShowcaseTile({ project }) {
+  const [ratio, setRatio] = useState(null);
   const href = String(project.redirectUrl || '').trim();
   const isInternal = href.startsWith('/');
   const subtext = String(project.subtext || '').trim();
+
+  // Visually balance square vs. wide rectangular logos so squares don't overpower rectangles
+  const getBalancedLogoStyle = () => {
+    if (!ratio) return undefined;
+    if (ratio <= 1.25) {
+      return { height: '44px', width: 'auto', maxWidth: '72px' };
+    }
+    if (ratio <= 2.2) {
+      return { height: '58px', width: 'auto', maxWidth: '170px' };
+    }
+    return { height: '70px', width: 'auto', maxWidth: '280px' };
+  };
 
   const inner = (
     <span className="project-ribbon-item-inner">
@@ -47,6 +60,13 @@ function ShowcaseTile({ project }) {
           loading="lazy"
           decoding="async"
           className="project-ribbon-logo"
+          style={getBalancedLogoStyle()}
+          onLoad={(e) => {
+            const { naturalWidth, naturalHeight } = e.currentTarget;
+            if (naturalWidth > 0 && naturalHeight > 0) {
+              setRatio(naturalWidth / naturalHeight);
+            }
+          }}
         />
       </span>
       {subtext && <span className="project-ribbon-subtext">{subtext}</span>}
