@@ -33,6 +33,9 @@ import {
   deleteArticleImage,
   mergeMemberAvatar,
   loginAdmin,
+  getSiteConfig,
+  updateSiteConfig,
+  uploadShowcaseLogo,
   getAdminMe,
   changeAdminPassword,
   getAdminUsers,
@@ -190,6 +193,18 @@ export default function AdminDashboard() {
   const [mergingMemberId, setMergingMemberId] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
 
+  // 5. Site Settings (Top Ticker & Home Project Showcase Ribbon)
+  const [siteConfig, setSiteConfig] = useState({
+    tickerEnabled: true,
+    tickerItems: [],
+    showcaseEnabled: true,
+    showcaseLabel: 'ECOSYSTEM & PROJECTS',
+    showcaseProjects: []
+  });
+  const [siteConfigLoading, setSiteConfigLoading] = useState(false);
+  const [savingSiteConfig, setSavingSiteConfig] = useState(false);
+  const [uploadingShowcaseIdx, setUploadingShowcaseIdx] = useState(-1);
+
   const [memberForm, setMemberForm] = useState({
     name: '',
     role: '',
@@ -260,6 +275,85 @@ export default function AdminDashboard() {
       .finally(() => setStaffLoading(false));
   };
 
+  const fetchSiteConfigData = () => {
+    setSiteConfigLoading(true);
+    getSiteConfig(true)
+      .then((res) => {
+        if (res && res.success && res.data) {
+          setSiteConfig({
+            tickerEnabled: res.data.tickerEnabled !== false,
+            tickerItems: Array.isArray(res.data.tickerItems) ? res.data.tickerItems : [],
+            showcaseEnabled: res.data.showcaseEnabled !== false,
+            showcaseLabel: typeof res.data.showcaseLabel === 'string' ? res.data.showcaseLabel : 'ECOSYSTEM & PROJECTS',
+            showcaseProjects: Array.isArray(res.data.showcaseProjects) ? res.data.showcaseProjects : []
+          });
+        }
+      })
+      .catch((err) => console.error('Failed to load site config:', err))
+      .finally(() => setSiteConfigLoading(false));
+  };
+
+  const handleShowcaseLogoUpload = (idx, file) => {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setMessage({ text: 'Logo file must be under 4 MB.', type: 'error' });
+      return;
+    }
+    setUploadingShowcaseIdx(idx);
+    setMessage({ text: '', type: '' });
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const uploaded = await uploadShowcaseLogo(
+          { fileData: reader.result, fileName: file.name },
+          getStoredKey()
+        );
+        if (!uploaded?.success || !uploaded?.url) {
+          throw new Error(uploaded?.message || 'ImageKit upload failed.');
+        }
+        setSiteConfig((prev) => ({
+          ...prev,
+          showcaseProjects: prev.showcaseProjects.map((p, i) =>
+            i === idx ? { ...p, logoUrl: uploaded.url } : p
+          )
+        }));
+        setMessage({ text: `Logo "${file.name}" uploaded to ImageKit (/CodeLABS/Showcase).`, type: 'success' });
+      } catch (err) {
+        setMessage({
+          text: err.response?.data?.message || err.message || 'Failed to upload logo to ImageKit.',
+          type: 'error'
+        });
+      } finally {
+        setUploadingShowcaseIdx(-1);
+      }
+    };
+    reader.onerror = () => {
+      setUploadingShowcaseIdx(-1);
+      setMessage({ text: 'Failed to read selected logo file.', type: 'error' });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveSiteConfig = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setSavingSiteConfig(true);
+    setMessage({ text: '', type: '' });
+    try {
+      const res = await updateSiteConfig(siteConfig, getStoredKey());
+      if (res && res.success && res.data) {
+        setSiteConfig(res.data);
+      }
+      setMessage({ text: 'Top ticker & project showcase settings saved.', type: 'success' });
+    } catch (err) {
+      setMessage({
+        text: err.response?.data?.message || err.message || 'Failed to save site settings.',
+        type: 'error'
+      });
+    } finally {
+      setSavingSiteConfig(false);
+    }
+  };
+
   const loadAllData = (key, userObj) => {
     const adminKey = key || getStoredKey();
     const u = userObj || currentUser;
@@ -270,6 +364,7 @@ export default function AdminDashboard() {
     if (canAll || perms.includes('certificates')) fetchCertificatesList(adminKey);
     if (canAll || perms.includes('members')) fetchMembersList();
     if (canAll) fetchStaffUsersList(adminKey);
+    fetchSiteConfigData();
   };
 
   const handleLogin = async (e) => {
@@ -1827,6 +1922,14 @@ export default function AdminDashboard() {
               Certificates <span className="admin-tab-count">{certificates.length}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => { setActiveTab('site'); setMessage({ text: '', type: '' }); }}
+            className={`admin-tab-btn ${activeTab === 'site' ? 'active' : ''}`}
+          >
+            Ticker &amp; Showcase <span className="admin-tab-count">{siteConfig.showcaseProjects.length}</span>
+          </button>
 
           {currentUser?.isSuperuser && (
             <button
@@ -3828,6 +3931,418 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
+        )}
+
+        {/* ====================================================================
+            TAB 6: TOP TICKER & HOME PROJECT SHOWCASE SETTINGS
+            ==================================================================== */}
+        {activeTab === 'site' && (
+          <form onSubmit={handleSaveSiteConfig} style={{ display: 'grid', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#fafafa' }}>Top Ticker &amp; Home Project Showcase</h2>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: '#a1a1aa' }}>
+                  Configure the scrolling announcement bar above the navbar and the circular project logo ribbon on the home page.
+                </p>
+              </div>
+              <button type="submit" className="admin-btn-primary" disabled={savingSiteConfig || siteConfigLoading}>
+                {savingSiteConfig ? 'Saving...' : 'Save Site Settings'}
+              </button>
+            </div>
+
+            {/* Section 1: Top Announcement Ticker */}
+            <div className="admin-panel" style={{ padding: '1.25rem', display: 'grid', gap: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1rem', color: '#fafafa' }}>1. Top Announcement Ticker (Above Navbar)</h3>
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: '#a1a1aa' }}>
+                    Continuous scrolling bar at the very top of every page.
+                  </p>
+                </div>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', color: '#e4e4e7', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={siteConfig.tickerEnabled}
+                    onChange={(e) => setSiteConfig((prev) => ({ ...prev, tickerEnabled: e.target.checked }))}
+                  />
+                  Enable Top Ticker
+                </label>
+              </div>
+
+              <div style={{ display: 'grid', gap: '0.65rem' }}>
+                {siteConfig.tickerItems.map((item, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '110px 1fr 1fr auto',
+                      gap: '0.55rem',
+                      alignItems: 'center',
+                      padding: '0.65rem',
+                      borderRadius: '8px',
+                      background: 'rgba(255,255,255,0.02)',
+                      border: '1px solid #27272a'
+                    }}
+                  >
+                    <input
+                      type="text"
+                      placeholder="Badge (e.g. NEW)"
+                      value={item.badge || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          tickerItems: prev.tickerItems.map((it, i) => (i === idx ? { ...it, badge: val } : it))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Announcement text *"
+                      value={item.text || ''}
+                      required
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          tickerItems: prev.tickerItems.map((it, i) => (i === idx ? { ...it, text: val } : it))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Optional link (/domains or https://...)"
+                      value={item.link || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          tickerItems: prev.tickerItems.map((it, i) => (i === idx ? { ...it, link: val } : it))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <label style={{ fontSize: '0.75rem', color: '#a1a1aa', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <input
+                          type="checkbox"
+                          checked={item.active !== false}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSiteConfig((prev) => ({
+                              ...prev,
+                              tickerItems: prev.tickerItems.map((it, i) => (i === idx ? { ...it, active: checked } : it))
+                            }));
+                          }}
+                        />
+                        On
+                      </label>
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => {
+                          if (idx === 0) return;
+                          setSiteConfig((prev) => {
+                            const next = [...prev.tickerItems];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            return { ...prev, tickerItems: next };
+                          });
+                        }}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.22rem 0.45rem', fontSize: '0.72rem' }}
+                        title="Move Up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === siteConfig.tickerItems.length - 1}
+                        onClick={() => {
+                          if (idx === siteConfig.tickerItems.length - 1) return;
+                          setSiteConfig((prev) => {
+                            const next = [...prev.tickerItems];
+                            [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                            return { ...prev, tickerItems: next };
+                          });
+                        }}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.22rem 0.45rem', fontSize: '0.72rem' }}
+                        title="Move Down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSiteConfig((prev) => ({
+                            ...prev,
+                            tickerItems: prev.tickerItems.filter((_, i) => i !== idx)
+                          }))
+                        }
+                        className="admin-btn-danger"
+                        style={{ padding: '0.22rem 0.5rem', fontSize: '0.72rem' }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteConfig((prev) => ({
+                      ...prev,
+                      tickerItems: [...prev.tickerItems, { badge: '', text: '', link: '', active: true }]
+                    }))
+                  }
+                  className="admin-btn-secondary"
+                >
+                  + Add Ticker Item
+                </button>
+              </div>
+            </div>
+
+            {/* Section 2: Home Project Showcase Ribbon */}
+            <div className="admin-panel" style={{ padding: '1.25rem', display: 'grid', gap: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1rem', color: '#fafafa' }}>2. Home Page Project Showcase Ribbon</h3>
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: '#a1a1aa' }}>
+                    Circular scrolling ribbon on the homepage showing each project&apos;s logo, tiny subtext, and redirect link.
+                  </p>
+                </div>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', color: '#e4e4e7', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={siteConfig.showcaseEnabled}
+                    onChange={(e) => setSiteConfig((prev) => ({ ...prev, showcaseEnabled: e.target.checked }))}
+                  />
+                  Enable Project Showcase
+                </label>
+              </div>
+
+              <div style={{ maxWidth: '340px' }}>
+                <label style={{ display: 'block', fontSize: '0.76rem', color: '#a1a1aa', marginBottom: '0.3rem' }}>
+                  Ribbon Eyebrow Label (optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="ECOSYSTEM & PROJECTS"
+                  value={siteConfig.showcaseLabel || ''}
+                  onChange={(e) => setSiteConfig((prev) => ({ ...prev, showcaseLabel: e.target.value }))}
+                  className="admin-input"
+                />
+              </div>
+
+              <div style={{ display: 'grid', gap: '0.75rem' }}>
+                {siteConfig.showcaseProjects.map((proj, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '52px 1fr 1fr 1.2fr 1.2fr auto',
+                      gap: '0.55rem',
+                      alignItems: 'center',
+                      padding: '0.65rem',
+                      borderRadius: '8px',
+                      background: 'rgba(255,255,255,0.02)',
+                      border: '1px solid #27272a'
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '46px',
+                        height: '36px',
+                        borderRadius: '6px',
+                        background: '#09090b',
+                        border: '1px solid #27272a',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      {proj.logoUrl ? (
+                        <img
+                          src={proj.logoUrl}
+                          alt={proj.name || 'Logo'}
+                          style={{ maxWidth: '38px', maxHeight: '28px', objectFit: 'contain' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '0.65rem', color: '#71717a' }}>Logo</span>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Project name"
+                      value={proj.name || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          showcaseProjects: prev.showcaseProjects.map((p, i) => (i === idx ? { ...p, name: val } : p))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Small subtext below logo"
+                      value={proj.subtext || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          showcaseProjects: prev.showcaseProjects.map((p, i) => (i === idx ? { ...p, subtext: val } : p))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                      <input
+                        type="text"
+                        placeholder="Logo URL (/assets/... or https://...) *"
+                        value={proj.logoUrl || ''}
+                        required
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSiteConfig((prev) => ({
+                            ...prev,
+                            showcaseProjects: prev.showcaseProjects.map((p, i) => (i === idx ? { ...p, logoUrl: val } : p))
+                          }));
+                        }}
+                        className="admin-input"
+                        style={{ flex: 1, minWidth: 0 }}
+                      />
+                      <label
+                        className="admin-btn-secondary"
+                        style={{
+                          padding: '0.36rem 0.55rem',
+                          fontSize: '0.72rem',
+                          cursor: uploadingShowcaseIdx === idx ? 'wait' : 'pointer',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0
+                        }}
+                        title="Upload logo to ImageKit"
+                      >
+                        {uploadingShowcaseIdx === idx ? 'Uploading...' : 'Upload'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingShowcaseIdx === idx}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleShowcaseLogoUpload(idx, f);
+                            e.target.value = '';
+                          }}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Redirect URL (https://... or /path)"
+                      value={proj.redirectUrl || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSiteConfig((prev) => ({
+                          ...prev,
+                          showcaseProjects: prev.showcaseProjects.map((p, i) => (i === idx ? { ...p, redirectUrl: val } : p))
+                        }));
+                      }}
+                      className="admin-input"
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <label style={{ fontSize: '0.75rem', color: '#a1a1aa', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <input
+                          type="checkbox"
+                          checked={proj.active !== false}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSiteConfig((prev) => ({
+                              ...prev,
+                              showcaseProjects: prev.showcaseProjects.map((p, i) => (i === idx ? { ...p, active: checked } : p))
+                            }));
+                          }}
+                        />
+                        On
+                      </label>
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => {
+                          if (idx === 0) return;
+                          setSiteConfig((prev) => {
+                            const next = [...prev.showcaseProjects];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            return { ...prev, showcaseProjects: next };
+                          });
+                        }}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.22rem 0.45rem', fontSize: '0.72rem' }}
+                        title="Move Up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === siteConfig.showcaseProjects.length - 1}
+                        onClick={() => {
+                          if (idx === siteConfig.showcaseProjects.length - 1) return;
+                          setSiteConfig((prev) => {
+                            const next = [...prev.showcaseProjects];
+                            [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                            return { ...prev, showcaseProjects: next };
+                          });
+                        }}
+                        className="admin-btn-secondary"
+                        style={{ padding: '0.22rem 0.45rem', fontSize: '0.72rem' }}
+                        title="Move Down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSiteConfig((prev) => ({
+                            ...prev,
+                            showcaseProjects: prev.showcaseProjects.filter((_, i) => i !== idx)
+                          }))
+                        }
+                        className="admin-btn-danger"
+                        style={{ padding: '0.22rem 0.5rem', fontSize: '0.72rem' }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteConfig((prev) => ({
+                      ...prev,
+                      showcaseProjects: [
+                        ...prev.showcaseProjects,
+                        { name: '', subtext: '', logoUrl: '/assets/logo.png', redirectUrl: '', active: true }
+                      ]
+                    }))
+                  }
+                  className="admin-btn-secondary"
+                >
+                  + Add Project
+                </button>
+              </div>
+            </div>
+          </form>
         )}
       </div>
     </main>

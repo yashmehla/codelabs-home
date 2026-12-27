@@ -46,6 +46,7 @@ app.use('/api/articles', require('./routes/articleRoutes'));
 app.use('/api/members', require('./routes/memberRoutes'));
 app.use('/api/events', require('./routes/eventRoutes'));
 app.use('/api/certificates', require('./routes/certificateRoutes'));
+app.use('/api/site-config', require('./routes/siteConfigRoutes'));
 
 // Health check endpoint (Used by UptimeRobot to keep server & Atlas connection alive)
 app.get('/api/health', async (req, res) => {

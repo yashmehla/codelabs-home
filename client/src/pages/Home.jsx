@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 import { setPageSEO } from '../utils/seo';
 import LabsLogoSvg from '../components/LabsLogoSvg';
+import ProjectShowcaseRibbon from '../components/ProjectShowcaseRibbon';
 
 const ORIGINAL_TEXTS = {
   ai: `# PyTorch Real-Time Edge Vision Pipeline (YOLOv10 / ViT)
@@ -542,6 +543,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ===================================================================
+          PROJECT SHOWCASE RIBBON (CONFIGURABLE CIRCULAR MARQUEE)
+          =================================================================== */}
+      <ProjectShowcaseRibbon />
 
       {/* ===================================================================
           2. THE THREE DOMAINS (FROSTED EDITORIAL CARDS)

@@ -336,3 +336,36 @@ export const deleteCertificate = async (id, adminKey) => {
   });
   return res.data;
 };
+
+export const getSiteConfig = async (bypassCache = false) => {
+  const cacheKey = 'site_config';
+  const cached = memoryCache.get(cacheKey);
+  if (!bypassCache && cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const params = bypassCache ? { _t: Date.now() } : {};
+  const res = await api.get('/site-config', { params });
+  memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+  return res.data;
+};
+
+export const updateSiteConfig = async (configData, adminKey) => {
+  const res = await api.put('/site-config', configData, {
+    headers: { 'x-admin-key': adminKey }
+  });
+  memoryCache.delete('site_config');
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('codelabs:site-config-updated', { detail: res.data?.data }));
+  }
+  return res.data;
+};
+
+export const uploadShowcaseLogo = async ({ fileData, fileName }, adminKey) => {
+  const res = await api.post(
+    '/site-config/upload-logo',
+    { fileData, fileName },
+    { headers: { 'x-admin-key': adminKey } }
+  );
+  return res.data;
+};

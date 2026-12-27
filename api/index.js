@@ -54,6 +54,7 @@ app.use('/api/articles', require('../server/routes/articleRoutes'));
 app.use('/api/members', require('../server/routes/memberRoutes'));
 app.use('/api/events', require('../server/routes/eventRoutes'));
 app.use('/api/certificates', require('../server/routes/certificateRoutes'));
+app.use('/api/site-config', require('../server/routes/siteConfigRoutes'));
 
 // HTML Helper for Social & Search Crawler Open Graph & SEO Metatags
 function renderMetaHTML({

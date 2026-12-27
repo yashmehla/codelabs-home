@@ -285,6 +285,98 @@ body {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   PROJECT SHOWCASE RIBBON (HOME PAGE CIRCULAR MARQUEE)
+   ========================================================================== */
+.project-ribbon-section {
+  position: relative;
+  z-index: 2;
+  background: rgba(10, 13, 19, 0.88);
+  border-top: 1px solid rgba(226, 238, 255, 0.08);
+  border-bottom: 1px solid rgba(226, 238, 255, 0.08);
+  padding: 1.05rem 0 1.2rem;
+  overflow: hidden;
+}
+
+.project-ribbon-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.project-ribbon-viewport {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.project-ribbon-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  animation: ticker-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.project-ribbon-viewport:hover .project-ribbon-track {
+  animation-play-state: paused;
+}
+
+.project-ribbon-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 2.35rem;
+  text-decoration: none;
+  flex-shrink: 0;
+  opacity: 0.76;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.project-ribbon-item:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.project-ribbon-item-inner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+}
+
+.project-ribbon-logo {
+  height: 30px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+}
+
+.project-ribbon-subtext {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-ribbon-track,
+  .ticker-track {
+    animation: none;
+  }
+}
+
 .ticker-badge {
   font-size: 0.62rem;
   font-weight: 700;
