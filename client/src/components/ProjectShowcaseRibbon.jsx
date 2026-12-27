@@ -5,28 +5,28 @@ import { getSiteConfig } from '../services/api';
 const FALLBACK_PROJECTS = [
   {
     name: 'CodeLABS Portal',
-    subtext: 'apply.thecodelabs.org',
+    subtext: 'Recruitment Portal',
     logoUrl: '/assets/logo.png',
     redirectUrl: 'https://apply.thecodelabs.org',
     active: true
   },
   {
     name: 'UniPYQ',
-    subtext: 'unipyq.thecodelabs.org',
+    subtext: 'PYQ Archive',
     logoUrl: '/assets/logo.png',
     redirectUrl: 'https://unipyq.thecodelabs.org',
     active: true
   },
   {
     name: 'Speedtest',
-    subtext: 'speed.thecodelabs.org',
+    subtext: 'Network Speed Test',
     logoUrl: '/assets/logo.png',
     redirectUrl: 'https://speed.thecodelabs.org',
     active: true
   },
   {
     name: 'Verify',
-    subtext: 'thecodelabs.org/verify',
+    subtext: 'Credential Verify',
     logoUrl: '/assets/logo.png',
     redirectUrl: '/verify',
     active: true
@@ -36,18 +36,20 @@ const FALLBACK_PROJECTS = [
 function ShowcaseTile({ project }) {
   const href = String(project.redirectUrl || '').trim();
   const isInternal = href.startsWith('/');
-  const label = project.subtext || project.name || '';
+  const subtext = String(project.subtext || '').trim();
 
   const inner = (
     <span className="project-ribbon-item-inner">
-      <img
-        src={project.logoUrl}
-        alt={project.name || label || 'CodeLABS Project'}
-        loading="lazy"
-        decoding="async"
-        className="project-ribbon-logo"
-      />
-      {label && <span className="project-ribbon-subtext">{label}</span>}
+      <span className="project-ribbon-logo-box">
+        <img
+          src={project.logoUrl}
+          alt={project.name || subtext || 'CodeLABS Project'}
+          loading="lazy"
+          decoding="async"
+          className="project-ribbon-logo"
+        />
+      </span>
+      {subtext && <span className="project-ribbon-subtext">{subtext}</span>}
     </span>
   );
 
@@ -57,7 +59,7 @@ function ShowcaseTile({ project }) {
 
   if (isInternal) {
     return (
-      <Link to={href} className="project-ribbon-item" title={project.name || label}>
+      <Link to={href} className="project-ribbon-item" title={project.name || subtext}>
         {inner}
       </Link>
     );
@@ -69,7 +71,7 @@ function ShowcaseTile({ project }) {
       target="_blank"
       rel="noopener noreferrer"
       className="project-ribbon-item"
-      title={project.name || label}
+      title={project.name || subtext}
     >
       {inner}
     </a>

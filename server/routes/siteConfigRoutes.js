@@ -34,28 +34,28 @@ const DEFAULT_TICKER_ITEMS = [
 const DEFAULT_SHOWCASE_PROJECTS = [
   {
     name: 'CodeLABS Portal',
-    subtext: 'apply.thecodelabs.org',
+    subtext: 'Recruitment Portal',
     logoUrl: '/assets/logo.png',
     redirectUrl: 'https://apply.thecodelabs.org',
     active: true
   },
   {
     name: 'UniPYQ',
-    subtext: 'unipyq.thecodelabs.org',
+    subtext: 'PYQ Archive',
     logoUrl: '/assets/logo.png',
     redirectUrl: 'https://unipyq.thecodelabs.org',
     active: true
   },
   {
     name: 'Speedtest',
-    subtext: 'speed.thecodelabs.org',
+    subtext: 'Network Speed Test',
     logoUrl: '/assets/logo.png',
     redirectUrl: 'https://speed.thecodelabs.org',
     active: true
   },
   {
     name: 'Verify',
-    subtext: 'thecodelabs.org/verify',
+    subtext: 'Credential Verify',
     logoUrl: '/assets/logo.png',
     redirectUrl: '/verify',
     active: true

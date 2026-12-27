@@ -4192,7 +4192,7 @@ export default function AdminDashboard() {
                     />
                     <input
                       type="text"
-                      placeholder="Small subtext below logo"
+                      placeholder="Display subtext below logo (optional)"
                       value={proj.subtext || ''}
                       onChange={(e) => {
                         const val = e.target.value;

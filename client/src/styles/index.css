@@ -352,10 +352,17 @@ body {
   gap: 0.5rem;
 }
 
+.project-ribbon-logo-box {
+  height: 64px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .project-ribbon-logo {
-  height: 60px;
+  height: 62px;
   width: auto;
-  max-width: 240px;
+  max-width: 340px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
@@ -375,10 +382,14 @@ body {
     padding: 0.35rem 2rem;
   }
 
+  .project-ribbon-logo-box {
+    height: 52px;
+  }
+
   .project-ribbon-logo {
-    height: 48px;
+    height: 50px;
     width: auto;
-    max-width: 190px;
+    max-width: 240px;
   }
 }
 
