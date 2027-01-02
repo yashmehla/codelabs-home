@@ -46,7 +46,13 @@ function isHeaderRow(firstRow) {
  * Parse an Excel (.xlsx/.xls) or CSV file into normalized certificate rows.
  * Checks whether the first column is Certificate ID (uses it) or Name (auto-generates ID).
  */
+const MAX_SPREADSHEET_BYTES = 5 * 1024 * 1024;
+const MAX_SPREADSHEET_ROWS = 500;
+
 export async function parseCertificateFile(file) {
+  if (!file || typeof file.size !== 'number' || file.size > MAX_SPREADSHEET_BYTES) {
+    throw new Error('Spreadsheet exceeds the 5 MB limit.');
+  }
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
   const firstSheetName = workbook.SheetNames[0];
@@ -63,7 +69,11 @@ export async function parseCertificateFile(file) {
   }
 
   const hasHeader = isHeaderRow(nonEmptyRows[0]);
-  const dataRows = hasHeader ? nonEmptyRows.slice(1) : nonEmptyRows;
+  const allDataRows = hasHeader ? nonEmptyRows.slice(1) : nonEmptyRows;
+  if (allDataRows.length > MAX_SPREADSHEET_ROWS) {
+    throw new Error(`Maximum ${MAX_SPREADSHEET_ROWS} rows can be imported at once.`);
+  }
+  const dataRows = allDataRows;
 
   let colMap = {};
   let firstColMode = 'name'; // 'certificateId' | 'name'

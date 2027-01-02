@@ -4,6 +4,7 @@ const Article = require('../models/Article');
 const authenticateAdmin = require('../middleware/auth');
 const { requirePermission } = require('../middleware/auth');
 const { getImageKitKey, uploadBufferToImageKit, deleteFileFromImageKit } = require('../utils/imagekit');
+const { cleanString, clampInt, sanitizeUrl, getSafeErrorMessage } = require('../utils/security');
 const requireNewsAccess = requirePermission('news');
 
 // Helper to safely escape special characters in regex search inputs
@@ -29,9 +30,9 @@ const resolveCategory = (doc) => {
 // GET /api/articles - Public feed with Edge CDN Caching & Lean Field Projection
 router.get('/', async (req, res) => {
   try {
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 9;
-    const search = req.query.search ? req.query.search.trim() : '';
+    const page = clampInt(req.query.page, { min: 1, max: 1000, fallback: 1 });
+    const limit = clampInt(req.query.limit, { min: 1, max: 50, fallback: 9 });
+    const search = cleanString(req.query.search, 120);
 
     let query = {};
     if (search) {
@@ -168,7 +169,7 @@ router.post('/upload-image', requireNewsAccess, async (req, res) => {
       });
     }
 
-    const { fileData, fileName, folder } = req.body || {};
+    const { fileData, fileName } = req.body || {};
     if (!fileData || typeof fileData !== 'string') {
       return res.status(400).json({
         success: false,
@@ -180,7 +181,7 @@ router.post('/upload-image', requireNewsAccess, async (req, res) => {
       fileData,
       fileName || `newsroom-${Date.now()}.jpg`,
       imageApiKey,
-      folder || '/CodeLABS/Newsroom'
+      '/CodeLABS/Newsroom'
     );
 
     res.json({
@@ -190,9 +191,10 @@ router.post('/upload-image', requireNewsAccess, async (req, res) => {
       name: ikData.name || ikData.safeFileName
     });
   } catch (error) {
+    console.error('[POST /api/articles/upload-image]', error);
     res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'Failed to upload image to ImageKit.'
+      message: getSafeErrorMessage(error, 'Failed to upload image to ImageKit.')
     });
   }
 });
@@ -208,17 +210,18 @@ router.delete('/upload-image/:fileId', requireNewsAccess, async (req, res) => {
       });
     }
 
-    const fileId = String(req.params.fileId || '').trim();
+    const fileId = cleanString(req.params.fileId, 120);
     if (!fileId) {
       return res.status(400).json({ success: false, message: 'fileId is required.' });
     }
 
-    await deleteFileFromImageKit(fileId, imageApiKey);
+    await deleteFileFromImageKit(fileId, imageApiKey, '/CodeLABS/Newsroom');
     res.json({ success: true, message: 'Uploaded image deleted from ImageKit.' });
   } catch (error) {
+    console.error('[DELETE /api/articles/upload-image]', error);
     res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'Failed to delete image from ImageKit.'
+      message: getSafeErrorMessage(error, 'Failed to delete image from ImageKit.')
     });
   }
 });
@@ -232,7 +235,8 @@ router.post('/', requireNewsAccess, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Title and content are required.' });
     }
 
-    const finalImage = image || coverImage || '';
+    const rawImage = image !== undefined ? image : coverImage;
+    const finalImage = sanitizeUrl(rawImage, { allowMailto: false, allowRelative: true });
     const finalCategory = (category || (tags && tags[0]) || 'ANNOUNCEMENT').toUpperCase();
     const finalTags = Array.isArray(tags) && tags.length > 0 
       ? tags 
@@ -292,7 +296,8 @@ router.put('/:id', requireNewsAccess, async (req, res) => {
     if (content) article.content = content;
     if (summary !== undefined) article.summary = summary;
     if (image !== undefined || coverImage !== undefined) {
-      article.image = image !== undefined ? image : coverImage;
+      const rawImage = image !== undefined ? image : coverImage;
+      article.image = sanitizeUrl(rawImage, { allowMailto: false, allowRelative: true });
     }
     
     const finalCategory = (category || (tags && tags[0]) || article.category || 'ANNOUNCEMENT').toUpperCase();

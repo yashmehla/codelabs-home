@@ -15,14 +15,22 @@
   <meta name="author" content="CodeLABS Executive Council">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LYRL6KQGZT"></script>
+  <!-- Google tag (gtag.js) — isolated from /admin routes -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-LYRL6KQGZT');
+    (function () {
+      var p = window.location.pathname || '';
+      if (p === '/admin' || p.indexOf('/admin/') === 0 || p === '/news/admin' || p.indexOf('/news/admin/') === 0) {
+        return;
+      }
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-LYRL6KQGZT');
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LYRL6KQGZT';
+      document.head.appendChild(s);
+    })();
   </script>
 
   <!-- Open Graph / WhatsApp / Facebook -->

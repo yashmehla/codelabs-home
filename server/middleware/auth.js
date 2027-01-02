@@ -4,17 +4,23 @@ const { getEnvAdminSecret, safeCompareSecret, verifySessionToken } = require('..
 
 const authenticateAdmin = async (req, res, next) => {
   try {
-    const authHeader = req.headers['authorization'] || '';
+    const envKey = getEnvAdminSecret();
+    if (!envKey) {
+      return res.status(500).json({
+        success: false,
+        message: 'Server misconfiguration: ADMIN_SECRET_KEY environment variable is not set.'
+      });
+    }
+
+    const authHeader = typeof req.headers['authorization'] === 'string' ? req.headers['authorization'] : '';
     const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
 
     const rawKey =
       req.headers['x-admin-key'] ||
       req.headers['admin-key'] ||
       bearerToken ||
-      req.query.admin_key ||
-      (req.body && req.body.admin_key) ||
       '';
-    const incomingKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
+    const incomingKey = typeof rawKey === 'string' ? rawKey.trim().replace(/^["']|["']$/g, '') : '';
 
     if (!incomingKey) {
       return res.status(401).json({
@@ -24,7 +30,6 @@ const authenticateAdmin = async (req, res, next) => {
     }
 
     // 1. Direct env secret check (Superuser backward-compatible)
-    const envKey = getEnvAdminSecret();
     if (safeCompareSecret(incomingKey, envKey)) {
       req.adminUser = {
         userId: 'admin',
@@ -66,6 +71,15 @@ const authenticateAdmin = async (req, res, next) => {
       });
     }
 
+    const tokenTv = typeof parsed.tv === 'number' ? parsed.tv : 0;
+    const currentTv = typeof staff.tokenVersion === 'number' ? staff.tokenVersion : 0;
+    if (tokenTv !== currentTv) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session expired. Please sign in again.'
+      });
+    }
+
     req.adminUser = {
       userId: String(staff._id),
       username: staff.username,
@@ -76,7 +90,8 @@ const authenticateAdmin = async (req, res, next) => {
     };
     return next();
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message || 'Authentication error.' });
+    console.error('[authenticateAdmin]', err);
+    return res.status(500).json({ success: false, message: 'Authentication error.' });
   }
 };
 

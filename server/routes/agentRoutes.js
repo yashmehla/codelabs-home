@@ -1,40 +1,35 @@
 const express = require('express');
 const crypto = require('crypto');
-const Certificate = require('../models/Certificate');
 const Event = require('../models/Event');
 const Member = require('../models/Member');
 const { resolveEventStatus } = require('../utils/eventStatus');
+const { safeCompareSecret } = require('../utils/authTokens');
+const { findCertificatesByQuery } = require('../utils/certificateLookup');
+const { cleanString, clampInt } = require('../utils/security');
 
 const AGENT_KEY_SALT = '83515d5ab1ef1313301038cc24446c73';
 const AGENT_KEY_HASH = '4d57ad4e6a616a42c0a2636efc5220a1ce6e1749c118e3df53e4f174cb88624c';
 
-function timingSafeEqualStr(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
-}
-
 function extractProvidedKey(req) {
-  const auth = String(req.headers?.authorization || '');
+  const auth = typeof req.headers?.authorization === 'string' ? req.headers.authorization : '';
   const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  return String(req.query?.key || req.headers?.['x-api-key'] || bearer || '').trim();
+  const raw = req.query?.key ?? req.headers?.['x-api-key'] ?? bearer ?? '';
+  return typeof raw === 'string' ? raw.trim() : '';
 }
 
 function hasAgentKeyParam(req) {
-  return Boolean(
-    req.query?.key !== undefined ||
-    req.headers?.['x-api-key'] !== undefined
-  );
+  const qKey = typeof req.query?.key === 'string' ? req.query.key.trim() : '';
+  const hKey = typeof req.headers?.['x-api-key'] === 'string' ? req.headers['x-api-key'].trim() : '';
+  return Boolean(qKey || hKey);
 }
 
 function verifyAgentApiKey(req) {
   const provided = extractProvidedKey(req);
   if (!provided) return false;
 
-  const envOverride = String(process.env.AGENT_API_KEY || '').trim();
-  if (envOverride && timingSafeEqualStr(provided, envOverride)) {
-    return true;
+  const envOverride = cleanString(process.env.AGENT_API_KEY, 256);
+  if (envOverride) {
+    return safeCompareSecret(provided, envOverride);
   }
 
   const candidateHash = crypto
@@ -42,49 +37,12 @@ function verifyAgentApiKey(req) {
     .update(`${AGENT_KEY_SALT}:${provided}`)
     .digest('hex');
 
-  return timingSafeEqualStr(candidateHash, AGENT_KEY_HASH);
+  return safeCompareSecret(candidateHash, AGENT_KEY_HASH);
 }
 
 function setPlainTextHeaders(res) {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-}
-
-function buildHyphenFlexibleRegex(compactUpper) {
-  const escapedChars = compactUpper
-    .split('')
-    .map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return new RegExp(`^${escapedChars.join('-*')}$`, 'i');
-}
-
-async function findCertificatesForAgent(rawParam) {
-  const cleanInput = decodeURIComponent(String(rawParam || '')).trim();
-  if (!cleanInput) return [];
-
-  const upper = cleanInput.toUpperCase();
-  const byCertId = await Certificate.findOne({ certificateId: upper, isActive: true }).lean();
-  if (byCertId) return [byCertId];
-
-  const compact = upper.replace(/[-\s]+/g, '');
-  if (compact.length >= 4 && /^[A-Z0-9]+$/.test(compact)) {
-    const idCandidates = [buildHyphenFlexibleRegex(compact)];
-    if (!compact.startsWith('CL')) {
-      idCandidates.push(buildHyphenFlexibleRegex(`CL${compact}`));
-    }
-    const byFlexibleId = await Certificate.findOne({
-      certificateId: { $in: idCandidates },
-      isActive: true
-    }).lean();
-    if (byFlexibleId) return [byFlexibleId];
-  }
-
-  const escaped = cleanInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return Certificate.find({
-    rollNumber: new RegExp(`^${escaped}$`, 'i'),
-    isActive: true
-  })
-    .sort({ createdAt: -1, issueDate: -1 })
-    .lean();
 }
 
 function formatCertificateBlock(cert) {
@@ -110,15 +68,17 @@ async function handleAgentVerify(req, res) {
   }
 
   try {
-    const rawId = String(
-      req.params?.certId || req.query?.id || req.query?.certId || req.query?.certificateId || ''
-    ).trim();
+    const rawId =
+      cleanString(req.params?.certId, 120) ||
+      cleanString(req.query?.id, 120) ||
+      cleanString(req.query?.certId, 120) ||
+      cleanString(req.query?.certificateId, 120);
 
     if (!rawId) {
       return res.status(400).send('Bad Request: Missing certificate ID (?id=<CERTIFICATE_ID>).');
     }
 
-    const matches = await findCertificatesForAgent(rawId);
+    const { matches } = await findCertificatesByQuery(rawId);
     if (!matches || matches.length === 0) {
       return res.status(404).send(`Verification Status: NOT_FOUND\nQuery: ${rawId}\nMessage: No active certificate found.`);
     }
@@ -142,10 +102,12 @@ async function handleAgentEvents(req, res) {
   }
 
   try {
-    const statusFilter = String(req.query?.status || '').trim().toUpperCase();
-    const limitNum = Number.parseInt(String(req.query?.limit || ''), 10);
+    const statusFilter = cleanString(req.query?.status, 32).toUpperCase();
+    const limitNum = req.query?.limit !== undefined
+      ? clampInt(req.query.limit, { min: 1, max: 100, fallback: 50 })
+      : 50;
 
-    const events = await Event.find().sort({ createdAt: -1 }).lean();
+    const events = await Event.find().sort({ createdAt: -1 }).limit(200).lean();
     let list = events.map((evt) => ({
       ...evt,
       resolvedStatus: resolveEventStatus(evt)
@@ -154,9 +116,7 @@ async function handleAgentEvents(req, res) {
     if (statusFilter && ['UPCOMING', 'ONGOING', 'COMPLETED'].includes(statusFilter)) {
       list = list.filter((evt) => evt.resolvedStatus === statusFilter);
     }
-    if (Number.isFinite(limitNum) && limitNum > 0) {
-      list = list.slice(0, limitNum);
-    }
+    list = list.slice(0, limitNum);
 
     if (list.length === 0) {
       return res.status(200).send('Total Events: 0');

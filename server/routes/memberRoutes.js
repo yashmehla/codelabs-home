@@ -2,113 +2,29 @@ const express = require('express');
 const router = express.Router();
 const Member = require('../models/Member');
 const { requirePermission } = require('../middleware/auth');
+const {
+  MAX_UPLOAD_BYTES,
+  getImageKitKey,
+  uploadBufferToImageKit,
+  deleteFileFromImageKit
+} = require('../utils/imagekit');
+const {
+  cleanString,
+  sanitizeUrl,
+  getSafeErrorMessage,
+  getTrustedSiteOrigin,
+  assertSafePublicHttpsUrl
+} = require('../utils/security');
 const requireMembersAccess = requirePermission('members');
 
-const INITIAL_MEMBERS = [
-  {
-    name: "Er. Kamal Gupta",
-    role: "Club Faculty Mentor",
-    department: "Department of Computer Science & Engineering",
-    tier: "mentor",
-    tiers: ["mentor"],
-    domain: "Faculty Mentorship",
-    bio: "Guiding the institutional vision, faculty mentorship, and academic excellence for CodeLABS at JMIT Radaur.",
-    linkedin: "https://www.linkedin.com/in/kamalgupta123/",
-    avatar: "/assets/kamal-gupta.png",
-    order: 1
-  },
-  {
-    name: "Sourav Dhiman",
-    role: "President, Co-Founder & Head of Domain: Full Stack",
-    department: "B.Tech CSE • 3rd Year",
-    tier: "exec",
-    tiers: ["exec", "head"],
-    domain: "Full Stack Development",
-    bio: "Architecting fullstack enterprise systems and distributed engineering curricula. Leading the Fullstack Development track.",
-    github: "https://github.com/xevesklabs",
-    avatar: "/assets/sourav-dhiman.png",
-    order: 2
-  },
-  {
-    name: "Yash Mehla",
-    role: "Vice-President, Co-Founder & Head of Domain: AI/ML",
-    department: "B.Tech CSE • 2nd Year",
-    tier: "exec",
-    tiers: ["exec", "head"],
-    domain: "AI & Machine Learning",
-    bio: "Leading machine learning research, neural architectures, and edge computer vision pipelines for student cohorts.",
-    github: "https://github.com/yashmehla",
-    linkedin: "https://www.linkedin.com/in/mehla/",
-    avatar: "/assets/yash-mehla.png",
-    order: 3
-  },
-  {
-    name: "Arush Panjeta",
-    role: "Secretary",
-    department: "B.Tech CSE • 2nd Year",
-    tier: "exec",
-    tiers: ["exec"],
-    domain: "Executive Operations",
-    bio: "Coordinating club administration, cohort operations, speaker sessions, and inter-domain communications.",
-    linkedin: "https://www.linkedin.com/in/arush-panjeta-6494bb379/",
-    avatar: "/assets/arush-panjeta.png",
-    order: 4
-  },
-  {
-    name: "Vriddhi Sharma",
-    role: "Spokesperson",
-    department: "B.Tech CSE • 3rd Year",
-    tier: "exec",
-    tiers: ["exec"],
-    domain: "Public Relations",
-    bio: "Official spokesperson for CodeLABS. Leading public communications, media relations, and student outreach at JMIT Radaur.",
-    linkedin: "https://www.linkedin.com/in/vriddhi-sharma-2917a12b9/",
-    avatar: "/assets/vriddhi-sharma.png",
-    order: 5
-  },
-  {
-    name: "Udayveer Hora",
-    role: "Head of Domain: Technical DSA & CP",
-    department: "B.Tech CSE • 2nd Year",
-    tier: "head",
-    tiers: ["head"],
-    domain: "Data Structures & Algorithms",
-    bio: "Directing competitive programming sprints, algorithmic workshops, and weekly timed contests on LeetCode and Codeforces.",
-    github: "https://github.com/udayveerhora",
-    linkedin: "https://www.linkedin.com/in/udayveer-hora-06a210358/",
-    avatar: "/assets/udayveer-hora.png",
-    order: 6
-  }
-];
+const PUBLIC_MEMBER_FIELDS = 'name role department tier tiers domain bio avatar github linkedin profileLink order isActive';
+const ADMIN_MEMBER_FIELDS = `${PUBLIC_MEMBER_FIELDS} email`;
 
-let membersSeeded = false;
-
-// Helper to seed members idempotently only when collection is empty
-async function ensureMembersSeeded() {
-  if (membersSeeded) return;
-  try {
-    const count = await Member.countDocuments();
-    if (count === 0) {
-      for (const mem of INITIAL_MEMBERS) {
-        await Member.findOneAndUpdate(
-          { name: mem.name },
-          { $setOnInsert: mem },
-          { upsert: true, new: true }
-        );
-      }
-    }
-    membersSeeded = true;
-  } catch (err) {
-    console.warn('Member seeding notice:', err.message);
-  }
-}
-
-// GET /api/members - List all members with Lean Query & CDN Caching
+// GET /api/members - Public roster (omits member email addresses)
 router.get('/', async (req, res) => {
   try {
-    await ensureMembersSeeded();
     const members = await Member.find({ isActive: { $ne: false } })
-      .select('name role department tier tiers domain bio avatar github linkedin profileLink email order isActive')
+      .select(PUBLIC_MEMBER_FIELDS)
       .sort({ order: 1, createdAt: 1 })
       .lean();
 
@@ -119,15 +35,30 @@ router.get('/', async (req, res) => {
     }
     res.json({ success: true, count: members.length, data: members });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[GET /api/members]', error);
+    res.status(500).json({ success: false, message: 'Failed to retrieve members.' });
+  }
+});
+
+// GET /api/members/admin - Authenticated roster including member email for editing in /admin
+router.get('/admin', requireMembersAccess, async (req, res) => {
+  try {
+    const members = await Member.find({ isActive: { $ne: false } })
+      .select(ADMIN_MEMBER_FIELDS)
+      .sort({ order: 1, createdAt: 1 })
+      .lean();
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, count: members.length, data: members });
+  } catch (error) {
+    console.error('[GET /api/members/admin]', error);
+    res.status(500).json({ success: false, message: 'Failed to retrieve admin member roster.' });
   }
 });
 
 // POST /api/members/upload-photo - Upload member photo to ImageKit using IMAGEAPI secret (Admin Protected)
 router.post('/upload-photo', requireMembersAccess, async (req, res) => {
   try {
-    const rawKey = process.env.IMAGEAPI || '';
-    const imageApiKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
+    const imageApiKey = getImageKitKey();
     if (!imageApiKey) {
       return res.status(500).json({
         success: false,
@@ -135,7 +66,7 @@ router.post('/upload-photo', requireMembersAccess, async (req, res) => {
       });
     }
 
-    const { fileData, fileName, folder } = req.body || {};
+    const { fileData, fileName } = req.body || {};
     if (!fileData || typeof fileData !== 'string') {
       return res.status(400).json({
         success: false,
@@ -143,46 +74,24 @@ router.post('/upload-photo', requireMembersAccess, async (req, res) => {
       });
     }
 
-    const safeFileName = String(fileName || `member-${Date.now()}.jpg`)
-      .replace(/[^a-zA-Z0-9._-]/g, '_')
-      .slice(0, 120);
-    const targetFolder = folder && String(folder).startsWith('/')
-      ? String(folder).slice(0, 80)
-      : '/CodeLABS/Members';
-
-    const formData = new FormData();
-    formData.append('file', fileData);
-    formData.append('fileName', safeFileName);
-    formData.append('folder', targetFolder);
-    formData.append('useUniqueFileName', 'true');
-
-    const authToken = Buffer.from(`${imageApiKey}:`).toString('base64');
-    const ikRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${authToken}`
-      },
-      body: formData
-    });
-
-    const ikData = await ikRes.json().catch(() => ({}));
-    if (!ikRes.ok || !ikData.url) {
-      return res.status(ikRes.status >= 400 ? ikRes.status : 502).json({
-        success: false,
-        message: ikData.message || 'ImageKit upload failed.'
-      });
-    }
+    const ikData = await uploadBufferToImageKit(
+      fileData,
+      fileName || `member-${Date.now()}.jpg`,
+      imageApiKey,
+      '/CodeLABS/Members'
+    );
 
     res.json({
       success: true,
       url: ikData.url,
       fileId: ikData.fileId || '',
-      name: ikData.name || safeFileName
+      name: ikData.name || ikData.safeFileName
     });
   } catch (error) {
-    res.status(500).json({
+    console.error('[POST /api/members/upload-photo]', error);
+    res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'Failed to upload photo to ImageKit.'
+      message: getSafeErrorMessage(error, 'Failed to upload photo to ImageKit.')
     });
   }
 });
@@ -190,8 +99,7 @@ router.post('/upload-photo', requireMembersAccess, async (req, res) => {
 // DELETE /api/members/upload-photo/:fileId - Delete uploaded photo from ImageKit (Admin Protected)
 router.delete('/upload-photo/:fileId', requireMembersAccess, async (req, res) => {
   try {
-    const rawKey = process.env.IMAGEAPI || '';
-    const imageApiKey = String(rawKey).trim().replace(/^["']|["']$/g, '');
+    const imageApiKey = getImageKitKey();
     if (!imageApiKey) {
       return res.status(500).json({
         success: false,
@@ -199,98 +107,87 @@ router.delete('/upload-photo/:fileId', requireMembersAccess, async (req, res) =>
       });
     }
 
-    const fileId = String(req.params.fileId || '').trim();
+    const fileId = cleanString(req.params.fileId, 120);
     if (!fileId) {
       return res.status(400).json({ success: false, message: 'fileId is required.' });
     }
 
-    const authToken = Buffer.from(`${imageApiKey}:`).toString('base64');
-    const ikRes = await fetch(`https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Basic ${authToken}`
-      }
-    });
-
-    if (!ikRes.ok && ikRes.status !== 404) {
-      const ikData = await ikRes.json().catch(() => ({}));
-      return res.status(ikRes.status).json({
-        success: false,
-        message: ikData.message || 'Failed to delete file from ImageKit.'
-      });
-    }
-
+    await deleteFileFromImageKit(fileId, imageApiKey, '/CodeLABS/Members');
     res.json({ success: true, message: 'Uploaded photo deleted from ImageKit.' });
   } catch (error) {
-    res.status(500).json({
+    console.error('[DELETE /api/members/upload-photo]', error);
+    res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'Failed to delete photo from ImageKit.'
+      message: getSafeErrorMessage(error, 'Failed to delete photo from ImageKit.')
     });
   }
 });
-
-const getImageKitKey = () => {
-  const rawKey = process.env.IMAGEAPI || '';
-  return String(rawKey).trim().replace(/^["']|["']$/g, '');
-};
 
 const isImageKitAvatar = (url) => Boolean(url && /ik\.imagekit\.io/i.test(String(url)));
 const isDefaultPlaceholder = (url) =>
   !url || !String(url).trim() || /avatar-placeholder\.png/i.test(String(url));
 
-async function uploadBufferToImageKit(fileData, fileName, imageApiKey) {
-  const safeFileName = String(fileName || `member-${Date.now()}.jpg`)
-    .replace(/[^a-zA-Z0-9._-]/g, '_')
-    .slice(0, 120);
+const ALLOWED_TIERS = new Set(['mentor', 'exec', 'lead', 'head', 'member']);
 
-  const formData = new FormData();
-  formData.append('file', fileData);
-  formData.append('fileName', safeFileName);
-  formData.append('folder', '/CodeLABS/Members');
-  formData.append('useUniqueFileName', 'true');
-
-  const authToken = Buffer.from(`${imageApiKey}:`).toString('base64');
-  const ikRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
-    method: 'POST',
-    headers: { Authorization: `Basic ${authToken}` },
-    body: formData
-  });
-
-  const ikData = await ikRes.json().catch(() => ({}));
-  if (!ikRes.ok || !ikData.url) {
-    throw new Error(ikData.message || 'ImageKit upload failed.');
+function pickMemberFields(body, isCreate = false) {
+  const out = {};
+  if (typeof body.name === 'string') out.name = body.name.trim().slice(0, 120);
+  if (typeof body.role === 'string') out.role = body.role.trim().slice(0, 160);
+  if (typeof body.department === 'string') out.department = body.department.trim().slice(0, 160);
+  if (typeof body.tier === 'string' && ALLOWED_TIERS.has(body.tier)) out.tier = body.tier;
+  if (Array.isArray(body.tiers)) {
+    out.tiers = [...new Set(body.tiers.filter((t) => typeof t === 'string' && ALLOWED_TIERS.has(t)))];
   }
-  return ikData;
+  if (typeof body.domain === 'string') out.domain = body.domain.trim().slice(0, 120);
+  if (typeof body.bio === 'string') out.bio = body.bio.trim().slice(0, 1000);
+  if (typeof body.avatar === 'string') {
+    const safeAvatar = sanitizeUrl(body.avatar, { allowMailto: false, allowRelative: true });
+    out.avatar = safeAvatar || '/assets/avatar-placeholder.png';
+  }
+  if (typeof body.github === 'string') out.github = sanitizeUrl(body.github, { allowRelative: false });
+  if (typeof body.linkedin === 'string') out.linkedin = sanitizeUrl(body.linkedin, { allowRelative: false });
+  if (typeof body.profileLink === 'string') out.profileLink = sanitizeUrl(body.profileLink, { allowRelative: false });
+  if (typeof body.email === 'string') out.email = body.email.trim().slice(0, 180);
+  if (body.order !== undefined && Number.isFinite(Number(body.order))) out.order = Number(body.order);
+  if (typeof body.isActive === 'boolean' && !isCreate) out.isActive = body.isActive;
+  return out;
 }
 
-async function migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl) {
+async function migrateMemberAvatarToImageKit(member, imageApiKey) {
   if (!member || isDefaultPlaceholder(member.avatar) || isImageKitAvatar(member.avatar)) {
     return { skipped: true };
   }
 
   let sourceUrl = String(member.avatar).trim();
-  if (sourceUrl.startsWith('/')) {
-    const origin = (baseUrl || process.env.PUBLIC_SITE_URL || 'https://thecodelabs.org').replace(/\/$/, '');
-    sourceUrl = `${origin}${sourceUrl}`;
+  if (sourceUrl.startsWith('/') && !sourceUrl.startsWith('//')) {
+    sourceUrl = `${getTrustedSiteOrigin()}${sourceUrl}`;
   }
 
   let fileData = sourceUrl;
   let ext = 'jpg';
 
   if (!sourceUrl.startsWith('data:')) {
-    const imgRes = await fetch(sourceUrl);
+    const safeUrl = await assertSafePublicHttpsUrl(sourceUrl);
+    const imgRes = await fetch(safeUrl, { redirect: 'error' });
     if (!imgRes.ok) {
       throw new Error(`Failed to fetch existing avatar (${imgRes.status})`);
     }
-    const contentType = (imgRes.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
-    if (!contentType.startsWith('image/')) {
-      throw new Error(`Existing avatar URL is not an image (${contentType})`);
+    const contentLength = Number(imgRes.headers.get('content-length') || '0');
+    if (contentLength > MAX_UPLOAD_BYTES) {
+      throw new Error('Existing avatar exceeds maximum allowed size (6 MB).');
+    }
+    const contentType = (imgRes.headers.get('content-type') || 'image/jpeg').split(';')[0].trim().toLowerCase();
+    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'].includes(contentType)) {
+      throw new Error(`Existing avatar URL is not a supported image (${contentType})`);
     }
     if (contentType.includes('png')) ext = 'png';
     else if (contentType.includes('webp')) ext = 'webp';
     else if (contentType.includes('gif')) ext = 'gif';
 
     const buf = Buffer.from(await imgRes.arrayBuffer());
+    if (buf.length > MAX_UPLOAD_BYTES) {
+      throw new Error('Existing avatar exceeds maximum allowed size (6 MB).');
+    }
     fileData = `data:${contentType};base64,${buf.toString('base64')}`;
   }
 
@@ -298,7 +195,12 @@ async function migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '') || 'member';
-  const ikData = await uploadBufferToImageKit(fileData, `${slug}_${member._id}.${ext}`, imageApiKey);
+  const ikData = await uploadBufferToImageKit(
+    fileData,
+    `${slug}_${member._id}.${ext}`,
+    imageApiKey,
+    '/CodeLABS/Members'
+  );
 
   member.avatar = ikData.url;
   await member.save();
@@ -316,10 +218,6 @@ router.post('/merge-avatars', requireMembersAccess, async (req, res) => {
       });
     }
 
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers['x-forwarded-host'] || req.get('host');
-    const baseUrl = host ? `${proto}://${host}` : undefined;
-
     const candidates = await Member.find({
       avatar: { $exists: true, $nin: ['', null, '/assets/avatar-placeholder.png'] }
     });
@@ -332,7 +230,7 @@ router.post('/merge-avatars', requireMembersAccess, async (req, res) => {
     const errors = [];
     for (const member of targets) {
       try {
-        const result = await migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl);
+        const result = await migrateMemberAvatarToImageKit(member, imageApiKey);
         if (result.migrated) migratedCount++;
       } catch (err) {
         errors.push({ id: member._id, name: member.name, error: err.message });
@@ -348,9 +246,10 @@ router.post('/merge-avatars', requireMembersAccess, async (req, res) => {
       message: `Merged ${migratedCount} of ${targets.length} member avatar(s) to ImageAPI.`
     });
   } catch (error) {
+    console.error('[POST /api/members/merge-avatars]', error);
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to merge member avatars.'
+      message: 'Failed to merge member avatars.'
     });
   }
 });
@@ -380,11 +279,7 @@ router.post('/:id/merge-avatar', requireMembersAccess, async (req, res) => {
       });
     }
 
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers['x-forwarded-host'] || req.get('host');
-    const baseUrl = host ? `${proto}://${host}` : undefined;
-
-    const result = await migrateMemberAvatarToImageKit(member, imageApiKey, baseUrl);
+    const result = await migrateMemberAvatarToImageKit(member, imageApiKey);
     res.json({
       success: true,
       data: result.member,
@@ -392,7 +287,8 @@ router.post('/:id/merge-avatar', requireMembersAccess, async (req, res) => {
       message: `Merged ${member.name}'s photo to ImageAPI.`
     });
   } catch (error) {
-    res.status(500).json({
+    console.error('[POST /api/members/:id/merge-avatar]', error);
+    res.status(400).json({
       success: false,
       message: error.message || 'Failed to merge member avatar.'
     });
@@ -402,41 +298,46 @@ router.post('/:id/merge-avatar', requireMembersAccess, async (req, res) => {
 // POST /api/members - Create new member (Admin Protected)
 router.post('/', requireMembersAccess, async (req, res) => {
   try {
-    const { name, role, department, tier, tiers, domain, bio, avatar, github, linkedin, profileLink, email, order } = req.body;
-
-    if (!name || !role) {
+    const fields = pickMemberFields(req.body || {}, true);
+    if (!fields.name || !fields.role) {
       return res.status(400).json({ success: false, message: 'Name and role are required.' });
     }
 
     const member = await Member.create({
-      name: name.trim(),
-      role: role.trim(),
-      department: department || 'B.Tech CSE • JMIT Radaur',
-      tier: tier || 'exec',
-      tiers: Array.isArray(tiers) ? tiers : (tier ? [tier] : ['exec']),
-      domain: domain || 'General',
-      bio: bio || '',
-      avatar: avatar || '/assets/avatar-placeholder.png',
-      github: github || '',
-      linkedin: linkedin || '',
-      profileLink: profileLink || '',
-      email: email || '',
-      order: Number(order) || 10,
+      name: fields.name,
+      role: fields.role,
+      department: fields.department || 'B.Tech CSE • JMIT Radaur',
+      tier: fields.tier || 'exec',
+      tiers: fields.tiers && fields.tiers.length > 0 ? fields.tiers : [fields.tier || 'exec'],
+      domain: fields.domain || 'General',
+      bio: fields.bio || '',
+      avatar: fields.avatar || '/assets/avatar-placeholder.png',
+      github: fields.github || '',
+      linkedin: fields.linkedin || '',
+      profileLink: fields.profileLink || '',
+      email: fields.email || '',
+      order: fields.order ?? 10,
       isActive: true
     });
 
     res.status(201).json({ success: true, message: 'Member profile added.', data: member });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[POST /api/members]', error);
+    res.status(500).json({ success: false, message: 'Failed to create member profile.' });
   }
 });
 
 // PUT /api/members/:id - Update member (Admin Protected)
 router.put('/:id', requireMembersAccess, async (req, res) => {
   try {
+    const fields = pickMemberFields(req.body || {}, false);
+    if (Object.keys(fields).length === 0) {
+      return res.status(400).json({ success: false, message: 'No valid update fields provided.' });
+    }
+
     const updated = await Member.findByIdAndUpdate(
       req.params.id,
-      { $set: req.body },
+      { $set: fields },
       { new: true, runValidators: true }
     );
 
@@ -446,7 +347,8 @@ router.put('/:id', requireMembersAccess, async (req, res) => {
 
     res.json({ success: true, message: 'Member profile updated.', data: updated });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[PUT /api/members/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to update member profile.' });
   }
 });
 
@@ -459,7 +361,8 @@ router.delete('/:id', requireMembersAccess, async (req, res) => {
     }
     res.json({ success: true, message: 'Member removed from roster.' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[DELETE /api/members/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to remove member.' });
   }
 });
 

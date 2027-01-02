@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getArticleById, getArticles } from '../services/api';
+import { getArticleById } from '../services/api';
 import { setPageSEO } from '../utils/seo';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 
@@ -118,6 +118,7 @@ export default function ArticleView() {
         if (isMounted) {
           if (res && res.data) {
             setArticle(res.data);
+            setRelated(Array.isArray(res.related) ? res.related.slice(0, 2) : []);
             setPageSEO({
               title: res.data.title || 'Official Announcement',
               description: res.data.summary || (res.data.content ? res.data.content.slice(0, 160) : 'CodeLABS Official Notice'),
@@ -135,16 +136,6 @@ export default function ArticleView() {
       .finally(() => {
         if (isMounted) setLoading(false);
       });
-
-    // Fetch related articles
-    getArticles(1, 3)
-      .then(res => {
-        if (isMounted && res && res.data) {
-          const list = Array.isArray(res.data) ? res.data : (res.data.articles || []);
-          setRelated(list.filter(a => a._id !== id && a.slug !== id && a.customId !== id).slice(0, 2));
-        }
-      })
-      .catch(() => {});
 
     return () => { isMounted = false; };
   }, [id]);

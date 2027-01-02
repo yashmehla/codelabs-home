@@ -1,4 +1,5 @@
 const { generateCertificatePdfBuffer } = require('./certificatePdf');
+const { escapeHtml, getTrustedSiteOrigin } = require('./security');
 
 function deriveJmitEmail(studentName, rollNumber) {
   const firstName = String(studentName || '')
@@ -13,14 +14,6 @@ function deriveJmitEmail(studentName, rollNumber) {
 
   if (!firstName || !roll) return null;
   return `${firstName}${roll}@jmit.ac.in`;
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 function buildCertificateEmailHtml({
@@ -214,36 +207,43 @@ function buildCertificateEmailHtml({
 </html>`;
 }
 
-async function sendCertificateIssuedEmail(certificate, baseUrl) {
+async function sendCertificateIssuedEmail(certificate) {
   const apiKey = String(process.env.RESEND_API_KEY || '').trim();
   if (!apiKey) {
     return { skipped: true, reason: 'RESEND_API_KEY not configured' };
   }
 
-  const toEmail = deriveJmitEmail(certificate.studentName, certificate.rollNumber);
+  const studentName = String(certificate.studentName || '').trim().slice(0, 120);
+  const rollNumber = String(certificate.rollNumber || '').trim().slice(0, 60);
+  const certId = String(certificate.certificateId || '').trim().slice(0, 80);
+  const eventOrDomain = String(certificate.eventOrDomain || '').trim().slice(0, 160);
+  const roleOrRank = String(certificate.roleOrRank || '').trim().slice(0, 120);
+  const track = String(certificate.track || '').trim().slice(0, 120);
+
+  const toEmail = deriveJmitEmail(studentName, rollNumber);
   if (!toEmail) {
     return { skipped: true, reason: 'Missing first name or roll number for email' };
   }
 
-  const siteOrigin = (baseUrl || process.env.PUBLIC_SITE_URL || 'https://thecodelabs.org').replace(/\/$/, '');
-  const verifyUrl = `${siteOrigin}/verify/${encodeURIComponent(certificate.certificateId)}`;
+  const siteOrigin = getTrustedSiteOrigin();
+  const verifyUrl = `${siteOrigin}/verify/${encodeURIComponent(certId)}`;
   const isParticipation = String(certificate.certificateType || 'participation').toLowerCase() === 'participation';
   const formattedDate = certificate.issueDate
     ? new Date(certificate.issueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
     : '';
 
   const emailTitle = isParticipation ? 'Your Certificate is Ready' : 'Congratulations on Your Achievement';
-  const subject = `Your CodeLABS Certificate - ${certificate.eventOrDomain} (${certificate.certificateId})`;
+  const subject = `Your CodeLABS Certificate - ${eventOrDomain} (${certId})`;
 
   const lines = [
-    `Hi ${String(certificate.studentName || '').trim()},`,
+    `Hi ${studentName},`,
     '',
-    `Your official CodeLABS ${isParticipation ? 'Certificate of Participation' : 'Certificate of Achievement'} for ${certificate.eventOrDomain} has been issued and verified.`,
+    `Your official CodeLABS ${isParticipation ? 'Certificate of Participation' : 'Certificate of Achievement'} for ${eventOrDomain} has been issued and verified.`,
     '',
-    `Certificate ID: ${certificate.certificateId}`,
-    certificate.rollNumber ? `Roll Number: ${certificate.rollNumber}` : null,
-    certificate.roleOrRank ? `Role / Recognition: ${certificate.roleOrRank}` : null,
-    certificate.track ? `Track: ${certificate.track}` : null,
+    `Certificate ID: ${certId}`,
+    rollNumber ? `Roll Number: ${rollNumber}` : null,
+    roleOrRank ? `Role / Recognition: ${roleOrRank}` : null,
+    track ? `Track: ${track}` : null,
     formattedDate ? `Issue Date: ${formattedDate}` : null,
     '',
     'Your e-Copy PDF is attached to this email. You can also verify it anytime or add it to your LinkedIn profile using the button below.'
@@ -258,8 +258,8 @@ async function sendCertificateIssuedEmail(certificate, baseUrl) {
 
   const attachments = [];
   try {
-    const pdfBuffer = await generateCertificatePdfBuffer(certificate, siteOrigin);
-    const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const pdfBuffer = await generateCertificatePdfBuffer(certificate);
+    const safeId = certId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'CodeLABS';
     attachments.push({
       filename: `${safeId}_CodeLABS_Certificate.pdf`,
       content: pdfBuffer.toString('base64')
@@ -296,7 +296,7 @@ async function sendCertificateIssuedEmail(certificate, baseUrl) {
   return { sent: true, to: toEmail, id: data.id || '' };
 }
 
-async function sendBulkCertificateEmails(certificates, baseUrl) {
+async function sendBulkCertificateEmails(certificates) {
   const apiKey = String(process.env.RESEND_API_KEY || '').trim();
   if (!apiKey || !Array.isArray(certificates) || certificates.length === 0) {
     return { sentCount: 0, skippedCount: certificates?.length || 0, failedCount: 0 };
@@ -310,7 +310,7 @@ async function sendBulkCertificateEmails(certificates, baseUrl) {
   for (let i = 0; i < certificates.length; i += BATCH_SIZE) {
     const batch = certificates.slice(i, i + BATCH_SIZE);
     const results = await Promise.allSettled(
-      batch.map((cert) => sendCertificateIssuedEmail(cert, baseUrl))
+      batch.map((cert) => sendCertificateIssuedEmail(cert))
     );
     for (const r of results) {
       if (r.status === 'fulfilled') {

@@ -3,13 +3,30 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const connectDB = require('../server/config/db');
+const {
+  escapeHtml,
+  escapeXml,
+  escapeJsonLd,
+  sanitizeUrl,
+  sanitizeArticleHtml,
+  isAllowedCorsOrigin,
+  applySecurityHeaders
+} = require('../server/utils/security');
 
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
+app.use(applySecurityHeaders);
 
-// Middleware to ensure DB connection is ready before processing API requests (essential for Serverless)
+// Only connect to MongoDB on routes that actually query the database
 app.use(async (req, res, next) => {
+  const p = req.path || '';
+  const needsDb =
+    p.startsWith('/api/') ||
+    p === '/sitemap.xml' ||
+    p.startsWith('/news/');
+  if (!needsDb) return next();
   try {
     await connectDB();
   } catch (err) {
@@ -20,12 +37,25 @@ app.use(async (req, res, next) => {
 
 // Middleware
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => callback(null, isAllowedCorsOrigin(origin)),
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key']
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key', 'x-api-key']
 }));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+const defaultJsonParser = express.json({ limit: '1mb' });
+const uploadJsonParser = express.json({ limit: '10mb' });
+app.use((req, res, next) => {
+  const p = req.path || '';
+  if (
+    p === '/api/articles/upload-image' ||
+    p === '/api/members/upload-photo' ||
+    p === '/api/site-config/upload-logo'
+  ) {
+    return uploadJsonParser(req, res, next);
+  }
+  return defaultJsonParser(req, res, next);
+});
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 const {
   agentRouter,
@@ -74,8 +104,18 @@ function renderMetaHTML({
   schemaJson = null,
   noIndex = false
 }) {
-  const fullTitle = title.includes('CodeLABS') ? title : `${title} • CodeLABS JMIT`;
-  const imageType = image.endsWith('.jpg') || image.endsWith('.jpeg') ? 'image/jpeg' : (image.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
+  const fullTitle = String(title || 'CodeLABS JMIT').includes('CodeLABS')
+    ? String(title || 'CodeLABS JMIT')
+    : `${title} • CodeLABS JMIT`;
+  const safeTitle = escapeHtml(fullTitle);
+  const safeDesc = escapeHtml(description || '');
+  const safeUrl = escapeHtml(sanitizeUrl(url, { allowMailto: false, allowRelative: false }) || 'https://thecodelabs.org/');
+  const safeImageUrl = sanitizeUrl(image, { allowMailto: false, allowRelative: false }) || 'https://thecodelabs.org/assets/favicon-wa.png';
+  const safeImage = escapeHtml(safeImageUrl);
+  const safeAuthor = escapeHtml(author || 'CodeLABS JMIT');
+  const safeCardType = escapeHtml(cardType || 'summary');
+  const safeOgType = escapeHtml(ogType || 'website');
+  const imageType = safeImageUrl.endsWith('.jpg') || safeImageUrl.endsWith('.jpeg') ? 'image/jpeg' : (safeImageUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
   const robotsDirective = noIndex
     ? 'noindex, nofollow'
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -132,48 +172,48 @@ function renderMetaHTML({
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${fullTitle}</title>
-  <meta name="description" content="${description}">
+  <title>${safeTitle}</title>
+  <meta name="description" content="${safeDesc}">
   <meta name="robots" content="${robotsDirective}">
-  <link rel="canonical" href="${url}">
+  <link rel="canonical" href="${safeUrl}">
   <link rel="icon" type="image/png" href="https://thecodelabs.org/assets/favicon.png">
 
   <!-- Open Graph / WhatsApp / Facebook -->
-  <meta property="og:type" content="${ogType}">
+  <meta property="og:type" content="${safeOgType}">
   <meta property="og:site_name" content="CodeLABS JMIT">
-  <meta property="og:url" content="${url}">
-  <meta property="og:title" content="${fullTitle}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${image}">
-  <meta property="og:image:secure_url" content="${image}">
+  <meta property="og:url" content="${safeUrl}">
+  <meta property="og:title" content="${safeTitle}">
+  <meta property="og:description" content="${safeDesc}">
+  <meta property="og:image" content="${safeImage}">
+  <meta property="og:image:secure_url" content="${safeImage}">
   <meta property="og:image:type" content="${imageType}">
-  <meta property="og:image:width" content="${imageWidth}">
-  <meta property="og:image:height" content="${imageHeight}">
-  <meta property="og:image:alt" content="${fullTitle}">
-  <link rel="image_src" href="${image}">
-  ${publishedTime ? `<meta property="article:published_time" content="${publishedTime}">` : ''}
-  ${modifiedTime ? `<meta property="article:modified_time" content="${modifiedTime}">` : ''}
-  ${author ? `<meta property="article:author" content="${author}">` : ''}
-  ${Array.isArray(tags) ? tags.map(t => `<meta property="article:tag" content="${t}">`).join('\n  ') : ''}
+  <meta property="og:image:width" content="${escapeHtml(imageWidth)}">
+  <meta property="og:image:height" content="${escapeHtml(imageHeight)}">
+  <meta property="og:image:alt" content="${safeTitle}">
+  <link rel="image_src" href="${safeImage}">
+  ${publishedTime ? `<meta property="article:published_time" content="${escapeHtml(publishedTime)}">` : ''}
+  ${modifiedTime ? `<meta property="article:modified_time" content="${escapeHtml(modifiedTime)}">` : ''}
+  ${author ? `<meta property="article:author" content="${safeAuthor}">` : ''}
+  ${Array.isArray(tags) ? tags.map(t => `<meta property="article:tag" content="${escapeHtml(t)}">`).join('\n  ') : ''}
 
   <!-- Twitter / X -->
-  <meta property="twitter:card" content="${cardType}">
-  <meta property="twitter:url" content="${url}">
-  <meta property="twitter:title" content="${fullTitle}">
-  <meta property="twitter:description" content="${description}">
-  <meta property="twitter:image" content="${image}">
+  <meta property="twitter:card" content="${safeCardType}">
+  <meta property="twitter:url" content="${safeUrl}">
+  <meta property="twitter:title" content="${safeTitle}">
+  <meta property="twitter:description" content="${safeDesc}">
+  <meta property="twitter:image" content="${safeImage}">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
-  ${JSON.stringify(activeSchema, null, 2)}
+  ${escapeJsonLd(activeSchema)}
   </script>
 </head>
 <body style="background:#141413;color:#faf9f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;padding:2rem;max-width:850px;margin:0 auto;line-height:1.7;">
   <header style="margin-bottom:2rem;">
     <a href="https://thecodelabs.org" style="color:#e27d60;text-decoration:none;font-weight:700;font-size:1.1rem;">&larr; Back to CodeLABS</a>
   </header>
-  <h1>${fullTitle}</h1>
-  ${bodyContent ? bodyContent : `<p style="font-size:1.15rem;color:#b0aea5;">${description}</p>`}
+  <h1>${safeTitle}</h1>
+  ${bodyContent ? bodyContent : `<p style="font-size:1.15rem;color:#b0aea5;">${safeDesc}</p>`}
 </body>
 </html>`;
 }
@@ -184,13 +224,18 @@ app.get('/sitemap.xml', async (req, res) => {
     const Article = require('../server/models/Article');
     let articles = [];
     try {
-      articles = await Article.find({}).select('slug customId updatedAt createdAt date title').lean();
+      articles = await Article.find({})
+        .select('slug customId updatedAt createdAt date title')
+        .sort({ date: -1, createdAt: -1 })
+        .limit(500)
+        .lean();
     } catch (dbErr) {
       console.warn('[Sitemap DB Fetch Warning]', dbErr.message);
     }
 
     const baseUrl = 'https://thecodelabs.org';
-    const now = new Date().toISOString();
+    const staticLastMod = new Date().toISOString().slice(0, 10);
+    const now = staticLastMod;
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -264,11 +309,12 @@ app.get('/sitemap.xml', async (req, res) => {
 
     if (Array.isArray(articles) && articles.length > 0) {
       for (const art of articles) {
-        const articleSlug = art.slug || art.customId || art._id;
+        const rawSlug = String(art.slug || art.customId || art._id || '');
+        const articleSlug = escapeXml(encodeURIComponent(rawSlug));
         const lastModDate = new Date(art.updatedAt || art.date || art.createdAt || Date.now()).toISOString();
         xml += `  <url>
     <loc>${baseUrl}/news/${articleSlug}</loc>
-    <lastmod>${lastModDate}</lastmod>
+    <lastmod>${escapeXml(lastModDate)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>\n`;
@@ -368,7 +414,7 @@ app.get('/news/:id', async (req, res) => {
       return res.send(renderMetaHTML({
         title: 'Article Not Found • CodeLABS',
         description: 'The requested article, announcement, or dispatch was not found.',
-        url: `https://thecodelabs.org/news/${id}`,
+        url: 'https://thecodelabs.org/news',
         noIndex: true,
         bodyContent: '<div style="text-align:center;padding:3rem 1rem;"><h2>404 • Announcement Not Found</h2><p style="color:#b0aea5;">The requested article could not be located in our official archives.</p></div>'
       }));
@@ -380,16 +426,19 @@ app.get('/news/:id', async (req, res) => {
     
     let image = 'https://thecodelabs.org/assets/banner.png';
     if (article.image) {
-      image = article.image.startsWith('http') ? article.image : `https://thecodelabs.org${article.image.startsWith('/') ? '' : '/'}${article.image}`;
+      const candidate = article.image.startsWith('http')
+        ? article.image
+        : `https://thecodelabs.org${article.image.startsWith('/') ? '' : '/'}${article.image}`;
+      image = sanitizeUrl(candidate, { allowMailto: false, allowRelative: false }) || image;
     }
 
     const publishDate = new Date(article.date || article.createdAt || Date.now()).toISOString();
     const modifiedDate = new Date(article.updatedAt || article.date || article.createdAt || Date.now()).toISOString();
-    const articleSlug = article.slug || article.customId || id;
+    const articleSlug = encodeURIComponent(String(article.slug || article.customId || id));
     const articleUrl = `https://thecodelabs.org/news/${articleSlug}`;
 
     const tagsList = Array.isArray(article.tags) ? article.tags : [];
-    const formattedTags = tagsList.map(t => `<span style="display:inline-block;background:#242321;border:1px solid #33322e;color:#b0aea5;padding:3px 10px;border-radius:4px;font-size:0.85rem;margin-right:8px;margin-bottom:8px;">#${t}</span>`).join('');
+    const formattedTags = tagsList.map(t => `<span style="display:inline-block;background:#242321;border:1px solid #33322e;color:#b0aea5;padding:3px 10px;border-radius:4px;font-size:0.85rem;margin-right:8px;margin-bottom:8px;">#${escapeHtml(t)}</span>`).join('');
 
     const schemaJson = {
       "@context": "https://schema.org",
@@ -424,12 +473,12 @@ app.get('/news/:id', async (req, res) => {
     const bodyContent = `
       <article>
         <header style="margin-bottom:1.5rem;border-bottom:1px solid #2e2d29;padding-bottom:1rem;">
-          <time datetime="${publishDate}" style="color:#e27d60;font-size:0.95rem;font-weight:600;">Published: ${formattedDate}</time>
+          <time datetime="${escapeHtml(publishDate)}" style="color:#e27d60;font-size:0.95rem;font-weight:600;">Published: ${escapeHtml(formattedDate)}</time>
           ${tagsList.length ? `<div style="margin-top:0.75rem;">${formattedTags}</div>` : ''}
         </header>
-        ${article.image ? `<div style="margin-bottom:2rem;"><img src="${image}" alt="${articleTitle}" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #2e2d29;" /></div>` : ''}
+        ${article.image ? `<div style="margin-bottom:2rem;"><img src="${escapeHtml(image)}" alt="${escapeHtml(articleTitle)}" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #2e2d29;" /></div>` : ''}
         <div style="font-size:1.05rem;line-height:1.75;color:#e8e6df;">
-          ${article.content || `<p>${description}</p>`}
+          ${sanitizeArticleHtml(article.content || '') || `<p>${escapeHtml(description)}</p>`}
         </div>
       </article>
     `;
@@ -457,7 +506,7 @@ app.get('/news/:id', async (req, res) => {
     res.send(renderMetaHTML({
       title: 'CodeLABS Newsroom',
       description: 'Official announcements and notices from CodeLABS JMIT Radaur.',
-      url: `https://thecodelabs.org/news/${id}`,
+      url: 'https://thecodelabs.org/news',
       noIndex: true,
       bodyContent: '<h1>Temporary Notice</h1><p>Please check back shortly or visit our homepage.</p>'
     }));
@@ -569,15 +618,16 @@ app.get('/api/health', async (req, res) => {
       dbStatus = 'connecting';
     }
   } catch (e) {
-    dbStatus = `error: ${e.message}`;
+    console.error('[GET /api/health]', e.message);
+    dbStatus = 'error';
   }
 
-  res.json({
-    status: 'online',
+  const healthy = !process.env.MONGODB_URI || dbStatus === 'connected';
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? 'online' : 'degraded',
     database: dbStatus,
     platform: 'Vercel Serverless',
-    service: 'CodeLABS JMIT API',
-    githubOrg: process.env.GITHUB_ORG_URL || 'https://github.com/thecodelabsorg'
+    service: 'CodeLABS JMIT API'
   });
 });
 

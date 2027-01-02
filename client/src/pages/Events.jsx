@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getApplyUrl } from '../utils/navigation';
 import { getEvents } from '../services/api';
 import { setPageSEO } from '../utils/seo';
+import { sanitizeUrl } from '../utils/safeUrl';
 
 /**
  * Robust date parser that prevents UTC-offset shifts and formats cleanly
@@ -225,7 +226,8 @@ export default function Events() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
               {events.map((evt) => {
                 const dateInfo = parseEventDate(evt.date);
-                const regLink = evt.registrationLink || evt.registrationUrl || '';
+                const regLink = sanitizeUrl(evt.registrationLink || evt.registrationUrl || '', { allowRelative: true });
+                const safePortalUrl = sanitizeUrl(evt.portalUrl || '', { allowRelative: true });
 
                 return (
                   <article key={evt._id} className="event-card-modern">
@@ -326,9 +328,9 @@ export default function Events() {
                       {/* Action Bar with Portal, Registration & Calendar Synchronization */}
                       <div className="event-action-bar">
                         {/* Event Portal / Website Link */}
-                        {evt.portalUrl && (
+                        {safePortalUrl && (
                           <a
-                            href={evt.portalUrl}
+                            href={safePortalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn-outline btn-sm"

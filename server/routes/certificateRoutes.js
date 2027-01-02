@@ -2,20 +2,34 @@ const express = require('express');
 const router = express.Router();
 const Certificate = require('../models/Certificate');
 const { requirePermission } = require('../middleware/auth');
+const { findCertificatesByQuery } = require('../utils/certificateLookup');
+const {
+  cleanString,
+  clampInt,
+  safeDecodeURIComponent,
+  getClientIp,
+  createRateLimiter
+} = require('../utils/security');
 const requireCertificatesAccess = requirePermission('certificates');
+
+const checkPdfRateLimit = createRateLimiter({ windowMs: 5 * 60 * 1000, max: 30 });
+const MAX_BULK_IDS = 500;
 
 const escapeRegex = (text) => {
   return typeof text === 'string' ? text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : '';
 };
 
-// Admin: List all certificates
+// Admin: List certificates (capped pagination)
 router.get('/', requireCertificatesAccess, async (req, res) => {
   try {
-    const { search = '', track = '' } = req.query;
+    const search = cleanString(req.query.search, 120);
+    const track = cleanString(req.query.track, 120);
+    const limit = clampInt(req.query.limit, { min: 1, max: 500, fallback: 500 });
+    const page = clampInt(req.query.page, { min: 1, max: 1000, fallback: 1 });
     let query = {};
 
     if (search) {
-      const safeSearch = escapeRegex(search.trim());
+      const safeSearch = escapeRegex(search);
       query.$or = [
         { certificateId: { $regex: safeSearch, $options: 'i' } },
         { studentName: { $regex: safeSearch, $options: 'i' } },
@@ -28,10 +42,15 @@ router.get('/', requireCertificatesAccess, async (req, res) => {
       query.track = track;
     }
 
-    const certificates = await Certificate.find(query).sort({ createdAt: -1 }).lean();
+    const certificates = await Certificate.find(query)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean();
     res.json({ success: true, count: certificates.length, data: certificates });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[GET /api/certificates]', error);
+    res.status(500).json({ success: false, message: 'Failed to retrieve certificates.' });
   }
 });
 
@@ -93,13 +112,11 @@ router.post('/', requireCertificatesAccess, async (req, res) => {
     let emailStatus = { skipped: true };
     if (req.body?.sendEmail !== false) {
       try {
-        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-        const host = req.headers['x-forwarded-host'] || req.get('host');
-        const baseUrl = host ? `${proto}://${host}` : undefined;
         const { sendCertificateIssuedEmail } = require('../utils/certificateEmail');
-        emailStatus = await sendCertificateIssuedEmail(newCertificate, baseUrl);
+        emailStatus = await sendCertificateIssuedEmail(newCertificate);
       } catch (emailErr) {
-        emailStatus = { sent: false, error: emailErr.message };
+        console.error('[POST /api/certificates email]', emailErr);
+        emailStatus = { sent: false, error: 'Failed to send certificate email.' };
       }
     }
 
@@ -112,7 +129,8 @@ router.post('/', requireCertificatesAccess, async (req, res) => {
       data: newCertificate
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[POST /api/certificates]', error);
+    res.status(500).json({ success: false, message: 'Failed to issue certificate.' });
   }
 });
 
@@ -234,13 +252,11 @@ router.post('/bulk', requireCertificatesAccess, async (req, res) => {
     let emailSummary = null;
     if (req.body?.sendEmail !== false) {
       try {
-        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-        const host = req.headers['x-forwarded-host'] || req.get('host');
-        const baseUrl = host ? `${proto}://${host}` : undefined;
         const { sendBulkCertificateEmails } = require('../utils/certificateEmail');
-        emailSummary = await sendBulkCertificateEmails(inserted, baseUrl);
+        emailSummary = await sendBulkCertificateEmails(inserted);
       } catch (emailErr) {
-        emailSummary = { sentCount: 0, failedCount: inserted.length, error: emailErr.message };
+        console.error('[POST /api/certificates/bulk email]', emailErr);
+        emailSummary = { sentCount: 0, failedCount: inserted.length, error: 'Failed to send bulk emails.' };
       }
     }
 
@@ -254,7 +270,8 @@ router.post('/bulk', requireCertificatesAccess, async (req, res) => {
       data: inserted
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message || 'Bulk certificate generation failed.' });
+    console.error('[POST /api/certificates/bulk]', error);
+    res.status(500).json({ success: false, message: 'Bulk certificate generation failed.' });
   }
 });
 
@@ -264,6 +281,9 @@ router.patch('/bulk-update', requireCertificatesAccess, async (req, res) => {
     const { ids, updates = {} } = req.body || {};
     if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ success: false, message: 'At least one certificate ID is required.' });
+    }
+    if (ids.length > MAX_BULK_IDS) {
+      return res.status(400).json({ success: false, message: `Maximum ${MAX_BULK_IDS} certificates per batch.` });
     }
 
     const $set = {};
@@ -280,26 +300,27 @@ router.patch('/bulk-update', requireCertificatesAccess, async (req, res) => {
       $set.issueDate = parsed;
     }
     if (typeof updates.track === 'string' && updates.track.trim()) {
-      $set.track = updates.track.trim();
+      $set.track = updates.track.trim().slice(0, 120);
     }
     if (typeof updates.eventOrDomain === 'string' && updates.eventOrDomain.trim()) {
-      $set.eventOrDomain = updates.eventOrDomain.trim();
+      $set.eventOrDomain = updates.eventOrDomain.trim().slice(0, 160);
     }
     if (typeof updates.roleOrRank === 'string' && updates.roleOrRank.trim()) {
-      $set.roleOrRank = updates.roleOrRank.trim();
+      $set.roleOrRank = updates.roleOrRank.trim().slice(0, 120);
     }
 
     if (Object.keys($set).length === 0) {
       return res.status(400).json({ success: false, message: 'No valid update fields provided.' });
     }
 
+    const safeIds = ids.filter((id) => typeof id === 'string' && id.trim());
     const result = await Certificate.updateMany(
-      { _id: { $in: ids } },
+      { _id: { $in: safeIds } },
       { $set },
       { runValidators: true }
     );
 
-    const matchedCount = result.matchedCount ?? result.n ?? ids.length;
+    const matchedCount = result.matchedCount ?? result.n ?? 0;
     const modifiedCount = result.modifiedCount ?? result.nModified ?? 0;
 
     res.json({
@@ -309,7 +330,8 @@ router.patch('/bulk-update', requireCertificatesAccess, async (req, res) => {
       message: `Updated ${matchedCount} certificate(s).`
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message || 'Bulk update failed.' });
+    console.error('[PATCH /api/certificates/bulk-update]', error);
+    res.status(500).json({ success: false, message: 'Bulk update failed.' });
   }
 });
 
@@ -320,17 +342,18 @@ router.post('/bulk-send-email', requireCertificatesAccess, async (req, res) => {
     if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ success: false, message: 'At least one certificate ID is required.' });
     }
+    if (ids.length > MAX_BULK_IDS) {
+      return res.status(400).json({ success: false, message: `Maximum ${MAX_BULK_IDS} certificates per email batch.` });
+    }
 
-    const certs = await Certificate.find({ _id: { $in: ids }, isActive: true }).lean();
+    const safeIds = ids.filter((id) => typeof id === 'string' && id.trim());
+    const certs = await Certificate.find({ _id: { $in: safeIds }, isActive: true }).lean();
     if (certs.length === 0) {
       return res.status(404).json({ success: false, message: 'No active certificates found for selection.' });
     }
 
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers['x-forwarded-host'] || req.get('host');
-    const baseUrl = host ? `${proto}://${host}` : undefined;
     const { sendBulkCertificateEmails } = require('../utils/certificateEmail');
-    const summary = await sendBulkCertificateEmails(certs, baseUrl);
+    const summary = await sendBulkCertificateEmails(certs);
 
     return res.json({
       success: true,
@@ -338,7 +361,8 @@ router.post('/bulk-send-email', requireCertificatesAccess, async (req, res) => {
       message: `Sent ${summary.sentCount} email(s)${summary.skippedCount ? ` (${summary.skippedCount} skipped - missing roll no or API key)` : ''}${summary.failedCount ? ` (${summary.failedCount} failed)` : ''}.`
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message || 'Bulk email failed.' });
+    console.error('[POST /api/certificates/bulk-send-email]', error);
+    return res.status(500).json({ success: false, message: 'Bulk email failed.' });
   }
 });
 
@@ -350,11 +374,8 @@ router.post('/:id/send-email', requireCertificatesAccess, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Active certificate not found.' });
     }
 
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers['x-forwarded-host'] || req.get('host');
-    const baseUrl = host ? `${proto}://${host}` : undefined;
     const { sendCertificateIssuedEmail } = require('../utils/certificateEmail');
-    const emailStatus = await sendCertificateIssuedEmail(cert, baseUrl);
+    const emailStatus = await sendCertificateIssuedEmail(cert);
 
     if (emailStatus.skipped) {
       return res.status(400).json({
@@ -370,7 +391,8 @@ router.post('/:id/send-email', requireCertificatesAccess, async (req, res) => {
       message: `Certificate email sent to ${emailStatus.to}.`
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message || 'Failed to send email.' });
+    console.error('[POST /api/certificates/:id/send-email]', error);
+    return res.status(500).json({ success: false, message: 'Failed to send email.' });
   }
 });
 
@@ -381,67 +403,32 @@ router.post('/bulk-delete', requireCertificatesAccess, async (req, res) => {
     if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ success: false, message: 'At least one certificate ID is required.' });
     }
+    if (ids.length > MAX_BULK_IDS) {
+      return res.status(400).json({ success: false, message: `Maximum ${MAX_BULK_IDS} certificates per delete batch.` });
+    }
 
-    const result = await Certificate.deleteMany({ _id: { $in: ids } });
+    const safeIds = ids.filter((id) => typeof id === 'string' && id.trim());
+    const result = await Certificate.deleteMany({ _id: { $in: safeIds } });
     res.json({
       success: true,
       deletedCount: result.deletedCount || 0,
       message: `Revoked ${result.deletedCount || 0} certificate(s).`
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message || 'Bulk delete failed.' });
+    console.error('[POST /api/certificates/bulk-delete]', error);
+    res.status(500).json({ success: false, message: 'Bulk delete failed.' });
   }
 });
 
-const buildHyphenFlexibleRegex = (compactUpper) => {
-  const escapedChars = compactUpper
-    .split('')
-    .map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return new RegExp(`^${escapedChars.join('-*')}$`, 'i');
-};
-
-const findCertificatesByQuery = async (rawParam) => {
-  const cleanInput = decodeURIComponent(rawParam || '').trim();
-  if (!cleanInput) return { certificate: null, matches: [] };
-
-  const upper = cleanInput.toUpperCase();
-  const byCertId = await Certificate.findOne({ certificateId: upper, isActive: true }).lean();
-  if (byCertId) {
-    return { certificate: byCertId, matches: [byCertId] };
-  }
-
-  const compact = upper.replace(/[-\s]+/g, '');
-  if (compact.length >= 4 && /^[A-Z0-9]+$/.test(compact)) {
-    const idCandidates = [buildHyphenFlexibleRegex(compact)];
-    if (!compact.startsWith('CL')) {
-      idCandidates.push(buildHyphenFlexibleRegex(`CL${compact}`));
-    }
-    const byFlexibleId = await Certificate.findOne({
-      certificateId: { $in: idCandidates },
-      isActive: true
-    }).lean();
-    if (byFlexibleId) {
-      return { certificate: byFlexibleId, matches: [byFlexibleId] };
-    }
-  }
-
-  const escaped = cleanInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const byRoll = await Certificate.find({
-    rollNumber: new RegExp(`^${escaped}$`, 'i'),
-    isActive: true
-  })
-    .sort({ createdAt: -1, issueDate: -1 })
-    .lean();
-
-  if (byRoll.length > 0) {
-    return { certificate: byRoll[0], matches: byRoll };
-  }
-
-  return { certificate: null, matches: [] };
-};
-
 const sendCertificatePdfResponse = async (req, res, rawQuery) => {
-  const cleanInput = decodeURIComponent(String(rawQuery || '')).trim();
+  if (!checkPdfRateLimit(getClientIp(req))) {
+    return res.status(429).json({
+      success: false,
+      message: 'Too many PDF requests. Please wait a few minutes and try again.'
+    });
+  }
+
+  const cleanInput = safeDecodeURIComponent(typeof rawQuery === 'string' ? rawQuery : '').trim().slice(0, 120);
   if (!cleanInput) {
     return res.status(400).json({
       success: false,
@@ -457,17 +444,13 @@ const sendCertificatePdfResponse = async (req, res, rawQuery) => {
     });
   }
 
-  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-  const host = req.headers['x-forwarded-host'] || req.get('host');
-  const baseUrl = host ? `${proto}://${host}` : undefined;
-
   const { generateCertificatePdfBuffer } = require('../utils/certificatePdf');
-  const pdfBuffer = await generateCertificatePdfBuffer(certificate, baseUrl);
+  const pdfBuffer = await generateCertificatePdfBuffer(certificate);
   const safeId = String(certificate.certificateId || 'CodeLABS').replace(/[^a-zA-Z0-9_-]/g, '_');
   const isInline =
     req.query.inline === '1' ||
     req.query.inline === 'true' ||
-    String(req.query.disposition || '').toLowerCase() === 'inline';
+    cleanString(req.query.disposition, 20).toLowerCase() === 'inline';
 
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Length', pdfBuffer.length);
@@ -480,16 +463,16 @@ const sendCertificatePdfResponse = async (req, res, rawQuery) => {
 router.get('/file', async (req, res) => {
   try {
     const rawId =
-      req.query.certificateID ||
-      req.query.certificateId ||
-      req.query.certId ||
-      req.query.id ||
-      req.query.rollNumber ||
-      req.query.roll ||
-      '';
+      cleanString(req.query.certificateID, 120) ||
+      cleanString(req.query.certificateId, 120) ||
+      cleanString(req.query.certId, 120) ||
+      cleanString(req.query.id, 120) ||
+      cleanString(req.query.rollNumber, 120) ||
+      cleanString(req.query.roll, 120);
     return await sendCertificatePdfResponse(req, res, rawId);
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message || 'Failed to generate certificate PDF.' });
+    console.error('[GET /api/certificates/file]', error);
+    return res.status(500).json({ success: false, message: 'Failed to generate certificate PDF.' });
   }
 });
 
@@ -498,64 +481,79 @@ router.get('/file/:certId', async (req, res) => {
   try {
     return await sendCertificatePdfResponse(req, res, req.params.certId);
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message || 'Failed to generate certificate PDF.' });
+    console.error('[GET /api/certificates/file/:certId]', error);
+    return res.status(500).json({ success: false, message: 'Failed to generate certificate PDF.' });
   }
 });
+
+// Shared public verification handler
+const handlePublicVerify = async (req, res) => {
+  try {
+    const cleanInput = safeDecodeURIComponent(req.params.certId || '').trim().slice(0, 120);
+    const { certificate, matches } = await findCertificatesByQuery(req.params.certId);
+
+    if (!certificate) {
+      return res.status(404).json({
+        success: false,
+        message: `No active certificate found for ID or Roll Number "${cleanInput}".`
+      });
+    }
+
+    res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+    res.json({
+      success: true,
+      data: certificate,
+      ...(matches.length > 1 ? { matches } : {})
+    });
+  } catch (error) {
+    console.error('[GET /api/certificates verify]', error);
+    res.status(500).json({ success: false, message: 'Failed to verify certificate.' });
+  }
+};
 
 // Explicit Public Verification Route: /api/certificates/verify/:certId
-router.get('/verify/:certId', async (req, res) => {
-  try {
-    const cleanInput = decodeURIComponent(req.params.certId || '').trim();
-    const { certificate, matches } = await findCertificatesByQuery(req.params.certId);
-
-    if (!certificate) {
-      return res.status(404).json({
-        success: false,
-        message: `No active certificate found for ID or Roll Number "${cleanInput}".`
-      });
-    }
-
-    res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
-    res.json({
-      success: true,
-      data: certificate,
-      ...(matches.length > 1 ? { matches } : {})
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
+router.get('/verify/:certId', handlePublicVerify);
 
 // Fallback Public Verification Route: /api/certificates/:certId
-router.get('/:certId', async (req, res) => {
-  try {
-    const cleanInput = decodeURIComponent(req.params.certId || '').trim();
-    const { certificate, matches } = await findCertificatesByQuery(req.params.certId);
+router.get('/:certId', handlePublicVerify);
 
-    if (!certificate) {
-      return res.status(404).json({
-        success: false,
-        message: `No active certificate found for ID or Roll Number "${cleanInput}".`
-      });
-    }
-
-    res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
-    res.json({
-      success: true,
-      data: certificate,
-      ...(matches.length > 1 ? { matches } : {})
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// Admin: Update Certificate
+// Admin: Update Certificate (explicit field allowlist)
 router.put('/:id', requireCertificatesAccess, async (req, res) => {
   try {
+    const body = req.body || {};
+    const fields = {};
+    if (typeof body.certificateId === 'string' && body.certificateId.trim()) {
+      fields.certificateId = body.certificateId.trim().toUpperCase().slice(0, 80);
+    }
+    if (typeof body.studentName === 'string' && body.studentName.trim()) {
+      fields.studentName = body.studentName.trim().slice(0, 120);
+    }
+    if (typeof body.rollNumber === 'string') fields.rollNumber = body.rollNumber.trim().slice(0, 60);
+    if (typeof body.eventOrDomain === 'string' && body.eventOrDomain.trim()) {
+      fields.eventOrDomain = body.eventOrDomain.trim().slice(0, 160);
+    }
+    if (typeof body.roleOrRank === 'string') fields.roleOrRank = body.roleOrRank.trim().slice(0, 120);
+    if (typeof body.certificateType === 'string') {
+      fields.certificateType = body.certificateType.toLowerCase().includes('part') ? 'participation' : 'achievement';
+    }
+    if (typeof body.track === 'string') fields.track = body.track.trim().slice(0, 120);
+    if (body.issueDate) {
+      const parsed = new Date(body.issueDate);
+      if (Number.isNaN(parsed.getTime())) {
+        return res.status(400).json({ success: false, message: 'Invalid issueDate provided.' });
+      }
+      fields.issueDate = parsed;
+    }
+    if (typeof body.issuer === 'string') fields.issuer = body.issuer.trim().slice(0, 160);
+    if (typeof body.isActive === 'boolean') fields.isActive = body.isActive;
+
+    if (Object.keys(fields).length === 0) {
+      return res.status(400).json({ success: false, message: 'No valid update fields provided.' });
+    }
+
     const updated = await Certificate.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      { $set: fields },
       { new: true, runValidators: true }
     );
 
@@ -569,7 +567,8 @@ router.put('/:id', requireCertificatesAccess, async (req, res) => {
       data: updated
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[PUT /api/certificates/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to update certificate.' });
   }
 });
 
@@ -586,7 +585,8 @@ router.delete('/:id', requireCertificatesAccess, async (req, res) => {
       message: 'Certificate removed / revoked successfully.'
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[DELETE /api/certificates/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to revoke certificate.' });
   }
 });
 

@@ -3,30 +3,35 @@ const router = express.Router();
 const Event = require('../models/Event');
 const { requirePermission } = require('../middleware/auth');
 const { resolveEventStatus } = require('../utils/eventStatus');
+const { sanitizeUrl } = require('../utils/security');
 const requireEventsAccess = requirePermission('events');
 
-// GET /api/events - List club events with Lean Query, IST auto-status sync & CDN Caching
+function pickEventFields(body) {
+  const out = {};
+  if (typeof body.title === 'string') out.title = body.title.trim().slice(0, 200);
+  if (typeof body.category === 'string') out.category = body.category.trim().slice(0, 60) || 'WORKSHOP';
+  if (typeof body.description === 'string') out.description = body.description.trim().slice(0, 3000);
+  if (typeof body.status === 'string') out.status = body.status.trim().toUpperCase().slice(0, 40) || 'UPCOMING';
+  if (typeof body.date === 'string') out.date = body.date.trim().slice(0, 80);
+  if (typeof body.time === 'string') out.time = body.time.trim().slice(0, 80);
+  if (typeof body.venue === 'string') out.venue = body.venue.trim().slice(0, 200);
+  if (typeof body.location === 'string') out.location = body.location.trim().slice(0, 200);
+  if (typeof body.mode === 'string') out.mode = body.mode.trim().slice(0, 60);
+  if (typeof body.speaker === 'string') out.speaker = body.speaker.trim().slice(0, 160);
+  if (typeof body.registrationLink === 'string') out.registrationLink = sanitizeUrl(body.registrationLink, { allowRelative: true });
+  if (typeof body.registrationUrl === 'string') out.registrationUrl = sanitizeUrl(body.registrationUrl, { allowRelative: true });
+  if (typeof body.portalUrl === 'string') out.portalUrl = sanitizeUrl(body.portalUrl, { allowRelative: true });
+  return out;
+}
+
+// GET /api/events - List club events (computes IST status in memory, zero write side effects)
 router.get('/', async (req, res) => {
   try {
     const events = await Event.find().sort({ createdAt: -1 }).lean();
-    const bulkOps = [];
-    const syncedEvents = events.map(evt => {
-      const nextStatus = resolveEventStatus(evt);
-      if (nextStatus !== (evt.status || 'UPCOMING')) {
-        bulkOps.push({
-          updateOne: {
-            filter: { _id: evt._id },
-            update: { $set: { status: nextStatus } }
-          }
-        });
-        return { ...evt, status: nextStatus };
-      }
-      return evt;
-    });
-
-    if (bulkOps.length > 0) {
-      await Event.bulkWrite(bulkOps).catch(err => console.error('Event status auto-sync failed:', err));
-    }
+    const syncedEvents = events.map((evt) => ({
+      ...evt,
+      status: resolveEventStatus(evt)
+    }));
 
     if (req.query._t) {
       res.set('Cache-Control', 'no-store');
@@ -35,7 +40,8 @@ router.get('/', async (req, res) => {
     }
     res.json({ success: true, count: syncedEvents.length, data: syncedEvents });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[GET /api/events]', error);
+    res.status(500).json({ success: false, message: 'Failed to load events.' });
   }
 });
 
@@ -46,13 +52,7 @@ router.get('/:id', async (req, res) => {
     if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found.' });
     }
-    const nextStatus = resolveEventStatus(event);
-    if (nextStatus !== (event.status || 'UPCOMING')) {
-      event.status = nextStatus;
-      await Event.updateOne({ _id: event._id }, { $set: { status: nextStatus } }).catch(err =>
-        console.error('Event status auto-sync failed:', err)
-      );
-    }
+    event.status = resolveEventStatus(event);
     if (req.query._t) {
       res.set('Cache-Control', 'no-store');
     } else {
@@ -60,53 +60,39 @@ router.get('/:id', async (req, res) => {
     }
     res.json({ success: true, data: event });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[GET /api/events/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to load event.' });
   }
 });
 
 // POST /api/events - Create new event (Admin Protected)
 router.post('/', requireEventsAccess, async (req, res) => {
   try {
-    const {
-      title,
-      category,
-      description,
-      status,
-      date,
-      time,
-      venue,
-      location,
-      mode,
-      speaker,
-      registrationLink,
-      registrationUrl,
-      portalUrl
-    } = req.body;
-
-    if (!title || !description) {
+    const fields = pickEventFields(req.body || {});
+    if (!fields.title || !fields.description) {
       return res.status(400).json({
         success: false,
         message: 'Event title and description are required.'
       });
     }
 
-    const regLink = registrationLink || registrationUrl || '';
-    const loc = (venue || location || '').trim();
+    const regLink = fields.registrationLink || fields.registrationUrl || '';
+    const loc = fields.venue || fields.location || '';
 
     const event = await Event.create({
-      title: title.trim(),
-      category: (category && String(category).trim()) || 'WORKSHOP',
-      description: description.trim(),
-      status: status || 'UPCOMING',
-      date: date !== undefined && date !== null ? String(date).trim() : '',
-      time: time !== undefined && time !== null ? String(time).trim() : '',
+      title: fields.title,
+      category: fields.category || 'WORKSHOP',
+      description: fields.description,
+      status: fields.status || 'UPCOMING',
+      date: fields.date || '',
+      time: fields.time || '',
       venue: loc,
       location: loc,
-      mode: mode || 'In-Person',
-      speaker: speaker || '',
+      mode: fields.mode || 'In-Person',
+      speaker: fields.speaker || '',
       registrationLink: regLink,
       registrationUrl: regLink,
-      portalUrl: portalUrl ? String(portalUrl).trim() : ''
+      portalUrl: fields.portalUrl || ''
     });
 
     res.status(201).json({
@@ -115,16 +101,22 @@ router.post('/', requireEventsAccess, async (req, res) => {
       data: event
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[POST /api/events]', error);
+    res.status(500).json({ success: false, message: 'Failed to create event.' });
   }
 });
 
 // PUT /api/events/:id - Update event (Admin Protected)
 router.put('/:id', requireEventsAccess, async (req, res) => {
   try {
+    const fields = pickEventFields(req.body || {});
+    if (Object.keys(fields).length === 0) {
+      return res.status(400).json({ success: false, message: 'No valid update fields provided.' });
+    }
+
     const updated = await Event.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      { $set: fields },
       { new: true, runValidators: true }
     );
 
@@ -138,7 +130,8 @@ router.put('/:id', requireEventsAccess, async (req, res) => {
       data: updated
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[PUT /api/events/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to update event.' });
   }
 });
 
@@ -155,7 +148,8 @@ router.delete('/:id', requireEventsAccess, async (req, res) => {
       message: 'Event deleted successfully.'
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('[DELETE /api/events/:id]', error);
+    res.status(500).json({ success: false, message: 'Failed to delete event.' });
   }
 });
 

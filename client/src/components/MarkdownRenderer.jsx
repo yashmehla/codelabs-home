@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sanitizeUrl } from '../utils/safeUrl';
 
 /**
  * Token definitions for inline Markdown and link parsing.
@@ -20,9 +21,10 @@ const inlineTokens = [
     type: 'html-link',
     regex: /^<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i,
     render: (match, key) => {
-      const href = match[1];
+      const href = sanitizeUrl(match[1], { allowMailto: true, allowRelative: true });
       const innerText = match[2];
-      const isExternal = href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//');
+      if (!href) return <span key={key}>{renderInlineMarkdown(innerText)}</span>;
+      const isExternal = href.startsWith('http://') || href.startsWith('https://');
       return (
         <a
           key={key}
@@ -45,7 +47,8 @@ const inlineTokens = [
       const alt = match[1];
       let url = match[2].trim();
       // Strip optional title: e.g. "title" or 'title'
-      url = url.replace(/\s+["'][^"']*["']$/, '');
+      url = sanitizeUrl(url.replace(/\s+["'][^"']*["']$/, ''), { allowMailto: false, allowRelative: true });
+      if (!url) return alt ? <span key={key}>{alt}</span> : null;
       return (
         <span key={key} className="markdown-inline-img-wrap">
           <img src={url} alt={alt || 'Article image'} className="markdown-img" />
@@ -63,8 +66,9 @@ const inlineTokens = [
       const label = match[1];
       let url = match[2].trim();
       // Strip optional title: e.g. "title" or 'title'
-      url = url.replace(/\s+["'][^"']*["']$/, '');
-      const isExternal = url.startsWith('http://') || url.startsWith('https://') || url.startsWith('//');
+      url = sanitizeUrl(url.replace(/\s+["'][^"']*["']$/, ''), { allowMailto: true, allowRelative: true });
+      if (!url) return <span key={key}>{label ? renderInlineMarkdown(label) : ''}</span>;
+      const isExternal = url.startsWith('http://') || url.startsWith('https://');
       return (
         <a
           key={key}

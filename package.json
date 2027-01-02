@@ -5,7 +5,8 @@
   "license": "MIT",
   "scripts": {
     "build": "cd client && npm install && npm run build",
-    "seed": "cd server && npm install && node seed.js"
+    "seed": "cd server && npm install && node seed.js",
+    "check:api": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');function walk(d){let out=[];for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()&&e.name!=='node_modules')out.push(...walk(p));else if(e.isFile()&&e.name.endsWith('.js'))out.push(p);}return out;}for(const f of [...walk('api'),...walk('server')]){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}JSON.parse(fs.readFileSync('vercel.json','utf8'));console.log('API/Server syntax and vercel.json OK');\""
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

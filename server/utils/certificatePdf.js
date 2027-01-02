@@ -4,16 +4,26 @@ const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 const fontkit = require('@pdf-lib/fontkit');
 const QRCode = require('qrcode');
 
+const { getTrustedSiteOrigin } = require('./security');
+
 const PAGE_WIDTH = 841.89;
 const PAGE_HEIGHT = 595.28;
 const SCALE = PAGE_WIDTH / 2000;
 const FONTS_DIR = path.join(__dirname, '../fonts');
 
+const fontBufferCache = new Map();
+const templateBufferCache = new Map();
+
 async function embedFontOrFallback(pdfDoc, filename, fallbackStandardFont) {
-  const fontPath = path.join(FONTS_DIR, filename);
-  if (fs.existsSync(fontPath)) {
+  let buf = fontBufferCache.get(filename);
+  if (buf === undefined) {
+    const fontPath = path.join(FONTS_DIR, filename);
+    buf = fs.existsSync(fontPath) ? fs.readFileSync(fontPath) : null;
+    fontBufferCache.set(filename, buf);
+  }
+  if (buf) {
     try {
-      return await pdfDoc.embedFont(fs.readFileSync(fontPath));
+      return await pdfDoc.embedFont(buf);
     } catch {
       // Fall back to standard PDF font if custom font fails to parse
     }
@@ -27,21 +37,29 @@ const PARTICIPATION_TEMPLATE = path.join(
   '../../client/public/assets/certificate-template-participation.png'
 );
 
-async function loadTemplateBuffer(isParticipation, baseUrl) {
+async function loadTemplateBuffer(isParticipation) {
+  const key = isParticipation ? 'participation' : 'achievement';
+  if (templateBufferCache.has(key)) {
+    return templateBufferCache.get(key);
+  }
   const localPath = isParticipation ? PARTICIPATION_TEMPLATE : ACHIEVEMENT_TEMPLATE;
   if (fs.existsSync(localPath)) {
-    return fs.readFileSync(localPath);
+    const buf = fs.readFileSync(localPath);
+    templateBufferCache.set(key, buf);
+    return buf;
   }
 
   const filename = isParticipation
     ? 'certificate-template-participation.png'
     : 'certificate-template.png';
-  const origin = (baseUrl || process.env.PUBLIC_SITE_URL || 'https://thecodelabs.org').replace(/\/$/, '');
+  const origin = getTrustedSiteOrigin();
   const res = await fetch(`${origin}/assets/${filename}`);
   if (!res.ok) {
     throw new Error(`Unable to load certificate template (${res.status})`);
   }
-  return Buffer.from(await res.arrayBuffer());
+  const buf = Buffer.from(await res.arrayBuffer());
+  templateBufferCache.set(key, buf);
+  return buf;
 }
 
 function drawWrappedRichParagraphPdfLib(page, segments, centerX, startBaselineY, maxWidth, lineHeight) {
@@ -139,15 +157,15 @@ function drawWrappedRichParagraphPdfLib(page, segments, centerX, startBaselineY,
   return canvasY;
 }
 
-async function generateCertificatePdfBuffer(certificate, baseUrl) {
+async function generateCertificatePdfBuffer(certificate) {
   const isParticipation =
     String(certificate.certificateType || 'participation').toLowerCase() === 'participation';
 
-  const siteOrigin = (baseUrl || process.env.PUBLIC_SITE_URL || 'https://thecodelabs.org').replace(/\/$/, '');
+  const siteOrigin = getTrustedSiteOrigin();
   const verifyUrl = `${siteOrigin}/verify/${encodeURIComponent(certificate.certificateId)}`;
 
   const [bgBuffer, qrBuffer] = await Promise.all([
-    loadTemplateBuffer(isParticipation, siteOrigin),
+    loadTemplateBuffer(isParticipation),
     QRCode.toBuffer(verifyUrl, {
       width: 260,
       margin: 1,

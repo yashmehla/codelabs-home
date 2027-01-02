@@ -4,6 +4,7 @@ const SiteConfig = require('../models/SiteConfig');
 const { requirePermission } = require('../middleware/auth');
 const requireOperationsAccess = requirePermission('operations');
 const { getImageKitKey, uploadBufferToImageKit } = require('../utils/imagekit');
+const { sanitizeUrl, getSafeErrorMessage } = require('../utils/security');
 
 const DEFAULT_TICKER_ITEMS = [
   {
@@ -76,15 +77,6 @@ function getDefaultSiteConfig() {
   };
 }
 
-function sanitizeUrl(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return '';
-  if (raw.startsWith('/') || raw.startsWith('https://') || raw.startsWith('http://')) {
-    return raw.slice(0, 1000);
-  }
-  return '';
-}
-
 // GET /api/site-config - Public read for top ticker & home project showcase ribbon
 router.get('/', async (req, res) => {
   try {
@@ -117,7 +109,8 @@ router.get('/', async (req, res) => {
 
     return res.json({ success: true, data });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    console.error('[GET /api/site-config]', error);
+    return res.status(500).json({ success: false, message: 'Failed to load site configuration.' });
   }
 });
 
@@ -226,9 +219,10 @@ router.post('/upload-logo', requireOperationsAccess, async (req, res) => {
       name: uploaded.name || uploaded.safeFileName
     });
   } catch (error) {
+    console.error('[POST /api/site-config/upload-logo]', error);
     return res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'ImageKit logo upload failed.'
+      message: getSafeErrorMessage(error, 'ImageKit logo upload failed.')
     });
   }
 });

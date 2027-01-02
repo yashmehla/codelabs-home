@@ -23,7 +23,7 @@ import {
   bulkSendCertificateEmails,
   updateCertificate,
   deleteCertificate,
-  getMembers,
+  getMembersAdmin,
   createMember,
   updateMember,
   deleteMember,
@@ -47,6 +47,7 @@ import {
 import { setPageSEO } from '../utils/seo';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import { parseCertificateFile, downloadSampleCertXlsx } from '../utils/certSpreadsheet';
+import { sanitizeUrl } from '../utils/safeUrl';
 
 
 const ADMIN_STORAGE_KEY = "codelabs_admin_auth";
@@ -232,7 +233,7 @@ export default function AdminDashboard() {
       path: '/admin'
     });
 
-    const savedPass = localStorage.getItem(ADMIN_PASS_STORAGE_KEY);
+    const savedPass = sessionStorage.getItem(ADMIN_PASS_STORAGE_KEY);
     if (savedPass) {
       getAdminMe(savedPass)
         .then((res) => {
@@ -248,16 +249,22 @@ export default function AdminDashboard() {
           loadAllData(savedPass, user);
         })
         .catch(() => {
+          sessionStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
+          sessionStorage.removeItem(ADMIN_STORAGE_KEY);
           localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
           localStorage.removeItem(ADMIN_STORAGE_KEY);
           setCurrentUser(null);
           setIsAuthenticated(false);
         });
+    } else {
+      // Clear any legacy tokens persisted in localStorage
+      localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
     }
   }, []);
 
   const getStoredKey = () => {
-    return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || passcode || '';
+    return sessionStorage.getItem(ADMIN_PASS_STORAGE_KEY) || passcode || '';
   };
 
   const hasPerm = (perm) => {
@@ -373,7 +380,7 @@ export default function AdminDashboard() {
     if (canAll || perms.includes('news')) fetchArticlesList();
     if (canAll || perms.includes('events')) fetchEventsList();
     if (canAll || perms.includes('certificates')) fetchCertificatesList(adminKey);
-    if (canAll || perms.includes('members')) fetchMembersList();
+    if (canAll || perms.includes('members')) fetchMembersList(adminKey);
     if (canAll) fetchStaffUsersList(adminKey);
     if (canAll || perms.includes('operations')) fetchSiteConfigData();
   };
@@ -384,14 +391,17 @@ export default function AdminDashboard() {
     setIsVerifying(true);
 
     const cleanUsername = loginUsername.trim().toLowerCase();
-    const cleanPasscode = passcode.trim();
+    const cleanPasscode = passcode;
 
     try {
       const res = await loginAdmin({ username: cleanUsername, password: cleanPasscode });
-      const token = res?.token || cleanPasscode;
+      const token = res?.token;
+      if (!token) throw new Error('Missing session token.');
       const user = res?.user;
-      localStorage.setItem(ADMIN_STORAGE_KEY, 'granted');
-      localStorage.setItem(ADMIN_PASS_STORAGE_KEY, token);
+      sessionStorage.setItem(ADMIN_STORAGE_KEY, 'granted');
+      sessionStorage.setItem(ADMIN_PASS_STORAGE_KEY, token);
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
+      localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
       setCurrentUser(user);
       setIsAuthenticated(true);
       setActiveTab('home');
@@ -404,6 +414,8 @@ export default function AdminDashboard() {
   };
 
   const handleLogout = () => {
+    sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+    sessionStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
     localStorage.removeItem(ADMIN_STORAGE_KEY);
     localStorage.removeItem(ADMIN_PASS_STORAGE_KEY);
     setIsAuthenticated(false);
@@ -520,6 +532,9 @@ export default function AdminDashboard() {
         },
         getStoredKey()
       );
+      if (res?.token) {
+        sessionStorage.setItem(ADMIN_PASS_STORAGE_KEY, res.token);
+      }
       if (res?.user) setCurrentUser(res.user);
       setMessage({ text: res?.message || 'Account settings updated successfully.', type: 'success' });
       setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '', displayName: '' });
@@ -1393,9 +1408,9 @@ export default function AdminDashboard() {
   /* ==========================================================================
      4. MEMBERS & ROSTER HANDLERS
      ========================================================================== */
-  const fetchMembersList = () => {
+  const fetchMembersList = (key) => {
     setMembersLoading(true);
-    getMembers('all', true)
+    getMembersAdmin(key || getStoredKey())
       .then(res => {
         if (res && res.data) {
           const list = Array.isArray(res.data) ? res.data : (res.data.members || []);
@@ -1831,13 +1846,13 @@ export default function AdminDashboard() {
                   />
                 </div>
                 <div className="admin-form-group" style={{ margin: 0 }}>
-                  <label className="admin-label">NEW PASSWORD * (MIN 6)</label>
+                  <label className="admin-label">NEW PASSWORD * (MIN 8)</label>
                   <input
                     type="password"
                     value={pwdForm.newPassword}
                     onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
                     required
-                    minLength={6}
+                    minLength={8}
                     className="admin-input"
                     placeholder="New password"
                   />
@@ -1849,7 +1864,7 @@ export default function AdminDashboard() {
                     value={pwdForm.confirmPassword}
                     onChange={(e) => setPwdForm((p) => ({ ...p, confirmPassword: e.target.value }))}
                     required
-                    minLength={6}
+                    minLength={8}
                     className="admin-input"
                     placeholder="Repeat new password"
                   />
@@ -2889,8 +2904,8 @@ export default function AdminDashboard() {
                               </button>
                             )}
                             <button type="button" onClick={() => handleDeleteMember(mem._id)} className="admin-btn-danger" style={{ padding: '0.22rem 0.55rem', fontSize: '0.72rem' }}>Remove</button>
-                            {mem.profileLink && (
-                              <a href={mem.profileLink} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: '#a1a1aa', textDecoration: 'underline', marginLeft: 'auto' }}>
+                            {mem.profileLink && sanitizeUrl(mem.profileLink, { allowRelative: false }) && (
+                              <a href={sanitizeUrl(mem.profileLink, { allowRelative: false })} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.7rem', color: '#a1a1aa', textDecoration: 'underline', marginLeft: 'auto' }}>
                                 Profile Link
                               </a>
                             )}
@@ -3727,7 +3742,7 @@ export default function AdminDashboard() {
                 <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label className="admin-label">
-                      {editingStaffId ? 'NEW PASSWORD (OPTIONAL)' : 'PASSWORD * (MIN 6)'}
+                      {editingStaffId ? 'NEW PASSWORD (OPTIONAL)' : 'PASSWORD * (MIN 8)'}
                     </label>
                     <input
                       type="password"
@@ -3735,7 +3750,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setStaffForm((p) => ({ ...p, password: e.target.value }))}
                       placeholder={editingStaffId ? 'Leave blank to keep current' : 'Set initial password'}
                       required={!editingStaffId}
-                      minLength={editingStaffId ? undefined : 6}
+                      minLength={editingStaffId ? undefined : 8}
                       className="admin-input"
                     />
                   </div>

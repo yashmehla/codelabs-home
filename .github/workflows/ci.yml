@@ -1,0 +1,83 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Syntax, Smoke & Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ensure no .env files are tracked
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$'; then
+            echo "Error: tracked .env file detected."
+            exit 1
+          fi
+
+      - name: Install backend dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Check API/server syntax and vercel.json
+        run: npm run check:api
+
+      - name: Smoke test backend security helpers
+        run: |
+          node -e "const assert=require('assert');const sec=require('./server/utils/security');const auth=require('./server/utils/authTokens');assert.strictEqual(auth.getEnvAdminSecret(),'');assert.strictEqual(sec.sanitizeUrl('javascript:alert(1)'),'');assert.strictEqual(sec.sanitizeUrl('//evil.com'),'');assert.strictEqual(sec.sanitizeUrl('https://thecodelabs.org'),'https://thecodelabs.org');assert(!sec.sanitizeArticleHtml('<script>alert(1)</script><p onclick=\"x()\">ok</p>').includes('script'));assert(!sec.escapeJsonLd({a:'</script>'}).includes('</script>'));assert.strictEqual(sec.isPrivateOrLocalIp('169.254.169.254'),true);assert.strictEqual(sec.isPrivateOrLocalIp('127.0.0.1'),true);console.log('Backend security smoke test OK');"
+
+      - name: Audit backend production dependencies
+        continue-on-error: true # Advisory-only until major mongoose 8 -> 9 upgrade is tested against live MongoDB
+        run: npm audit --omit=dev --audit-level=high
+
+  frontend:
+    name: Frontend Build & Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build client bundle
+        run: npm run build
+
+      - name: Audit frontend production dependencies
+        continue-on-error: true # Advisory-only until xlsx / react-router-dom 7 upgrades are scheduled
+        run: npm audit --omit=dev --audit-level=high

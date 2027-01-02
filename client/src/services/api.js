@@ -9,8 +9,9 @@ export const api = axios.create({
   }
 });
 
-// Client In-Memory SWR Cache (Stores responses for 15s for instantaneous tab switching)
+// Client In-Memory SWR Cache + In-Flight Request Deduplication
 const memoryCache = new Map();
+const inFlightRequests = new Map();
 const CLIENT_CACHE_TTL_MS = 15000;
 
 // Articles API with smart polymorphic parameter support (page, limit) or (page, search, limit)
@@ -149,6 +150,14 @@ export const getMembers = async (domain = 'all', bypassCache = false) => {
   if (bypassCache) params._t = Date.now();
   const res = await api.get('/members', { params });
   memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+  return res.data;
+};
+
+export const getMembersAdmin = async (adminKey) => {
+  const res = await api.get('/members/admin', {
+    headers: { 'x-admin-key': adminKey },
+    params: { _t: Date.now() }
+  });
   return res.data;
 };
 
@@ -344,10 +353,24 @@ export const getSiteConfig = async (bypassCache = false) => {
     return cached.data;
   }
 
+  if (!bypassCache && inFlightRequests.has(cacheKey)) {
+    return inFlightRequests.get(cacheKey);
+  }
+
   const params = bypassCache ? { _t: Date.now() } : {};
-  const res = await api.get('/site-config', { params });
-  memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
-  return res.data;
+  const reqPromise = api.get('/site-config', { params })
+    .then((res) => {
+      memoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+      return res.data;
+    })
+    .finally(() => {
+      inFlightRequests.delete(cacheKey);
+    });
+
+  if (!bypassCache) {
+    inFlightRequests.set(cacheKey, reqPromise);
+  }
+  return reqPromise;
 };
 
 export const updateSiteConfig = async (configData, adminKey) => {

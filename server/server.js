@@ -2,22 +2,38 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
+const { isAllowedCorsOrigin, applySecurityHeaders } = require('./utils/security');
 
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
+app.use(applySecurityHeaders);
 
 // Connect to MongoDB Database
 connectDB();
 
 // Middleware
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => callback(null, isAllowedCorsOrigin(origin)),
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key']
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key', 'x-api-key']
 }));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+const defaultJsonParser = express.json({ limit: '1mb' });
+const uploadJsonParser = express.json({ limit: '10mb' });
+app.use((req, res, next) => {
+  const p = req.path || '';
+  if (
+    p === '/api/articles/upload-image' ||
+    p === '/api/members/upload-photo' ||
+    p === '/api/site-config/upload-logo'
+  ) {
+    return uploadJsonParser(req, res, next);
+  }
+  return defaultJsonParser(req, res, next);
+});
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 const {
   agentRouter,
@@ -60,16 +76,15 @@ app.get('/api/health', async (req, res) => {
       dbStatus = 'connecting';
     }
   } catch (e) {
-    dbStatus = `error: ${e.message}`;
+    console.error('[GET /api/health]', e.message);
+    dbStatus = 'error';
   }
 
-  res.status(dbStatus === 'connected' ? 200 : 200).json({
-    status: 'online',
+  const healthy = !process.env.MONGODB_URI || dbStatus === 'connected';
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? 'online' : 'degraded',
     database: dbStatus,
-    timestamp: new Date().toISOString(),
-    uptime: Math.floor(process.uptime()),
-    service: 'CodeLABS JMIT API',
-    githubOrg: process.env.GITHUB_ORG_URL || 'https://github.com/thecodelabsorg'
+    service: 'CodeLABS JMIT API'
   });
 });
 

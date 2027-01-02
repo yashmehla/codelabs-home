@@ -17,7 +17,8 @@ const certificateSchema = new mongoose.Schema({
   rollNumber: {
     type: String,
     trim: true,
-    default: ''
+    default: '',
+    index: true
   },
   eventOrDomain: {
     type: String,
@@ -62,5 +63,6 @@ const certificateSchema = new mongoose.Schema({
 });
 
 certificateSchema.index({ isActive: 1, createdAt: -1 });
+certificateSchema.index({ rollNumber: 1, isActive: 1 });
 
 module.exports = mongoose.model('Certificate', certificateSchema);

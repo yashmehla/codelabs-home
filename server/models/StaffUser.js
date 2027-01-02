@@ -37,6 +37,10 @@ const staffUserSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
+    tokenVersion: {
+      type: Number,
+      default: 0
+    },
     lastLoginAt: {
       type: Date,
       default: null
